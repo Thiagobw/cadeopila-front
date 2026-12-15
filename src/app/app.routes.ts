@@ -12,7 +12,7 @@ export const routes: Routes = [
   { path: 'signup', redirectTo: 'auth/signup', pathMatch: 'full' },
 
   // NÍVEL 2 (Shell Layout - carrega o esqueleto fixo e injeta os filhos no <main>)
-{
+  {
     path: '',
     component: MainLayout,
     children: [
@@ -24,7 +24,7 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         title: 'Dashboard',
-        loadComponent: () => import('./features/dashboard/dashboard.component').then(m => m.DashboardComponent),
+        loadComponent: () => import('./features/dashboard/dashboard').then(m => m.Dashboard),
       },
       {
         path: 'usuarios',
@@ -36,6 +36,7 @@ export const routes: Routes = [
   // Rota curinga (sempre por último)
   {
     path: '**',
-    component: NotFoundComponent,
+    title: 'Página não encontrada',
+    loadComponent: () => import('./shared/not-found/not-found').then((m) => m.NotFound),
   },
 ];
