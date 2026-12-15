@@ -1,3 +1,70 @@
 /* You can add global styles to this file, and also import other style files */
 
 @import 'tailwindcss';
+
+/* =========================================================
+    1. CORES DA MARCA — Pela paleta Áurea
+    ========================================================= */
+@theme static {
+    --color-brand-marinho: #14213D;
+    /* Base, títulos e blocos escuros */
+    --color-brand-ardosia: #3A4F7A;
+    /* Apoio, navegação, ícones e foco */
+    --color-brand-terracota: #D95D1E;
+    /* Acento e indicadores */
+    --color-brand-off-white: #F7F5F0;
+    /* Fundo claro e texto em fundo escuro */
+    --color-brand-cinza-azulado: #4A5568;
+    /* Texto de apoio e placeholders */
+    --color-brand-mostarda: #E09F3E;
+    /* CTAs e destaques em fundos escuros */
+
+    /* Neutros auxiliares do protótipo */
+    --color-neutral-branco: #FFFFFF;
+    /* Cards, campos e botão secundário */
+    --color-neutral-borda: #DBD8D0;
+    /* Bordas neutras e divisórias */
+    --color-neutral-trilho: #E9E5DB;
+    /* Trilhos e fundos desabilitados */
+}
+
+/* =========================================================
+   2. TOKENS SEMÂNTICOS — Use estes nomes na interface
+   ========================================================= */
+@theme inline {
+    /* Ações principais e destaques */
+    --color-primary: var(--color-brand-mostarda);
+    --color-primary-hover: var(--color-brand-mostarda);
+    --color-primary-soft: var(--color-brand-off-white);
+    --color-secondary: var(--color-brand-ardosia);
+    --color-accent: var(--color-brand-terracota);
+    --color-focus: var(--color-brand-ardosia);
+    --color-disabled: var(--color-neutral-trilho);
+
+    /* Fundos, cards e divisórias */
+    --color-background: var(--color-brand-off-white);
+    --color-surface: var(--color-neutral-branco);
+    --color-surface-hover: var(--color-brand-off-white);
+    --color-surface-dark: var(--color-brand-marinho);
+    --color-border: var(--color-neutral-borda);
+    --color-border-strong: var(--color-brand-ardosia);
+
+    /* Tipografia */
+    --color-text-main: var(--color-brand-marinho);
+    --color-text-muted: var(--color-brand-cinza-azulado);
+    --color-text-on-primary: var(--color-brand-marinho);
+    --color-text-on-dark: var(--color-brand-off-white);
+
+    /* Feedback e status */
+    --color-danger: var(--color-brand-terracota);
+    /* Já usado na borda de erro */
+    --color-warning: var(--color-brand-mostarda);
+    /* Alias sugerido para avisos */
+    /* --color-success: ainda não definido na Paleta Áurea. */
+}
+
+@layer base {
+    body {
+        @apply bg-background text-text-main;
+    }
+}
