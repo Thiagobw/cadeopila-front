@@ -1,0 +1,28 @@
+<div class="grid min-w-0 gap-[5px]">
+  <app-label [for]="inputId()">
+    {{ label() }}
+  </app-label>
+
+  <app-input
+    [id]="inputId()"
+    [type]="type()"
+    [formControl]="control()"
+    [name]="name() ?? undefined"
+    [placeholder]="placeholder() ?? ''"
+    [autocomplete]="autocomplete() ?? undefined"
+    [aria-describedby]="describedBy()"
+    [invalid]="!!errorText()"
+  />
+
+  @if (hintText(); as message) {
+    <p [id]="hintId()" class="m-0 text-[11px] leading-[15px] text-text-muted">
+      {{ message }}
+    </p>
+  }
+
+  @if (errorText(); as message) {
+    <p [id]="errorId()" class="m-0 text-[11px] leading-[15px] text-text-muted">
+      {{ message }}
+    </p>
+  }
+</div>
