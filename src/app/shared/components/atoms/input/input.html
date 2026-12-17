@@ -12,4 +12,6 @@
   (input)="onInput($event)"
   (blur)="onBlur()"
   [class]="computedClass()"
+  [attr.aria-invalid]="invalid() ? 'true' : null"
+  [attr.aria-describedby]="ariaDescribedBy() || null"
 />

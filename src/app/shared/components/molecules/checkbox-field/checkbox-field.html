@@ -1,0 +1,34 @@
+<div class="flex items-start gap-[9px]">
+  <app-checkbox
+    [id]="inputId()"
+    [formControl]="control()"
+    [name]="name() ?? undefined"
+    [aria-describedby]="describedBy()"
+    [invalid]="!!errorText()"
+    class="shrink-0"
+  />
+
+  <div class="min-w-0">
+    <app-label [for]="inputId()" class="checkbox-field-label">
+      {{ label() }}
+    </app-label>
+
+    @if (hintText(); as message) {
+      <p
+        [id]="hintId()"
+        class="m-0 mt-[5px] text-[11px] leading-[15px] text-text-muted"
+      >
+        {{ message }}
+      </p>
+    }
+
+    @if (errorText(); as message) {
+      <p
+        [id]="errorId()"
+        class="m-0 mt-[5px] text-[11px] leading-[15px] text-text-muted"
+      >
+        {{ message }}
+      </p>
+    }
+  </div>
+</div>

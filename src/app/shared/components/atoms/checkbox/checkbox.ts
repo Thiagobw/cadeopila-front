@@ -30,6 +30,7 @@ import { Icon } from '../icon/icon';
     class: 'contents',
     '[attr.id]': 'null',
     '[attr.aria-label]': 'null',
+    '[attr.aria-describedby]': 'null',
   },
 })
 
@@ -39,6 +40,9 @@ export class Checkbox implements ControlValueAccessor {
   readonly value = input<string | undefined>(undefined);
   readonly ariaLabel = input<string | undefined>(undefined, {
     alias: 'aria-label',
+  });
+  readonly ariaDescribedBy = input<string | null | undefined>(undefined, {
+    alias: 'aria-describedby',
   });
   readonly required = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
