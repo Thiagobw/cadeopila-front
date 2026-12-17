@@ -1,0 +1,23 @@
+<span class="relative block">
+  <select
+    #selectRef
+    [attr.id]="id()"
+    [attr.name]="name()"
+    [attr.autocomplete]="autocomplete()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [required]="required()"
+    [disabled]="isDisabled()"
+    (change)="handleChange($event)"
+    (blur)="handleBlur()"
+    [class]="computedClass()"
+  >
+    <ng-content />
+  </select>
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute top-1/2 right-[11px] flex -translate-y-1/2 text-secondary forced-colors:hidden"
+  >
+    <app-icon name="chevron-down" />
+  </span>
+</span>

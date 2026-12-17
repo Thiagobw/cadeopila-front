@@ -1,0 +1,22 @@
+<span [class]="wrapperClass()">
+  <input
+    type="checkbox"
+    [attr.id]="id()"
+    [attr.name]="name()"
+    [attr.value]="value()"
+    [attr.aria-label]="ariaLabel() || null"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [required]="required()"
+    [disabled]="isDisabled()"
+    [checked]="checked()"
+    (change)="handleChange($event)"
+    (blur)="handleBlur()"
+    [class]="inputClass()"
+  />
+  <span
+    aria-hidden="true"
+    class="pointer-events-none absolute inset-px hidden items-center justify-center text-text-on-dark peer-checked:flex forced-colors:hidden"
+  >
+    <app-icon name="check" />
+  </span>
+</span>

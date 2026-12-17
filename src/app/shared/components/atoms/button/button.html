@@ -1,0 +1,8 @@
+<button
+  [type]="type()"
+  [disabled]="disabled()"
+  [class]="computedClass()"
+>
+  <ng-content />
+  <ng-content select="[endIcon]" />
+</button>

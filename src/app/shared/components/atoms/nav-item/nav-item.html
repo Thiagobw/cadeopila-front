@@ -1,0 +1,15 @@
+<a
+  [attr.id]="id()"
+  [attr.href]="href()"
+  [attr.target]="target()"
+  [attr.rel]="rel()"
+  [attr.aria-label]="ariaLabel() || null"
+  [attr.aria-current]="active() ? 'page' : null"
+  [class]="computedClass()"
+>
+  <span aria-hidden="true" [class]="indicatorClass()"></span>
+
+  <span aria-hidden="true" class="grid size-[16px] shrink-0 place-items-center empty:hidden"><ng-content select="[icon]" /></span>
+
+  <span class="min-w-0 truncate"><ng-content /></span>
+</a>

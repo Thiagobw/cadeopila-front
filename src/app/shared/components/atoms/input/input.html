@@ -1,0 +1,15 @@
+<input
+  [type]="type()"
+  [attr.id]="id()"
+  [attr.name]="name()"
+  [attr.autocomplete]="autocomplete()"
+  [placeholder]="placeholder()"
+  [required]="required()"
+  [readOnly]="readonly()"
+  [disabled]="isDisabled()"
+  [attr.aria-invalid]="invalid() ? 'true' : null"
+  [value]="value()"
+  (input)="onInput($event)"
+  (blur)="onBlur()"
+  [class]="computedClass()"
+/>

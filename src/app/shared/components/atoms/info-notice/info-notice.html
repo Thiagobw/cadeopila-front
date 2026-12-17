@@ -1,0 +1,17 @@
+<div [class]="computedClass()">
+  <span
+    aria-hidden="true"
+    class="h-[37px] w-[3px] shrink-0 rounded-[2px] bg-accent"
+  ></span>
+
+  <app-icon name="info" [size]="16" class="text-secondary" />
+
+  <div class="flex min-w-0 flex-col gap-[3px]">
+    <p class="m-0 text-[13px] leading-[18px] font-semibold text-text-main">
+      {{ title() }}
+    </p>
+    <div class="text-[12px] leading-4 text-text-muted">
+      <ng-content />
+    </div>
+  </div>
+</div>
