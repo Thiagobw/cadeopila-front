@@ -1,0 +1,4 @@
+<span [attr.id]="id()" [class]="computedClass()">
+  <span aria-hidden="true" [class]="dotClass()"></span>
+  <ng-content>{{ currentVariant().label }}</ng-content>
+</span>
