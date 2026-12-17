@@ -11,6 +11,8 @@
     (change)="handleChange($event)"
     (blur)="handleBlur()"
     [class]="computedClass()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="ariaDescribedBy() || null"
   >
     <ng-content />
   </select>
