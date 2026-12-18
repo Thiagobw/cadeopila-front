@@ -12,6 +12,8 @@
     (change)="handleChange($event)"
     (blur)="handleBlur()"
     [class]="inputClass()"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-describedby]="ariaDescribedBy() || null"
   />
   <span
     aria-hidden="true"

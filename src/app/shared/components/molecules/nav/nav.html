@@ -1,0 +1,24 @@
+<nav
+  class="overflow-x-auto whitespace-nowrap"
+  [attr.aria-label]="ariaLabel()"
+>
+  <ul
+    class="nav-list border-border"
+    [attr.data-align]="align()"
+    [class.border-b]="borderBottom()"
+  >
+    @for (item of items(); track item.route) {
+      <li class="nav-item">
+        <a
+          [routerLink]="item.route"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+          ariaCurrentWhenActive="page"
+          class="nav-link border-b-2 border-transparent text-text-muted hover:text-text-main aria-[current=page]:border-primary aria-[current=page]:font-semibold aria-[current=page]:text-text-main focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-current"
+        >
+          {{ item.label }}
+        </a>
+      </li>
+    }
+  </ul>
+</nav>

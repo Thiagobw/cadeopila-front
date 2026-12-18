@@ -1,0 +1,39 @@
+<div class="grid min-w-0 gap-[5px]">
+  <app-label [for]="selectId()">
+    {{ label() }}
+  </app-label>
+
+  <app-select
+    [id]="selectId()"
+    [formControl]="control()"
+    [name]="name() ?? undefined"
+    [aria-describedby]="describedBy()"
+    [invalid]="!!errorText()"
+  >
+    <option value="" disabled [selected]="control().value === ''">
+      {{ placeholder() }}
+    </option>
+
+    @for (option of options(); track option.value) {
+      <option
+        [value]="option.value"
+        [disabled]="option.disabled ?? false"
+        [selected]="option.value === control().value"
+      >
+        {{ option.label }}
+      </option>
+    }
+  </app-select>
+
+  @if (hintText(); as message) {
+    <p [id]="hintId()" class="m-0 text-[11px] leading-[15px] text-text-muted">
+      {{ message }}
+    </p>
+  }
+
+  @if (errorText(); as message) {
+    <p [id]="errorId()" class="m-0 text-[11px] leading-[15px] text-text-muted">
+      {{ message }}
+    </p>
+  }
+</div>

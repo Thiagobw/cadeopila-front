@@ -22,6 +22,7 @@ import { cx } from '../../../utils/cx';
   host: {
     class: 'contents',
     '[attr.id]': 'null',
+    '[attr.aria-describedby]': 'null',
   },
 })
 
@@ -36,6 +37,10 @@ export class Input implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly userClass = input<string>('', { alias: 'class' });
+
+  readonly ariaDescribedBy = input<string | null | undefined>(undefined, {
+    alias: 'aria-describedby',
+  });
 
   readonly value = model<string>('');
 
