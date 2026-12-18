@@ -1,0 +1,61 @@
+:host {
+    --symbol-size: 36px;
+    --symbol-radius: 8px;
+    --symbol-font-size: 22px;
+    --symbol-line-height: 28px;
+    --brand-gap: 11px;
+    --name-font-size: 29px;
+    --name-line-height: 36px;
+}
+
+:host([data-variant="header"]) {
+    --symbol-font-size: 23px;
+    --name-line-height: 35px;
+}
+
+:host([data-variant="footer"]) {
+    --symbol-size: 32px;
+    --symbol-radius: 7px;
+    --symbol-font-size: 20px;
+    --symbol-line-height: 26px;
+    --brand-gap: 9px;
+    --name-font-size: 26px;
+    --name-line-height: 35px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--brand-gap);
+    color: var(--color-brand-off-white);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.brand-symbol {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: var(--symbol-size);
+    height: var(--symbol-size);
+    border-radius: var(--symbol-radius);
+    background: var(--color-brand-mostarda);
+    color: var(--color-brand-marinho);
+    font-family: Inter, system-ui, sans-serif;
+    font-weight: 500;
+    font-size: var(--symbol-font-size);
+    line-height: var(--symbol-line-height);
+}
+
+.brand-name {
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+    font-size: var(--name-font-size);
+    line-height: var(--name-line-height);
+}
+
+a.brand:focus-visible {
+    outline: 2px solid var(--color-brand-mostarda);
+    outline-offset: 4px;
+    border-radius: var(--symbol-radius);
+}
