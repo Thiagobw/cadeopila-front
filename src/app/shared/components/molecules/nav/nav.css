@@ -1,0 +1,33 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.nav-list {
+    display: flex;
+    inline-size: max-content;
+    min-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.nav-list[data-align='center'] {
+    justify-content: center;
+}
+
+.nav-item {
+    flex: 0 0 auto;
+}
+
+.nav-list[data-align='stretch']>.nav-item {
+    flex: 1 1 0;
+    min-inline-size: max-content;
+}
+
+.nav-link {
+    display: block;
+    padding: 0.625rem 1rem;
+    text-align: center;
+    text-decoration: none;
+}
