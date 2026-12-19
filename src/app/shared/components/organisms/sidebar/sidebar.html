@@ -1,0 +1,51 @@
+<aside class="sidebar bg-surface-dark text-text-on-dark">
+  <div class="sidebar__main">
+    <div class="sidebar__identity">
+      @if (workspaceName(); as name) {
+        <span
+          class="sidebar__monogram bg-primary text-text-on-primary"
+          aria-hidden="true"
+        >
+          φ
+        </span>
+
+        <div class="sidebar__workspace">
+          <p class="sidebar__name">{{ name }}</p>
+
+          @if (workspaceSubtitle(); as subtitle) {
+            <p class="sidebar__subtitle">{{ subtitle }}</p>
+          }
+        </div>
+      } @else {
+        <app-brand-lockup variant="footer" />
+      }
+    </div>
+
+    @if (visibleGroups().length) {
+      <div class="sidebar__divider bg-brand-off-white" aria-hidden="true"></div>
+
+      <nav class="sidebar__nav" aria-label="Navegação principal">
+        @for (group of visibleGroups(); track group) {
+          <section class="sidebar__group">
+            @if (group.title; as title) {
+              <p class="sidebar__group-title text-primary">{{ title }}</p>
+            }
+
+            <ul class="sidebar__items" [attr.aria-label]="group.title ?? null">
+              @for (item of group.items; track item.route) {
+                <li>
+                  <app-nav-item [route]="item.route" [exact]="item.exact ?? false">
+                    <app-icon [name]="item.icon" icon />
+                    {{ item.label }}
+                  </app-nav-item>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </nav>
+    }
+  </div>
+
+  <div class="sidebar__footer border-text-on-dark"><ng-content select="[sidebar-footer]" /></div>
+</aside>
