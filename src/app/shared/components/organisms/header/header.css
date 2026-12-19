@@ -1,0 +1,69 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.workspace-header {
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: 16px;
+    row-gap: 12px;
+    min-block-size: 59px;
+    padding-block: 16px;
+    padding-inline: clamp(16px, 3vw, 34px);
+    border-block-end-width: 1px;
+    border-block-end-style: solid;
+}
+
+.workspace-header__trail {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+.workspace-header__crumbs,
+.workspace-header__crumb,
+.workspace-header__actions {
+    display: flex;
+    align-items: center;
+}
+
+.workspace-header__crumbs {
+    flex-wrap: wrap;
+    gap: 6px 9px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.workspace-header__crumb {
+    gap: 9px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+}
+
+.workspace-header__separator {
+    flex: none;
+}
+
+.workspace-header__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
+
+.workspace-header__actions {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-inline-start: auto;
+    max-inline-size: 100%;
+}
+
+.workspace-header__actions:empty {
+    display: none;
+}
