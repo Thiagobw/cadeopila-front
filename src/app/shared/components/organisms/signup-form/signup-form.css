@@ -1,0 +1,70 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.signup-form,
+.signup-form__fields,
+.signup-form__actions {
+    display: grid;
+    min-inline-size: 0;
+}
+
+.signup-form {
+    gap: 23px;
+}
+
+.signup-form__fields {
+    gap: 16px;
+}
+
+.signup-form__actions {
+    gap: 15px;
+}
+
+.signup-form__hint,
+.signup-form__error {
+    margin: 0;
+    font-size: 13px;
+    line-height: 19px;
+}
+
+.signup-form__error {
+    margin-block-end: 15px;
+}
+
+.signup-form__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.signup-form__divider::before,
+.signup-form__divider::after {
+    content: '';
+    flex: 1;
+    block-size: 1px;
+    background: currentColor;
+}
+
+.signup-form__demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 43px;
+    padding: 11px 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.signup-form__demo:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}
