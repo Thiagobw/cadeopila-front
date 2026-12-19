@@ -1,0 +1,89 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.login-form,
+.login-form__fields,
+.login-form__actions {
+    display: grid;
+    min-inline-size: 0;
+}
+
+.login-form {
+    gap: 23px;
+}
+
+.login-form__fields {
+    gap: 16px;
+}
+
+.login-form__options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.login-form__recovery {
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+}
+
+.login-form__actions {
+    /* Margem entre os elementos visíveis, sem espaço extra para o erro vazio. */
+    row-gap: 15px;
+}
+
+.login-form__actions>[aria-live] {
+    margin-block-end: -15px;
+}
+
+.login-form__actions>[aria-live]:has(.login-form__error) {
+    margin-block-end: 0;
+}
+
+.login-form__error {
+    margin: 0;
+    color: inherit;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.login-form__divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.login-form__divider::before,
+.login-form__divider::after {
+    content: '';
+    flex: 1;
+    block-size: 1px;
+    background: currentColor;
+}
+
+.login-form__demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 43px;
+    padding: 11px 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 19px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.login-form a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+}

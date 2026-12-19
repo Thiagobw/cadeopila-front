@@ -1,0 +1,71 @@
+<form
+  class="login-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  [attr.aria-busy]="isLoading() ? 'true' : null"
+  novalidate
+>
+  <div class="login-form__fields">
+    <app-text-field
+      [fieldId]="fieldIds().email"
+      label="E-mail"
+      type="email"
+      name="email"
+      autocomplete="username"
+      placeholder="voce@exemplo.com"
+      [control]="fields.email"
+      [error]="emailError()"
+    />
+
+    <app-text-field
+      [fieldId]="fieldIds().password"
+      label="Senha"
+      type="password"
+      name="password"
+      autocomplete="current-password"
+      placeholder="Digite sua senha"
+      [control]="fields.password"
+      [error]="passwordError()"
+    />
+  </div>
+
+  <div class="login-form__options">
+    <app-checkbox-field
+      [fieldId]="fieldIds().remember"
+      label="Manter conectado"
+      name="remember"
+      [control]="fields.remember"
+    />
+
+    <a
+      class="login-form__recovery text-primary hover:underline"
+      [routerLink]="forgotPasswordRoute()"
+    >
+      Esqueci minha senha
+    </a>
+  </div>
+
+  <div class="login-form__actions">
+    <div aria-live="polite" aria-atomic="true">
+      @if (submitError(); as message) {
+        <p class="login-form__error">{{ message }}</p>
+      }
+    </div>
+
+    <button appButton type="submit" [disabled]="isLoading()">
+      {{ isLoading() ? 'Entrando…' : 'Entrar' }}
+      @if (!isLoading()) {
+        <app-icon name="arrow-right" endIcon />
+      }
+    </button>
+
+    <div class="login-form__divider">ou</div>
+
+    <a
+      class="login-form__demo border-secondary bg-surface text-text-main hover:bg-surface-hover"
+      [routerLink]="demoRoute()"
+    >
+      Ver demonstração
+    </a>
+  </div>
+</form>
