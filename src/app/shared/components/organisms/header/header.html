@@ -1,35 +1,18 @@
 <header class="workspace-header border-border bg-surface">
-  @if (breadcrumbs().length) {
-    <nav class="workspace-header__trail" aria-label="Caminho da página">
-      <ol class="workspace-header__crumbs">
-        @for (item of breadcrumbs(); track $index; let first = $first, last = $last) {
-          <li class="workspace-header__crumb">
-            @if (!first) {
-              <app-icon
-                name="chevron-right"
-                class="workspace-header__separator text-secondary"
-              />
-            }
+  <div class="workspace-header__text">
+    @if (eyebrow(); as text) {
+      <p class="workspace-header__eyebrow text-brand-ardosia">
+        <span class="workspace-header__eyebrow-mark bg-brand-terracota" aria-hidden="true"></span>
+        {{ text }}
+      </p>
+    }
 
-            @if (last) {
-              <span class="font-semibold text-text-main" aria-current="page">
-                {{ item.label }}
-              </span>
-            } @else if (item.route; as route) {
-              <a
-                class="workspace-header__link text-text-muted hover:underline"
-                [routerLink]="route"
-              >
-                {{ item.label }}
-              </a>
-            } @else {
-              <span class="text-text-muted">{{ item.label }}</span>
-            }
-          </li>
-        }
-      </ol>
-    </nav>
-  }
+    <h1 class="workspace-header__title text-text-main">{{ title() }}</h1>
 
-  <div class="workspace-header__actions">@if (visibleBadgeLabel(); as label) {<app-badge [variant]="badgeVariant()">{{ label }}</app-badge>}<ng-content select="[header-actions]" /></div>
+    @if (description(); as text) {
+      <p class="workspace-header__description text-text-muted">{{ text }}</p>
+    }
+  </div>
+
+  <div class="workspace-header__actions"><ng-content select="[header-actions]" /></div>
 </header>
