@@ -17,6 +17,16 @@ class Host {
   readonly appearance = signal<NavbarAppearance>('surface');
 }
 
+@Component({
+  imports: [Navbar],
+  template: `
+    <app-navbar>
+      <nav navbar-center><a href="#recursos">Recursos</a><a href="#faq">FAQ</a></nav>
+    </app-navbar>
+  `,
+})
+class AnchorsHost {}
+
 describe('Navbar', () => {
   let fixture: ComponentFixture<Host>;
   let el: HTMLElement;
@@ -66,5 +76,17 @@ describe('Navbar', () => {
   it('nao impoe nav na casca', () => {
     expect(root().querySelectorAll('nav').length).toBe(1);
     expect(root().querySelector('.navbar__center')?.tagName.toLowerCase()).not.toBe('nav');
+  });
+
+  it('projeta ancoras no slot navbar-center preservando href e texto', async () => {
+    const anchors = TestBed.createComponent(AnchorsHost);
+    await anchors.whenStable();
+    const links = Array.from(
+      (anchors.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(
+        '.navbar__center a',
+      ),
+    );
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['#recursos', '#faq']);
+    expect(links.map((a) => a.textContent)).toEqual(['Recursos', 'FAQ']);
   });
 });
