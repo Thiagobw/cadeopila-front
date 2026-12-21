@@ -1,0 +1,64 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.faq-section__layout {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+@media (min-width: 1024px) {
+    .faq-section__layout {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 70px;
+    }
+
+    .faq-section__intro {
+        flex: none;
+        inline-size: 365px;
+    }
+
+    .faq-section__list {
+        flex: 1;
+    }
+}
+
+.faq-section__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-inline-size: 0;
+}
+
+.faq-section__title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.23;
+    letter-spacing: -0.5px;
+}
+
+.faq-section__description {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 15px;
+    line-height: 24px;
+}
+
+.faq-section__list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.faq-section__item {
+    min-inline-size: 0;
+}
