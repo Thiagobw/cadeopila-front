@@ -1,0 +1,39 @@
+<section
+  class="hero-section bg-surface-dark px-4 pt-28 pb-16 sm:px-8 lg:px-[82px] lg:pt-[179px]"
+  [attr.aria-label]="title()"
+>
+  <div class="hero-section__media">
+    <img
+      class="hero-section__image object-cover"
+      [src]="imageSrc()"
+      [alt]="imageAlt()"
+      loading="eager"
+      decoding="async"
+    />
+    <div class="hero-section__fade" aria-hidden="true"></div>
+    <div class="hero-section__shadow" aria-hidden="true"></div>
+  </div>
+
+  <div class="hero-section__content">
+    @if (eyebrow(); as text) {
+      <p
+        class="hero-section__eyebrow text-brand-mostarda"
+      >
+        <span class="hero-section__eyebrow-mark bg-brand-terracota"></span>
+        {{ text }}
+      </p>
+    }
+
+    <h1
+      class="hero-section__title text-brand-off-white text-5xl sm:text-7xl lg:text-[88px]"
+    >
+      {{ title() }}
+    </h1>
+
+    <p class="hero-section__subtitle text-brand-off-white">{{ subtitle() }}</p>
+
+    <div class="hero-section__actions">
+      <ng-content select="[hero-actions]" />
+    </div>
+  </div>
+</section>

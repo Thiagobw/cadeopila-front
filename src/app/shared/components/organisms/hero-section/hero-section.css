@@ -1,0 +1,105 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.hero-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-block-size: 717px;
+}
+
+.hero-section__media {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: 100%;
+    opacity: 0.35;
+    z-index: -1;
+}
+
+@media (min-width: 1024px) {
+    .hero-section__media {
+        inline-size: 68%;
+        opacity: 1;
+    }
+}
+
+.hero-section__image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+}
+
+.hero-section__fade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        to right,
+        var(--color-brand-marinho) 0%,
+        color-mix(in srgb, var(--color-brand-marinho) 0%, transparent) 42%
+    );
+}
+
+.hero-section__shadow {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 140px;
+    background: linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--color-brand-marinho) 0%, transparent),
+        var(--color-brand-marinho)
+    );
+}
+
+.hero-section__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 22px;
+    max-inline-size: 640px;
+}
+
+.hero-section__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.hero-section__eyebrow-mark {
+    display: inline-block;
+    inline-size: 34px;
+    block-size: 3px;
+}
+
+.hero-section__title {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-weight: 800;
+    line-height: 1.03;
+    letter-spacing: -0.05em;
+}
+
+.hero-section__subtitle {
+    margin: 0;
+    max-inline-size: 465px;
+    font-family: Inter, sans-serif;
+    font-size: 19px;
+    line-height: 30px;
+}
+
+.hero-section__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
