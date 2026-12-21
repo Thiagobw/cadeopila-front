@@ -1,7 +1,7 @@
 <svg
   [attr.width]="size()"
   [attr.height]="size()"
-  viewBox="0 0 16 16"
+  [attr.viewBox]="viewBox()"
   fill="none"
   focusable="false"
   [attr.role]="label() ? 'img' : null"
@@ -12,7 +12,7 @@
   <path
     [attr.d]="path()"
     stroke="currentColor"
-    stroke-width="1.4"
+    [attr.stroke-width]="strokeWidth()"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
