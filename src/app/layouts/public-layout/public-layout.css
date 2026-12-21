@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.public-layout {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+}
+
+.public-layout__main {
+  display: block;
+  flex: 1;
+  min-inline-size: 0;
+}
