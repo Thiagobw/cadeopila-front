@@ -1,0 +1,28 @@
+<section
+  class="showcase-section bg-neutral-trilho px-4 pt-12 pb-12 sm:px-8 lg:px-[82px] lg:pt-[70px] lg:pb-[74px]"
+  [attr.id]="sectionId()"
+  [attr.aria-labelledby]="titleId()"
+>
+  <div class="showcase-section__layout">
+    <div class="showcase-section__text">
+      <h2
+        class="showcase-section__title text-brand-marinho text-4xl lg:text-[49px]"
+        [id]="titleId()"
+      >
+        {{ title() }}
+      </h2>
+
+      <p class="showcase-section__description text-text-muted">{{ description() }}</p>
+
+      @if (badgeLabel(); as label) {
+        <div class="showcase-section__badge">
+          <app-badge variant="in-progress">{{ label }}</app-badge>
+        </div>
+      }
+    </div>
+
+    <div class="showcase-section__preview">
+      <ng-content />
+    </div>
+  </div>
+</section>
