@@ -1,0 +1,60 @@
+:host {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.project-form {
+    display: grid;
+    gap: 15px;
+    inline-size: 100%;
+    min-inline-size: 0;
+    padding: 22px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 14px;
+}
+
+.project-form__header {
+    display: grid;
+    gap: 4px;
+}
+
+.project-form__title {
+    margin: 0;
+    font-size: 20px;
+    line-height: 27px;
+    font-weight: 600;
+}
+
+.project-form__subtitle {
+    margin: 0;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.project-form__divider {
+    margin: 0;
+    border: 0;
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+}
+
+.project-form__fields {
+    display: grid;
+    gap: 15px;
+    min-inline-size: 0;
+}
+
+.project-form__error {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.project-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+}
