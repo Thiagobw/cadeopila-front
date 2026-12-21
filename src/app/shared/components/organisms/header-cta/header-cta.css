@@ -3,14 +3,27 @@
     min-inline-size: 0;
 }
 
-.hero-section {
+.header-cta {
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
     min-block-size: 717px;
+    padding-block-end: 32px;
 }
 
-.hero-section__media {
+.header-cta__nav {
+    position: relative;
+    z-index: 1;
+    inline-size: 100%;
+}
+
+.header-cta__nav:empty {
+    display: none;
+}
+
+.header-cta__media {
     position: absolute;
     inset-block: 0;
     inset-inline-end: 0;
@@ -20,20 +33,20 @@
 }
 
 @media (min-width: 1024px) {
-    .hero-section__media {
+    .header-cta__media {
         inline-size: 68%;
         opacity: 1;
     }
 }
 
-.hero-section__image {
+.header-cta__image {
     position: absolute;
     inset: 0;
     inline-size: 100%;
     block-size: 100%;
 }
 
-.hero-section__fade {
+.header-cta__fade {
     position: absolute;
     inset: 0;
     background: linear-gradient(
@@ -43,7 +56,7 @@
     );
 }
 
-.hero-section__shadow {
+.header-cta__shadow {
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
@@ -55,7 +68,13 @@
     );
 }
 
-.hero-section__content {
+.header-cta__content {
+    position: relative;
+    z-index: 1;
+    flex: 1 1 auto;
+}
+
+.header-cta__text {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -63,7 +82,7 @@
     max-inline-size: 640px;
 }
 
-.hero-section__eyebrow {
+.header-cta__eyebrow {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -76,13 +95,13 @@
     text-transform: uppercase;
 }
 
-.hero-section__eyebrow-mark {
+.header-cta__eyebrow-mark {
     display: inline-block;
     inline-size: 34px;
     block-size: 3px;
 }
 
-.hero-section__title {
+.header-cta__title {
     margin: 0;
     font-family: Inter, sans-serif;
     font-weight: 800;
@@ -90,7 +109,7 @@
     letter-spacing: -0.05em;
 }
 
-.hero-section__subtitle {
+.header-cta__subtitle {
     margin: 0;
     max-inline-size: 465px;
     font-family: Inter, sans-serif;
@@ -98,8 +117,30 @@
     line-height: 30px;
 }
 
-.hero-section__actions {
+.header-cta__actions {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
+}
+
+.header-cta__caption {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 32px 0 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.header-cta__caption-mark {
+    display: inline-block;
+    inline-size: 24px;
+    block-size: 1px;
+    opacity: 0.5;
 }

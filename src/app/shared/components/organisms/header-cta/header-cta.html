@@ -1,0 +1,52 @@
+<header class="header-cta bg-surface-dark">
+  <div class="header-cta__media">
+    <ng-content select="[header-bg]" />
+    @if (imageSrc(); as src) {
+      <img
+        class="header-cta__image object-cover"
+        [src]="src"
+        [alt]="imageAlt()"
+        loading="eager"
+        decoding="async"
+      />
+    }
+    <div class="header-cta__fade" aria-hidden="true"></div>
+    <div class="header-cta__shadow" aria-hidden="true"></div>
+  </div>
+
+  <div class="header-cta__nav"><ng-content select="[header-nav]" /></div>
+
+  <div
+    class="header-cta__content px-4 pt-16 sm:px-8 lg:px-[82px] lg:pt-[96px]"
+  >
+    <div class="header-cta__text">
+      @if (eyebrow(); as text) {
+        <p class="header-cta__eyebrow text-brand-mostarda">
+          <span class="header-cta__eyebrow-mark bg-brand-terracota" aria-hidden="true"></span>
+          {{ text }}
+        </p>
+      }
+
+      <h1
+        class="header-cta__title text-brand-off-white text-5xl sm:text-7xl lg:text-[88px]"
+      >
+        <ng-content select="[header-title]">{{ title() }}</ng-content>
+      </h1>
+
+      @if (subtitle(); as text) {
+        <p class="header-cta__subtitle text-brand-off-white">{{ text }}</p>
+      }
+
+      <div class="header-cta__actions">
+        <ng-content select="[header-actions]" />
+      </div>
+    </div>
+  </div>
+
+  @if (footerCaption(); as text) {
+    <p class="header-cta__caption text-brand-off-white px-4 sm:px-8 lg:px-[82px]">
+      <span class="header-cta__caption-mark bg-brand-off-white" aria-hidden="true"></span>
+      {{ text }}
+    </p>
+  }
+</header>
