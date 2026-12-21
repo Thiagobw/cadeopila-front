@@ -24,7 +24,7 @@ describe('Icon', () => {
   const legacyNames: IconName[] = [
     'arrow-right', 'chevron-down', 'chevron-right', 'check', 'info', 'folder',
   ];
-  const newNames: IconName[] = ['chart', 'wallet', 'target', 'plus', 'minus'];
+  const newNames: IconName[] = ['chart', 'wallet', 'target', 'plus', 'minus', 'users'];
 
   async function render(name: IconName, label?: string) {
     const f = TestBed.createComponent(Icon);
@@ -52,7 +52,7 @@ describe('Icon', () => {
   });
 
   it('keeps the 16px viewBox for legacy icons and new 16px icons', async () => {
-    for (const name of [...legacyNames, 'plus', 'minus'] as IconName[]) {
+    for (const name of [...legacyNames, 'plus', 'minus', 'users'] as IconName[]) {
       expect((await render(name))!.getAttribute('viewBox')).toBe('0 0 16 16');
     }
   });
