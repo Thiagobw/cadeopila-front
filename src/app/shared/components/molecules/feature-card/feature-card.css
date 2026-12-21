@@ -1,0 +1,56 @@
+:host {
+    display: block;
+    block-size: 100%;
+    min-inline-size: 0;
+}
+
+.feature-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+    block-size: 100%;
+    padding: 22px 24px 23px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 14px;
+}
+
+.feature-card__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.feature-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: 46px;
+    block-size: 46px;
+    border-radius: 9px;
+}
+
+.feature-card__index {
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 1.7px;
+}
+
+.feature-card__title {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 29px;
+}
+
+.feature-card__description {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 15px;
+    line-height: 24px;
+}

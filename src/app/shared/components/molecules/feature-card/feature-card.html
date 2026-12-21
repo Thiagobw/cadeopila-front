@@ -1,0 +1,15 @@
+<div class="feature-card bg-surface border-border">
+  <div class="feature-card__header">
+    <span class="feature-card__icon bg-brand-off-white">
+      <app-icon [name]="icon()" [size]="24" class="text-brand-marinho" />
+    </span>
+
+    @if (index(); as text) {
+      <span class="feature-card__index text-brand-ardosia">{{ text }}</span>
+    }
+  </div>
+
+  <h3 class="feature-card__title text-brand-marinho">{{ title() }}</h3>
+
+  <p class="feature-card__description text-text-muted">{{ description() }}</p>
+</div>
