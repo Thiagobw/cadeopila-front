@@ -52,12 +52,12 @@
       }
     </div>
 
-    <button appButton type="submit" [disabled]="isLoading()">
+    <app-button type="submit" [disabled]="isLoading()">
       {{ isLoading() ? 'Entrando…' : 'Entrar' }}
       @if (!isLoading()) {
         <app-icon name="arrow-right" endIcon />
       }
-    </button>
+    </app-button>
 
     <div class="login-form__divider">ou</div>
 
