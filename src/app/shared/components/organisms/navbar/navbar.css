@@ -1,0 +1,24 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.navbar__leading,
+.navbar__center,
+.navbar__actions {
+    display: flex;
+    align-items: center;
+    min-inline-size: 0;
+}
+
+/* Areas vazias nao ocupam espaco nem geram gap. */
+.navbar__leading:empty,
+.navbar__center:empty,
+.navbar__actions:empty {
+    display: none;
+}
+
+/* Sem leading/center, actions permanece a direita. */
+.navbar__actions {
+    margin-inline-start: auto;
+}
