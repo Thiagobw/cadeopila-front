@@ -1,0 +1,63 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.split-section__layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 32px;
+}
+
+.split-section__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+}
+
+.split-section__eyebrow {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
+.split-section__title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.19;
+    letter-spacing: -0.7px;
+}
+
+.split-section__description {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 17px;
+    line-height: 27px;
+}
+
+.split-section__media {
+    min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+    .split-section__layout {
+        align-items: center;
+        gap: 84px;
+    }
+
+    .split-section__text {
+        flex: 1 1 0;
+        min-inline-size: 0;
+    }
+
+    .split-section__media {
+        flex: none;
+    }
+}
