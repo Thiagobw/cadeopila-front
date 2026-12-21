@@ -1,0 +1,26 @@
+<section
+  class="split-section bg-brand-off-white px-4 pt-12 pb-12 sm:px-8 lg:px-[82px] lg:pt-[72px] lg:pb-[67px]"
+  [attr.id]="sectionId()"
+  [attr.aria-labelledby]="titleId()"
+>
+  <div class="split-section__layout" [class]="directionClass()">
+    <div class="split-section__text">
+      @if (eyebrow(); as text) {
+        <p class="split-section__eyebrow text-brand-ardosia">{{ text }}</p>
+      }
+
+      <h2
+        class="split-section__title text-brand-marinho text-4xl lg:text-[48px]"
+        [id]="titleId()"
+      >
+        {{ title() }}
+      </h2>
+
+      <p class="split-section__description text-text-muted">{{ description() }}</p>
+    </div>
+
+    <div class="split-section__media w-full lg:w-[478px]">
+      <ng-content select="[split-media]" />
+    </div>
+  </div>
+</section>

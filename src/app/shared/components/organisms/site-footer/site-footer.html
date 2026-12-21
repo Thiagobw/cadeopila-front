@@ -1,0 +1,29 @@
+<footer
+  class="site-footer bg-surface-dark text-text-on-dark px-4 pb-[27px] sm:px-8 lg:px-[82px]"
+>
+  <div class="site-footer__divider bg-brand-off-white" aria-hidden="true"></div>
+
+  <div class="site-footer__main">
+    <app-brand-lockup variant="footer" />
+
+    <nav class="site-footer__nav" aria-label="Links do rodapé">
+      <ul class="site-footer__list">
+        @for (link of links(); track link.href) {
+          <li>
+            <a class="site-footer__link" [href]="link.href">{{ link.label }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <a
+      class="site-footer__login border-brand-off-white text-text-on-dark"
+      [routerLink]="loginRoute()"
+      >{{ loginLabel() }}</a
+    >
+  </div>
+
+  @if (signature(); as text) {
+    <p class="site-footer__signature">{{ text }}</p>
+  }
+</footer>

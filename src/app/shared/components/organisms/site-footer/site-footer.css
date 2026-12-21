@@ -1,0 +1,67 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.site-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.site-footer__divider {
+    block-size: 1px;
+    inline-size: 100%;
+}
+
+.site-footer__main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.site-footer__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 25px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-footer__link {
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 20px;
+    color: inherit;
+    text-decoration: none;
+}
+
+.site-footer__link:hover,
+.site-footer__link:focus-visible {
+    text-decoration: underline;
+}
+
+.site-footer__login {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 14px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.site-footer__signature {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    line-height: 18px;
+}

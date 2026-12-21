@@ -1,0 +1,37 @@
+<aside class="info-aside" [attr.aria-label]="title()">
+  <div class="info-aside__card border-border bg-surface">
+    @if (eyebrow(); as caption) {
+      <div class="info-aside__eyebrow text-secondary">
+        @if (icon(); as iconName) {
+          <app-icon [name]="iconName" />
+        }
+        <span>{{ caption }}</span>
+      </div>
+    }
+
+    <h2 class="info-aside__title text-text-main">{{ title() }}</h2>
+
+    @if (description(); as text) {
+      <p class="info-aside__description text-text-muted">{{ text }}</p>
+    }
+
+    @if (steps().length) {
+      <ol class="info-aside__steps text-text-muted">
+        @for (step of steps(); track $index) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    }
+
+    @if (visibleBadgeLabel(); as badge) {
+      <div class="info-aside__status border-border">
+        @if (statusLabel(); as label) {
+          <p class="info-aside__status-label text-text-muted">{{ label }}</p>
+        }
+        <app-badge [variant]="badgeVariant()">{{ badge }}</app-badge>
+      </div>
+    }
+  </div>
+
+  <ng-content />
+</aside>

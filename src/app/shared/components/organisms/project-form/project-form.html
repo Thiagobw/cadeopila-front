@@ -1,0 +1,82 @@
+<form
+  class="project-form border-border bg-white"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  [attr.aria-busy]="isLoading() ? 'true' : null"
+  novalidate
+>
+  <header class="project-form__header">
+    <h2 class="project-form__title text-text-main">Informações do projeto</h2>
+    <p class="project-form__subtitle text-text-muted">
+      Nome e categoria são obrigatórios.
+    </p>
+  </header>
+
+  <hr class="project-form__divider border-border" />
+
+  <div class="project-form__fields">
+    <app-text-field
+      [fieldId]="fieldIds().name"
+      label="Nome do projeto *"
+      name="name"
+      placeholder="Ex.: Projeto Horizonte"
+      [control]="fields.name"
+      [error]="nameError()"
+    />
+
+    <app-select-field
+      [fieldId]="fieldIds().category"
+      label="Categoria *"
+      name="category"
+      placeholder="Selecione a categoria"
+      [options]="categoryOptions()"
+      [control]="fields.category"
+      [error]="categoryError()"
+    />
+
+    <app-textarea-field
+      [fieldId]="fieldIds().description"
+      label="Descrição (opcional)"
+      name="description"
+      placeholder="Conte em poucas palavras o objetivo do projeto."
+      [control]="fields.description"
+    />
+
+    <app-checkbox-field
+      [fieldId]="fieldIds().updates"
+      label="Receber atualizações"
+      name="receiveUpdates"
+      [control]="fields.receiveUpdates"
+    />
+  </div>
+
+  <hr class="project-form__divider border-border" />
+
+  @if (submitError(); as message) {
+    <p class="project-form__error" role="alert">{{ message }}</p>
+  }
+
+  <div class="project-form__actions">
+    <app-button
+      data-testid="cancel"
+      variant="secondary"
+      type="button"
+      [disabled]="isLoading()"
+      (click)="cancel()"
+    >
+      Cancelar
+    </app-button>
+
+    <app-button
+      data-testid="create"
+      variant="primary"
+      type="submit"
+      [disabled]="isLoading()"
+    >
+      {{ isLoading() ? 'Criando…' : 'Criar projeto' }}
+      @if (!isLoading()) {
+        <app-icon name="arrow-right" endIcon />
+      }
+    </app-button>
+  </div>
+</form>

@@ -1,0 +1,102 @@
+:host {
+    display: flex;
+    inline-size: var(--sidebar-width, 236px);
+    max-inline-size: 100%;
+    min-inline-size: 0;
+}
+
+.sidebar {
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 25px;
+    min-inline-size: 0;
+    padding: 25px 18px 21px;
+}
+
+.sidebar__main {
+    display: grid;
+    gap: 25px;
+    min-inline-size: 0;
+}
+
+.sidebar__identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-inline-size: 0;
+}
+
+.sidebar__workspace {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+.sidebar__monogram {
+    display: grid;
+    flex: none;
+    place-items: center;
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 8px;
+    font: 400 22px/30px "Playfair Display", Georgia, serif;
+}
+
+.sidebar__name {
+    margin: 0;
+    font: 400 20px/27px "Playfair Display", Georgia, serif;
+}
+
+.sidebar__subtitle {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 14px;
+}
+
+.sidebar__divider {
+    block-size: 1px;
+}
+
+.sidebar__nav {
+    display: grid;
+    gap: 20px;
+}
+
+.sidebar__group,
+.sidebar__items {
+    display: grid;
+    gap: 5px;
+    min-inline-size: 0;
+}
+
+.sidebar__group-title {
+    margin: 0;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.sidebar__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.sidebar__items app-nav-item {
+    display: block;
+}
+
+.sidebar__footer {
+    margin-block-start: auto;
+    padding-block-start: 6px;
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+}
+
+.sidebar__footer:empty {
+    display: none;
+}

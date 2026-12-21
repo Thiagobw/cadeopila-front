@@ -1,0 +1,54 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.feature-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 27px;
+}
+
+.feature-grid__intro {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.feature-grid__eyebrow {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
+.feature-grid__title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.29;
+}
+
+.feature-grid__description {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 17px;
+    line-height: 24px;
+}
+
+.feature-grid__list {
+    display: grid;
+    align-items: stretch;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.feature-grid__item {
+    min-inline-size: 0;
+}

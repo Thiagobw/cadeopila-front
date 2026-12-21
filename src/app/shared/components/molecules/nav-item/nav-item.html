@@ -1,13 +1,18 @@
 <a
   [attr.id]="id()"
-  [attr.href]="href()"
+  [routerLink]="route()"
+  routerLinkActive="is-active"
+  [routerLinkActiveOptions]="{ exact: exact() }"
+  ariaCurrentWhenActive="page"
   [attr.target]="target()"
   [attr.rel]="rel()"
   [attr.aria-label]="ariaLabel() || null"
-  [attr.aria-current]="active() ? 'page' : null"
   [class]="computedClass()"
 >
-  <span aria-hidden="true" [class]="indicatorClass()"></span>
+  <span
+    aria-hidden="true"
+    class="h-[16px] w-[3px] shrink-0 rounded-[2px] invisible group-aria-[current=page]:visible group-aria-[current=page]:bg-primary"
+  ></span>
 
   <span aria-hidden="true" class="grid size-[16px] shrink-0 place-items-center empty:hidden"><ng-content select="[icon]" /></span>
 

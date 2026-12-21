@@ -1,0 +1,33 @@
+<section
+  class="faq-section bg-brand-off-white px-4 pt-12 pb-12 sm:px-8 lg:px-[82px] lg:pt-[27px] lg:pb-[73px]"
+  [attr.id]="sectionId()"
+  [attr.aria-labelledby]="titleId()"
+>
+  <div class="faq-section__layout">
+    <div class="faq-section__intro">
+      <h2
+        class="faq-section__title text-brand-marinho text-3xl lg:text-[43px]"
+        [id]="titleId()"
+      >
+        {{ title() }}
+      </h2>
+
+      @if (description(); as text) {
+        <p class="faq-section__description text-text-muted">{{ text }}</p>
+      }
+    </div>
+
+    <ul class="faq-section__list">
+      @for (item of items(); track $index; let i = $index) {
+        <li class="faq-section__item">
+          <app-faq-item
+            [itemId]="sectionId() + '-item-' + i"
+            [question]="item.question"
+            [answer]="item.answer"
+            [expanded]="item.expanded ?? false"
+          />
+        </li>
+      }
+    </ul>
+  </div>
+</section>

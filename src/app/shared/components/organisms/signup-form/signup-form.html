@@ -1,0 +1,82 @@
+<form
+  class="signup-form"
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  [attr.aria-busy]="isLoading() ? 'true' : null"
+  novalidate
+>
+  <div class="signup-form__fields">
+    <app-text-field
+      [fieldId]="fieldIds().fullName"
+      label="Nome completo"
+      name="fullName"
+      autocomplete="name"
+      placeholder="Digite seu nome"
+      [control]="fields.fullName"
+      [error]="errors().fullName"
+    />
+
+    <app-text-field
+      [fieldId]="fieldIds().email"
+      label="E-mail"
+      name="email"
+      type="email"
+      autocomplete="email"
+      placeholder="voce@exemplo.com"
+      [control]="fields.email"
+      [error]="errors().email"
+    />
+
+    <app-text-field
+      [fieldId]="fieldIds().password"
+      label="Senha"
+      name="password"
+      type="password"
+      autocomplete="new-password"
+      placeholder="Crie uma senha"
+      [control]="fields.password"
+      [error]="errors().password"
+    />
+
+    <app-text-field
+      [fieldId]="fieldIds().confirmPassword"
+      label="Confirmar senha"
+      name="confirmPassword"
+      type="password"
+      autocomplete="new-password"
+      placeholder="Digite a senha novamente"
+      [control]="fields.confirmPassword"
+      [error]="errors().confirmPassword"
+    />
+  </div>
+
+  <p class="signup-form__hint">
+    Use uma senha exclusiva para esta conta.
+  </p>
+
+  <div>
+    <div aria-live="polite" aria-atomic="true">
+      @if (submitError(); as message) {
+        <p class="signup-form__error">{{ message }}</p>
+      }
+    </div>
+
+    <div class="signup-form__actions">
+      <app-button type="submit" [disabled]="isLoading()">
+        {{ isLoading() ? 'Criando conta…' : 'Criar conta' }}
+        @if (!isLoading()) {
+          <app-icon name="arrow-right" endIcon />
+        }
+      </app-button>
+
+      <div class="signup-form__divider">ou</div>
+
+      <a
+        class="signup-form__demo border-secondary bg-surface text-text-main hover:bg-surface-hover"
+        [routerLink]="demoRoute()"
+      >
+        Ver demonstração
+      </a>
+    </div>
+  </div>
+</form>

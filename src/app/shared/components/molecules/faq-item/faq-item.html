@@ -1,0 +1,32 @@
+<div class="faq-item bg-surface border-border">
+  <h3 class="faq-item__heading">
+    <button
+      type="button"
+      class="faq-item__button text-brand-marinho focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      [id]="buttonId()"
+      [attr.aria-expanded]="expanded()"
+      [attr.aria-controls]="panelId()"
+      (click)="toggle()"
+    >
+      <span class="faq-item__question">{{ question() }}</span>
+
+      <span
+        class="faq-item__indicator"
+        [class.bg-neutral-trilho]="expanded()"
+        [class.bg-brand-off-white]="!expanded()"
+      >
+        <app-icon [name]="expanded() ? 'minus' : 'plus'" [size]="16" class="text-brand-marinho" />
+      </span>
+    </button>
+  </h3>
+
+  <div
+    class="faq-item__panel"
+    role="region"
+    [id]="panelId()"
+    [attr.aria-labelledby]="buttonId()"
+    [hidden]="!expanded()"
+  >
+    <p class="faq-item__answer text-text-muted">{{ answer() }}</p>
+  </div>
+</div>

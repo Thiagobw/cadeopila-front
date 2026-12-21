@@ -1,0 +1,18 @@
+<header class="workspace-header border-border bg-surface">
+  <div class="workspace-header__text">
+    @if (eyebrow(); as text) {
+      <p class="workspace-header__eyebrow text-brand-ardosia">
+        <span class="workspace-header__eyebrow-mark bg-brand-terracota" aria-hidden="true"></span>
+        {{ text }}
+      </p>
+    }
+
+    <h1 class="workspace-header__title text-text-main">{{ title() }}</h1>
+
+    @if (description(); as text) {
+      <p class="workspace-header__description text-text-muted">{{ text }}</p>
+    }
+  </div>
+
+  <div class="workspace-header__actions"><ng-content select="[header-actions]" /></div>
+</header>
