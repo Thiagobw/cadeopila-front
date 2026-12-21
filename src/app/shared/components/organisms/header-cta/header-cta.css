@@ -123,6 +123,10 @@
     gap: 12px;
 }
 
+.header-cta__actions:empty {
+    display: none;
+}
+
 .header-cta__caption {
     position: relative;
     z-index: 1;

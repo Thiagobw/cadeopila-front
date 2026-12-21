@@ -44,6 +44,12 @@ class Host {
 })
 class HostWithTitle {}
 
+@Component({
+  imports: [HeaderCta],
+  template: `<app-header-cta title="Sem acoes"></app-header-cta>`,
+})
+class HostWithoutActions {}
+
 describe('HeaderCta', () => {
   let fixture: ComponentFixture<Host>;
   let host: Host;
@@ -55,7 +61,7 @@ describe('HeaderCta', () => {
   };
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [Host, HostWithTitle] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [Host, HostWithTitle, HostWithoutActions] }).compileComponents();
     fixture = TestBed.createComponent(Host);
     host = fixture.componentInstance;
     el = fixture.nativeElement;
@@ -149,5 +155,22 @@ describe('HeaderCta', () => {
     expect(
       (el.querySelector('img.header-cta__image') as HTMLImageElement).getAttribute('alt'),
     ).toBe('Foto de equipe');
+  });
+
+  it('conteiner de acoes vazio sem [header-actions]', async () => {
+    const bare = TestBed.createComponent(HostWithoutActions);
+    await bare.whenStable();
+    const actions = (bare.nativeElement as HTMLElement).querySelector(
+      '.header-cta__actions',
+    ) as HTMLElement;
+    expect(actions).toBeTruthy();
+    expect(actions.childNodes.length).toBe(0);
+    expect(actions.children.length).toBe(0);
+  });
+
+  it('conteiner de acoes contem o elemento projetado', () => {
+    const actions = el.querySelector('.header-cta__actions') as HTMLElement;
+    expect(actions.children.length).toBe(1);
+    expect(actions.firstElementChild?.classList.contains('projected-action')).toBe(true);
   });
 });
