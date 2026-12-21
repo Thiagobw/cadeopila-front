@@ -1,0 +1,33 @@
+<section
+  class="cta-banner bg-surface-dark px-4 pt-[52px] pb-[55px] sm:px-8 lg:px-[82px]"
+  [attr.aria-label]="title()"
+>
+  <div class="cta-banner__row">
+    <div class="cta-banner__text">
+      @if (eyebrow(); as text) {
+        <p class="cta-banner__eyebrow text-brand-mostarda">{{ text }}</p>
+      }
+
+      <h2 class="cta-banner__title text-brand-off-white text-3xl sm:text-4xl lg:text-[45px]">
+        {{ title() }}
+      </h2>
+
+      @if (description(); as text) {
+        <p class="cta-banner__description text-brand-off-white">{{ text }}</p>
+      }
+    </div>
+
+    <div class="cta-banner__actions">
+      @if (hasDefaultAction()) {
+        <a
+          class="cta-banner__action bg-primary text-text-on-primary hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          [routerLink]="actionRoute()"
+        >
+          {{ actionLabel() }}
+          <app-icon name="arrow-right" [size]="16" />
+        </a>
+      }
+      <ng-content select="[cta-action]" />
+    </div>
+  </div>
+</section>

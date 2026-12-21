@@ -1,0 +1,65 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.cta-banner__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.cta-banner__text {
+    display: flex;
+    flex: 1 1 320px;
+    flex-direction: column;
+    gap: 10px;
+    min-inline-size: 0;
+}
+
+.cta-banner__eyebrow {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
+.cta-banner__title {
+    margin: 0;
+    font-family: "Playfair Display", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.22;
+}
+
+.cta-banner__description {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 16px;
+    line-height: 25px;
+}
+
+.cta-banner__actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 16px;
+}
+
+.cta-banner__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 15px 21px;
+    border-radius: 8px;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 19px;
+    text-decoration: none;
+}
