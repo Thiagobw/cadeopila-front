@@ -79,6 +79,16 @@ describe('CtaBanner', () => {
     expect(link.querySelector('app-icon svg')).toBeTruthy();
   });
 
+  it('usa token de foco de alto contraste sobre fundo marinho', async () => {
+    await set((h) => {
+      h.actionLabel.set('Criar conta');
+      h.actionRoute.set('/cadastro');
+    });
+    const link = el.querySelector('a.cta-banner__action') as HTMLAnchorElement;
+    expect(link.classList.contains('focus-visible:outline-brand-off-white')).toBe(true);
+    expect(link.classList.contains('focus-visible:outline-focus')).toBe(false);
+  });
+
   it('nao renderiza link quando falta a rota', async () => {
     await set((h) => h.actionLabel.set('Criar conta'));
     expect(el.querySelector('a.cta-banner__action')).toBeNull();
