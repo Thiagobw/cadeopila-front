@@ -1,0 +1,71 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.info-aside,
+.info-aside__card,
+.info-aside__status {
+    display: grid;
+    min-inline-size: 0;
+}
+
+.info-aside,
+.info-aside__card {
+    gap: 12px;
+}
+
+.info-aside__card {
+    padding: 16px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 14px;
+    overflow-wrap: anywhere;
+}
+
+.info-aside__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+}
+
+.info-aside__title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 26px;
+}
+
+.info-aside__description,
+.info-aside__steps {
+    margin: 0;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.info-aside__steps {
+    display: grid;
+    gap: 6px;
+    padding-inline-start: 20px;
+    list-style: decimal;
+}
+
+.info-aside__status {
+    justify-items: start;
+    gap: 6px;
+    padding-block-start: 12px;
+    border-block-start-width: 1px;
+    border-block-start-style: solid;
+}
+
+.info-aside__status-label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}
