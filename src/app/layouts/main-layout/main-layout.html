@@ -1,4 +1,33 @@
-<p>main-layout works!</p>
-<!-- layout principal -->
-<!-- NAVEGAÇÃO INTERNA -->
-<router-outlet />
+<div class="main-layout">
+  <app-sidebar class="main-layout__sidebar" [groups]="sidebarGroups" />
+
+  <div class="main-layout__workarea">
+    <app-navbar appearance="surface">
+      @if (routeData().breadcrumb.length) {
+        <nav class="main-layout__breadcrumb" navbar-leading aria-label="Caminho da página">
+          <ol class="main-layout__crumbs">
+            @for (crumb of routeData().breadcrumb; track $index; let last = $last) {
+              <li class="main-layout__crumb">
+                @if (last) {
+                  <span aria-current="page">{{ crumb.label }}</span>
+                } @else if (crumb.route) {
+                  <a [routerLink]="crumb.route">{{ crumb.label }}</a>
+                } @else {
+                  <span>{{ crumb.label }}</span>
+                }
+              </li>
+            }
+          </ol>
+        </nav>
+      }
+
+      @if (routeData().environment; as environment) {
+        <app-badge navbar-actions variant="environment">{{ environment }}</app-badge>
+      }
+    </app-navbar>
+
+    <main class="main-layout__main bg-background">
+      <router-outlet />
+    </main>
+  </div>
+</div>

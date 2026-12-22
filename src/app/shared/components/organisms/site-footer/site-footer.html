@@ -8,9 +8,18 @@
 
     <nav class="site-footer__nav" aria-label="Links do rodapé">
       <ul class="site-footer__list">
-        @for (link of links(); track link.href) {
+        @for (link of links(); track linkKey(link)) {
           <li>
-            <a class="site-footer__link" [href]="link.href">{{ link.label }}</a>
+            @if (link.route !== undefined) {
+              <a
+                class="site-footer__link"
+                [routerLink]="link.route"
+                [fragment]="link.fragment"
+                >{{ link.label }}</a
+              >
+            } @else {
+              <a class="site-footer__link" [href]="link.href">{{ link.label }}</a>
+            }
           </li>
         }
       </ul>

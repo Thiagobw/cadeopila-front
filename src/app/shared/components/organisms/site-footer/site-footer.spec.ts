@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { provideRouter, RouterLink } from '@angular/router';
 
 import { SiteFooter, type SiteFooterLink } from './site-footer';
 
@@ -16,9 +17,11 @@ import { SiteFooter, type SiteFooterLink } from './site-footer';
   `,
 })
 class Host {
-  readonly links: SiteFooterLink[] = [
+  links: SiteFooterLink[] = [
     { label: 'Recursos', href: '#recursos' },
     { label: 'Planos', href: '#planos' },
+    { label: 'Preços', route: '/precos' },
+    { label: 'Sobre', route: '/', fragment: 'sobre' },
   ];
   readonly signature = signal<string | null>(null);
   readonly loginLabel = signal('Entrar / Login');
@@ -54,8 +57,32 @@ describe('SiteFooter', () => {
     const nav = el.querySelector('nav[aria-label="Links do rodapé"]') as HTMLElement;
     expect(nav).toBeTruthy();
     const anchors = Array.from(nav.querySelectorAll('ul > li > a'));
-    expect(anchors.map((a) => a.textContent?.trim())).toEqual(['Recursos', 'Planos']);
-    expect(anchors.map((a) => a.getAttribute('href'))).toEqual(['#recursos', '#planos']);
+    expect(anchors.map((a) => a.textContent?.trim())).toEqual([
+      'Recursos', 'Planos', 'Preços', 'Sobre',
+    ]);
+    expect(anchors.map((a) => a.getAttribute('href'))).toEqual([
+      '#recursos', '#planos', '/precos', '/#sobre',
+    ]);
+  });
+
+  it('usa RouterLink para links com route e href nativo para os demais', () => {
+    const debugAnchors = fixture.debugElement
+      .queryAll(By.css('nav[aria-label="Links do rodapé"] a'));
+    expect(debugAnchors.map((d) => d.injector.get(RouterLink, null) !== null)).toEqual([
+      false, false, true, true,
+    ]);
+  });
+
+  it('route tem precedencia sobre href e fragment vira #fragmento', () => {
+    const f = TestBed.createComponent(Host);
+    f.componentInstance.links = [
+      { label: 'Misto', route: '/interno', fragment: 'x', href: '/externo' } as unknown as SiteFooterLink,
+    ];
+    f.detectChanges();
+    const a = (f.nativeElement as HTMLElement).querySelector(
+      'nav[aria-label="Links do rodapé"] a',
+    )!;
+    expect(a.getAttribute('href')).toBe('/interno#x');
   });
 
   it('renderiza acesso ao login com routerLink e rotulo padrao', () => {

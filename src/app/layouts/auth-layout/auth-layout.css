@@ -1,0 +1,107 @@
+:host {
+  display: block;
+}
+
+.auth-layout {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100dvh;
+  isolation: isolate;
+}
+
+/* Foto decorativa. O asset ainda nao existe no repo: defina --auth-layout-photo
+   (ex.: url(...)) quando houver; ate la vale o fundo marinho. */
+.auth-layout__photo {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--auth-layout-photo, none) center / cover no-repeat;
+}
+
+.auth-layout__brand {
+  align-self: flex-start;
+  margin: 24px 24px 0;
+}
+
+.auth-layout__panel {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  margin-block-start: 24px;
+  padding: 24px 24px 24px;
+  color: var(--color-text-on-dark);
+  background: color-mix(in srgb, var(--color-brand-marinho) 92%, transparent);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  .auth-layout__panel {
+    background: color-mix(in srgb, var(--color-brand-marinho) 46%, transparent);
+    backdrop-filter: blur(27px);
+  }
+}
+
+.auth-layout__content {
+  display: flex;
+  flex-direction: column;
+  gap: 23px;
+  min-inline-size: 0;
+}
+
+.auth-layout__main {
+  display: block;
+  min-inline-size: 0;
+}
+
+.auth-layout__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-layout__links li + li::before {
+  content: '·';
+  margin-inline-end: 8px;
+}
+
+.auth-layout__link {
+  color: inherit;
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .auth-layout {
+    flex-direction: row;
+    justify-content: flex-end;
+  }
+
+  .auth-layout__brand {
+    position: absolute;
+    inset-block-start: 54px;
+    inset-inline-start: 59px;
+    margin: 0;
+  }
+
+  .auth-layout__panel {
+    flex: none;
+    inline-size: min(100%, 554px);
+    margin-block-start: 0;
+    padding: 118px 82px 35px;
+    border-start-start-radius: 22px;
+    border-end-start-radius: 22px;
+  }
+
+  .auth-layout__panel > * {
+    inline-size: 100%;
+    max-inline-size: 389px;
+    margin-inline: auto;
+  }
+}
