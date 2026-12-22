@@ -41,6 +41,19 @@ export const routes: Routes = [
         path: 'usuarios',
         loadChildren: () => import('./features/users/users.routes').then(m => m.USERS_ROUTES),
       },
+      {
+        path: 'projetos/novo',
+        title: 'Novo projeto',
+        // 'Projetos' sem rota: ainda nao existe pagina de listagem.
+        data: {
+          breadcrumb: [{ label: 'Projetos' }, { label: 'Novo projeto' }],
+          environment: 'Demonstração',
+        },
+        loadComponent: () =>
+          import('./features/projects/pages/new-project-page/new-project-page').then(
+            (m) => m.NewProjectPage,
+          ),
+      },
     ],
   },
 

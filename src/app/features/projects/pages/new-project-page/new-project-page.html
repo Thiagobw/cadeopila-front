@@ -1,0 +1,38 @@
+<div class="new-project-page">
+  <app-header
+    appearance="page"
+    eyebrow="ESPAÇO DE TRABALHO  /  PROJETOS"
+    title="Novo projeto"
+    description="Preencha os dados iniciais para organizar o trabalho da sua equipe."
+  />
+
+  <div class="new-project-page__grid">
+    <div class="new-project-page__form">
+      <app-project-form
+        formId="new-project-form"
+        [categoryOptions]="categoryOptions"
+        [isLoading]="isLoading()"
+        [errorMessage]="errorMessage()"
+        (submitted)="onSubmitted($event)"
+        (cancelled)="onCancelled()"
+      />
+    </div>
+
+    <div class="new-project-page__aside">
+      <!-- Figma usa um glifo de documento inexistente em IconName; 'folder' e a aproximacao. -->
+      <app-info-aside
+        eyebrow="Próximos passos"
+        icon="folder"
+        title="Depois de criar"
+        description="Convide a equipe e adicione as primeiras tarefas no painel do projeto."
+        statusLabel="Status inicial"
+        badgeLabel="Rascunho"
+        badgeVariant="draft"
+      >
+        <app-info-notice title="Visibilidade do projeto">
+          Apenas sua equipe pode ver projetos privados.
+        </app-info-notice>
+      </app-info-aside>
+    </div>
+  </div>
+</div>
