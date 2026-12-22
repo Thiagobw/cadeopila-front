@@ -46,6 +46,16 @@
     text-decoration: underline;
 }
 
+.site-footer__link:focus-visible,
+.site-footer__login:focus-visible {
+    outline: 2px solid var(--color-text-on-dark);
+    outline-offset: 2px;
+}
+
+.site-footer__link:focus-visible {
+    border-radius: 2px;
+}
+
 .site-footer__login {
     display: inline-flex;
     align-items: center;

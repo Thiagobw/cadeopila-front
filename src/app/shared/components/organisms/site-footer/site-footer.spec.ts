@@ -107,4 +107,67 @@ describe('SiteFooter', () => {
     const sig = el.querySelector('p.site-footer__signature');
     expect(sig?.textContent?.trim()).toBe('Feito por equipe');
   });
+
+  describe('CSS contract: focus ring on dark', () => {
+    const focusRule = (needle: string): CSSStyleDeclaration | undefined => {
+      let found: CSSStyleDeclaration | undefined;
+      const collect = (list: CSSRuleList): void => {
+        for (const rule of Array.from(list)) {
+          if (rule instanceof CSSMediaRule) collect(rule.cssRules);
+          else if (
+            rule instanceof CSSStyleRule &&
+            rule.selectorText.includes(needle) &&
+            rule.selectorText.includes(':focus-visible') &&
+            rule.style.getPropertyValue('outline')
+          ) {
+            found = rule.style;
+          }
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          collect(sheet.cssRules);
+        } catch {
+          // folha cross-origin: ignora
+        }
+      }
+      return found;
+    };
+
+    it.each(['.site-footer__link', '.site-footer__login'])(
+      'gives %s a 2px on-dark outline on :focus-visible',
+      (selector) => {
+        const style = focusRule(selector);
+        expect(style, selector).toBeDefined();
+        expect(style!.getPropertyValue('outline').replace(/\s+/g, ' ')).toContain('2px solid');
+        expect(style!.getPropertyValue('outline')).toContain('var(--color-text-on-dark)');
+        expect(style!.getPropertyValue('outline-offset')).toBe('2px');
+      },
+    );
+
+    it('rounds only the link focus ring; the login keeps its own 8px radius', () => {
+      const radii: Record<string, string> = {};
+      const collect = (list: CSSRuleList): void => {
+        for (const rule of Array.from(list)) {
+          if (rule instanceof CSSMediaRule) collect(rule.cssRules);
+          else if (rule instanceof CSSStyleRule && rule.selectorText.includes(':focus-visible')) {
+            const radius = rule.style.getPropertyValue('border-radius');
+            if (!radius) continue;
+            for (const name of ['.site-footer__link', '.site-footer__login']) {
+              if (rule.selectorText.includes(name)) radii[name] = radius;
+            }
+          }
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          collect(sheet.cssRules);
+        } catch {
+          // folha cross-origin: ignora
+        }
+      }
+      expect(radii['.site-footer__link']).toBe('2px');
+      expect(radii['.site-footer__login']).toBeUndefined();
+    });
+  });
 });
