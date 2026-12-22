@@ -76,3 +76,47 @@
 .workspace-header__actions:empty {
     display: none;
 }
+
+
+/* appearance="page": intro de pagina; o espacamento externo pertence ao layout. */
+.workspace-header--page {
+    min-block-size: 0;
+    padding: 0;
+    border-block-end-width: 0;
+    background: transparent;
+}
+
+.workspace-header--page .workspace-header__text {
+    gap: 8px;
+}
+
+.workspace-header--page .workspace-header__eyebrow {
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 14px;
+    letter-spacing: 1.4px;
+}
+
+.workspace-header--page .workspace-header__eyebrow-mark {
+    inline-size: 3px;
+    block-size: 13px;
+}
+
+.workspace-header--page .workspace-header__title {
+    font-size: 51px;
+    line-height: 69px;
+    letter-spacing: normal;
+}
+
+@media (max-width: 767px) {
+    .workspace-header--page .workspace-header__title {
+        font-size: 36px;
+        line-height: 1.2;
+    }
+}
+
+.workspace-header--page .workspace-header__description {
+    max-inline-size: none;
+    font-size: 15px;
+    line-height: 20px;
+}

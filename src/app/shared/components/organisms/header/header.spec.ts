@@ -78,3 +78,80 @@ describe('Header', () => {
     expect(el.querySelector('app-badge')).toBeNull();
   });
 });
+
+@Component({
+  imports: [Header],
+  template: `<app-header [appearance]="appearance()" eyebrow="Eyebrow" title="Titulo" description="Desc" />`,
+})
+class AppearanceHost {
+  readonly appearance = signal<'default' | 'page'>('default');
+}
+
+describe('Header appearance', () => {
+  let fixture: ComponentFixture<AppearanceHost>;
+  let el: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [AppearanceHost] }).compileComponents();
+    fixture = TestBed.createComponent(AppearanceHost);
+    el = fixture.nativeElement;
+    await fixture.whenStable();
+  });
+
+  /** Le declaracoes das folhas (jsdom nao resolve shorthands/clamp de forma confiavel). */
+  function declarations(selector: string): string {
+    let out = '';
+    const collect = (rules: CSSRuleList): void => {
+      for (const rule of Array.from(rules)) {
+        if (rule instanceof CSSMediaRule) collect(rule.cssRules);
+        else if (
+          rule instanceof CSSStyleRule &&
+          rule.selectorText.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim() === selector
+        ) {
+          out += rule.style.cssText.replace(/\s+/g, '');
+        }
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        collect(sheet.cssRules);
+      } catch {
+        // folha cross-origin: ignora
+      }
+    }
+    return out;
+  }
+
+  it('default nao aplica o modificador page e mantem padding/borda proprios', () => {
+    expect(el.querySelector('header')!.classList.contains('workspace-header--page')).toBe(false);
+    const base = declarations('.workspace-header');
+    expect(base).toContain('padding-block:16px');
+    expect(base).toContain('padding-inline:clamp(16px,3vw,34px)');
+    expect(base).toContain('border-block-end-width:1px');
+    expect(declarations('.workspace-header__title')).toContain('font-size:28px');
+  });
+
+  it('page aplica o modificador e remove padding, borda e fundo proprios', async () => {
+    fixture.componentInstance.appearance.set('page');
+    await fixture.whenStable();
+    expect(el.querySelector('header')!.classList.contains('workspace-header--page')).toBe(true);
+    const page = declarations('.workspace-header--page');
+    expect(page).toContain('padding:0');
+    expect(page).toContain('border-block-end-width:0');
+    expect(page).toContain('background:transparent');
+  });
+
+  it('page define titulo 51px/69px, descricao 15px/20px e eyebrow 10px/14px', () => {
+    const title = declarations('.workspace-header--page .workspace-header__title');
+    expect(title).toContain('51px');
+    expect(title).toContain('69');
+    const desc = declarations('.workspace-header--page .workspace-header__description');
+    expect(desc).toContain('font-size:15px');
+    expect(desc).toContain('line-height:20px');
+    const eyebrow = declarations('.workspace-header--page .workspace-header__eyebrow');
+    expect(eyebrow).toContain('font-size:10px');
+    expect(eyebrow).toContain('line-height:14px');
+    expect(eyebrow).toContain('letter-spacing:1.4px');
+    expect(declarations('.workspace-header--page .workspace-header__eyebrow-mark')).toContain('block-size:13px');
+  });
+});
