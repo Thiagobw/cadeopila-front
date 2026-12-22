@@ -1,0 +1,167 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+.demo-panel {
+    box-sizing: border-box;
+    padding: 10px;
+    border-radius: 20px;
+}
+
+.demo-panel__screen {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 12px;
+}
+
+.demo-panel__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.demo-panel__title {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 24px;
+}
+
+.demo-panel__period {
+    padding: 4px 10px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 999px;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}
+
+.demo-panel__metrics {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 640px) {
+    .demo-panel__metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.demo-panel__metric {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: 12px 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 10px;
+}
+
+.demo-panel__metric-label,
+.demo-panel__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.demo-panel__metric-value {
+    font-family: Inter, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 26px;
+}
+
+.demo-panel__chart-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 10px;
+}
+
+.demo-panel__chart-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.demo-panel__chart-title {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.demo-panel__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* Grade 2 x 2: eixo Y e grafico na linha 1 (as labels usam % da altura do grafico); meses na linha 2. */
+.demo-panel__chart-body {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 6px;
+    min-inline-size: 0;
+}
+
+.demo-panel__y-axis {
+    position: relative;
+}
+
+.demo-panel__y-label {
+    position: absolute;
+    inset-inline-end: 0;
+    transform: translateY(-50%);
+    font-family: Inter, sans-serif;
+    font-size: 10px;
+    line-height: 14px;
+    white-space: nowrap;
+}
+
+/* O SVG mantem width/height nativos (736 x 123.415); so limitamos a largura ao container. */
+.demo-panel__chart img {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+}
+
+.demo-panel__x-axis {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    padding-inline: 4%;
+}
+
+.demo-panel__x-label {
+    font-family: Inter, sans-serif;
+    font-size: 10px;
+    line-height: 14px;
+}

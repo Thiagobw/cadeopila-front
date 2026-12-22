@@ -1,0 +1,129 @@
+<app-header-cta
+  id="inicio"
+  eyebrow="API DE GESTÃO FINANCEIRA"
+  footerCaption="CADEOPILA  /  FINANÇAS DO DIA A DIA"
+  subtitle="Uma API para organizar receitas e despesas, acompanhar saldos e visualizar metas de economia."
+  imageSrc="/images/landing/hero-photo.png"
+>
+  <app-navbar header-nav appearance="overlay">
+    <app-brand-lockup navbar-leading variant="header" href="/" />
+
+    <nav navbar-center class="landing-page__nav" aria-label="Seções da página">
+      <ul class="landing-page__nav-list">
+        <!-- "Início" ativo e apenas o estado visual padrao do Figma (estatico); sem aria-current. -->
+        @for (link of sectionLinks; track link.fragment; let first = $first) {
+          <li>
+            <a
+              class="landing-page__nav-link"
+              [class.landing-page__nav-link--active]="first"
+              [class.text-brand-mostarda]="first"
+              [class.text-text-on-dark]="!first"
+              routerLink="/"
+              [fragment]="link.fragment"
+              >{{ link.label }}</a
+            >
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <a
+      navbar-actions
+      class="landing-page__login bg-surface-dark border-brand-mostarda text-text-on-dark"
+      [routerLink]="loginRoute"
+      >Entrar / Login</a
+    >
+  </app-navbar>
+
+  <span header-title
+    >Seu <span class="text-brand-mostarda">dinheiro</span>&ngsp;<br />em
+    <span class="text-brand-mostarda">foco</span></span
+  >
+
+  <div header-actions class="landing-page__hero-actions">
+    <a
+      class="landing-page__cta landing-page__cta--primary bg-primary text-text-on-primary"
+      routerLink="/"
+      fragment="demonstracao"
+      >Ver demonstração<app-icon name="arrow-right" [size]="16"
+    /></a>
+    <a
+      class="landing-page__cta landing-page__cta--secondary border-brand-off-white text-brand-off-white"
+      routerLink="/"
+      fragment="recursos"
+      >Explorar recursos</a
+    >
+  </div>
+</app-header-cta>
+
+<app-feature-grid
+  sectionId="recursos"
+  eyebrow="01  /  RECURSOS"
+  title="Controle o presente. Planeje o futuro."
+  description="Acompanhe o que entra, para onde o dinheiro vai e quanto falta para chegar às suas metas."
+  [items]="features"
+/>
+
+<app-showcase-section
+  sectionId="demonstracao"
+  eyebrow="02  /  DEMONSTRAÇÃO"
+  title="O mês inteiro, em um só painel."
+  description="Compare o que entrou com o que saiu e veja quanto sobrou no mês. Use o saldo para decidir o próximo passo."
+  badgeLabel="Dados fictícios"
+>
+  <app-demo-panel />
+</app-showcase-section>
+
+<app-split-section
+  sectionId="sobre"
+  eyebrow="03  /  SOBRE O CADEOPILA"
+  title="Clareza para decidir melhor."
+  description="O Cade o pila? é uma API de gestão financeira. A demonstração mostra como dados de receitas, despesas e metas podem virar uma visão clara do mês."
+>
+  <div split-media class="landing-page__goal bg-surface border-border">
+    <div class="landing-page__goal-row">
+      <span class="landing-page__goal-kicker text-brand-ardosia">META DE ECONOMIA</span>
+      <span class="landing-page__goal-note text-text-muted">Exemplo ilustrativo</span>
+    </div>
+
+    <p class="landing-page__goal-title text-brand-marinho">{{ goal.title }}</p>
+
+    <div
+      class="landing-page__goal-track bg-neutral-trilho"
+      role="progressbar"
+      [attr.aria-label]="'Progresso da meta ' + goal.title"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      [attr.aria-valuenow]="goal.progress"
+    >
+      <div class="landing-page__goal-fill bg-brand-mostarda" [style.inline-size.%]="goal.progress"></div>
+    </div>
+
+    <div class="landing-page__goal-row">
+      <span class="landing-page__goal-summary text-text-muted">{{ goal.summary }}</span>
+      <span class="landing-page__goal-summary text-text-muted">{{ goal.progress }}% concluído</span>
+    </div>
+  </div>
+</app-split-section>
+
+<app-faq-section
+  sectionId="faq"
+  eyebrow="04  /  FAQ"
+  title="Dúvidas frequentes"
+  description="O que você precisa saber antes de explorar a demonstração do Cade o pila?"
+  [items]="faqItems"
+/>
+
+<app-cta-banner
+  eyebrow="CADEOPILA  /  FINANÇAS DO DIA A DIA"
+  title="Veja o que seu saldo já conta."
+  description="Explore o painel com dados de exemplo antes de entrar."
+>
+  <a
+    cta-action
+    class="landing-page__banner-action bg-primary text-text-on-primary"
+    routerLink="/"
+    fragment="demonstracao"
+    >Ver demonstração<app-icon name="arrow-right" [size]="16"
+  /></a>
+</app-cta-banner>

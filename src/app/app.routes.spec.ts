@@ -1,0 +1,49 @@
+import { TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { routes } from './app.routes';
+import { PublicLayout } from './layouts/public-layout/public-layout';
+
+describe('app routes', () => {
+  let harness: RouterTestingHarness;
+  let router: Router;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+    harness = await RouterTestingHarness.create();
+    router = TestBed.inject(Router);
+  });
+
+  it('renders the landing page inside the public layout at /', async () => {
+    await harness.navigateByUrl('/');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(router.url).toBe('/');
+    expect(el.querySelector('app-public-layout app-landing-page')).not.toBeNull();
+    expect(el.querySelector('app-main-layout')).toBeNull();
+  });
+
+  it('does not redirect / to /dashboard', async () => {
+    await harness.navigateByUrl('/');
+    expect(router.url).not.toContain('dashboard');
+  });
+
+  it('keeps /dashboard under the main layout', async () => {
+    await harness.navigateByUrl('/dashboard');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(router.url).toBe('/dashboard');
+    expect(el.querySelector('app-main-layout app-dashboard')).not.toBeNull();
+    expect(el.querySelector('app-public-layout')).toBeNull();
+  });
+
+  it('keeps /auth/login routable', async () => {
+    await harness.navigateByUrl('/auth/login');
+    expect(router.url).toBe('/auth/login');
+    expect(harness.routeNativeElement?.querySelector('app-public-layout')).toBeNull();
+  });
+
+  it('titles the landing route', () => {
+    const publicRoute = routes.find((r) => r.component === PublicLayout);
+    expect(publicRoute?.children?.[0].title).toBe('Cade o pila?');
+  });
+});

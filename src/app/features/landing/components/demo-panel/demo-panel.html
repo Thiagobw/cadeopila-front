@@ -1,0 +1,52 @@
+<div class="demo-panel bg-surface-dark">
+  <div class="demo-panel__screen bg-brand-off-white">
+    <div class="demo-panel__header">
+      <h3 class="demo-panel__title text-brand-marinho">Visão geral</h3>
+      <span class="demo-panel__period bg-surface border-border text-text-muted">{{ period }}</span>
+    </div>
+
+    <ul class="demo-panel__metrics">
+      @for (metric of metrics; track metric.label) {
+        <li class="demo-panel__metric bg-surface border-border">
+          <span class="demo-panel__metric-label text-text-muted">
+            <img [src]="metric.marker" alt="" width="8" height="8" />
+            {{ metric.label }}
+          </span>
+          <span class="demo-panel__metric-value text-brand-marinho">{{ metric.value }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="demo-panel__chart-card bg-surface border-border">
+      <div class="demo-panel__chart-header">
+        <h4 class="demo-panel__chart-title text-brand-marinho">Fluxo mensal</h4>
+        <ul class="demo-panel__legend">
+          @for (item of legend; track item.label) {
+            <li class="demo-panel__legend-item text-text-muted">
+              <img [src]="item.marker" alt="" width="8" height="8" />
+              {{ item.label }}
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div class="demo-panel__chart-body">
+        <div class="demo-panel__y-axis" aria-hidden="true">
+          @for (tick of yAxis; track tick.label) {
+            <span class="demo-panel__y-label text-text-muted" [style.top.%]="tick.top">{{ tick.label }}</span>
+          }
+        </div>
+
+        <div class="demo-panel__chart" role="img" [attr.aria-label]="chartSummary">
+          <img src="/images/landing/demo-chart.svg" alt="" width="736" height="123.415" />
+        </div>
+
+        <div class="demo-panel__x-axis" aria-hidden="true">
+          @for (month of months; track month) {
+            <span class="demo-panel__x-label text-text-muted">{{ month }}</span>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

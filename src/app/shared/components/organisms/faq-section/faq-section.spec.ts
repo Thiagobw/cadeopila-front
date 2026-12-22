@@ -10,12 +10,14 @@ import { FaqSection, FaqSectionItem } from './faq-section';
       [sectionId]="'faq'"
       [title]="title"
       [description]="description()"
+      [eyebrow]="eyebrow()"
       [items]="items()"
     />
   `,
 })
 class TestHost {
   readonly description = signal<string | null>(null);
+  readonly eyebrow = signal<string | null>(null);
   readonly items = signal<FaqSectionItem[]>([
     { question: 'Pergunta 1', answer: 'Resposta 1', expanded: true },
     { question: 'Pergunta 2', answer: 'Resposta 2' },
@@ -85,5 +87,15 @@ describe('FaqSection', () => {
     buttons()[0].click();
     await fixture.whenStable();
     expect(expandedStates()).toEqual(['false', 'false', 'true']);
+  });
+
+  it('omits eyebrow when null', () => {
+    expect(el.querySelector('.faq-section__eyebrow')).toBeNull();
+  });
+
+  it('renders eyebrow when provided', async () => {
+    host.eyebrow.set('04  /  FAQ');
+    await fixture.whenStable();
+    expect(el.querySelector('.faq-section__eyebrow')!.textContent?.trim()).toBe('04  /  FAQ');
   });
 });

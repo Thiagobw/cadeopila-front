@@ -14,7 +14,4 @@ export class SplitSection {
   readonly reverse = input(false);
 
   protected readonly titleId = computed(() => `${this.sectionId()}-title`);
-  protected readonly directionClass = computed(() =>
-    this.reverse() ? 'lg:flex-row-reverse' : 'lg:flex-row',
-  );
 }

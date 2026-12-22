@@ -17,6 +17,7 @@ export interface FaqSectionItem {
 })
 export class FaqSection {
   readonly sectionId = input.required<string>();
+  readonly eyebrow = input<string | null>(null);
   readonly title = input.required<string>();
   readonly description = input<string | null>(null);
   readonly items = input.required<FaqSectionItem[]>();

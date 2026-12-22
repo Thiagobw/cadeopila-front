@@ -78,11 +78,14 @@ describe('SplitSection', () => {
 
   it('does not reverse layout by default and reverses when reverse is true', async () => {
     const layout = el.querySelector('.split-section__layout')!;
-    expect(layout.classList.contains('lg:flex-row-reverse')).toBe(false);
-    expect(layout.classList.contains('lg:flex-row')).toBe(true);
+    expect(layout.classList.contains('split-section__layout--reverse')).toBe(false);
     host.reverse.set(true);
     await fixture.whenStable();
-    expect(layout.classList.contains('lg:flex-row-reverse')).toBe(true);
-    expect(layout.classList.contains('lg:flex-row')).toBe(false);
+    expect(layout.classList.contains('split-section__layout--reverse')).toBe(true);
+  });
+
+  it('does not rely on Tailwind lg:flex-row utilities for direction', () => {
+    const layout = el.querySelector('.split-section__layout')!;
+    expect(layout.className).not.toContain('lg:flex-row');
   });
 });

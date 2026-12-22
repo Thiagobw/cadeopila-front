@@ -10,6 +10,7 @@ import { Badge } from '../../atoms/badge/badge';
 })
 export class ShowcaseSection {
   readonly sectionId = input.required<string>();
+  readonly eyebrow = input<string | null>(null);
   readonly title = input.required<string>();
   readonly description = input.required<string>();
   readonly badgeLabel = input<string | null>(null);

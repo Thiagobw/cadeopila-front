@@ -5,6 +5,13 @@
 >
   <div class="showcase-section__layout">
     <div class="showcase-section__text">
+      @if (eyebrow(); as text) {
+        <p class="showcase-section__eyebrow text-brand-ardosia">
+          <span class="showcase-section__eyebrow-mark bg-brand-terracota" aria-hidden="true"></span>
+          {{ text }}
+        </p>
+      }
+
       <h2
         class="showcase-section__title text-brand-marinho text-4xl lg:text-[49px]"
         [id]="titleId()"
