@@ -1,0 +1,144 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+/* ---------- Navbar do hero ---------- */
+.landing-page__nav {
+    min-inline-size: 0;
+}
+
+.landing-page__nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 640px) {
+    .landing-page__nav-list {
+        gap: 4px 32px;
+    }
+}
+
+.landing-page__nav-link,
+.landing-page__login,
+.landing-page__cta,
+.landing-page__banner-action {
+    font-family: Inter, sans-serif;
+    text-decoration: none;
+}
+
+.landing-page__nav-link {
+    display: inline-block;
+    padding-block: 6px;
+    border-block-end: 2px solid transparent;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.landing-page__nav-link--active {
+    border-block-end-color: var(--color-brand-mostarda);
+}
+
+.landing-page__nav-link:focus-visible,
+.landing-page__login:focus-visible,
+.landing-page__cta:focus-visible,
+.landing-page__banner-action:focus-visible {
+    outline: 2px solid var(--color-brand-off-white);
+    outline-offset: 2px;
+}
+
+.landing-page__login {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 16px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 19px;
+    white-space: nowrap;
+}
+
+/* ---------- CTAs do hero e do banner ---------- */
+.landing-page__hero-actions {
+    display: contents;
+}
+
+.landing-page__cta,
+.landing-page__banner-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 15px 21px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 19px;
+}
+
+.landing-page__cta--secondary {
+    border-width: 1px;
+    border-style: solid;
+}
+
+/* ---------- Card de meta (secao Sobre) ---------- */
+.landing-page__goal {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-sizing: border-box;
+    padding: 24px;
+    border-width: 1px;
+    border-style: solid;
+    border-radius: 15px;
+}
+
+.landing-page__goal-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+}
+
+.landing-page__goal-kicker {
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 1.7px;
+}
+
+.landing-page__goal-note,
+.landing-page__goal-summary {
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+.landing-page__goal-title {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 29px;
+}
+
+.landing-page__goal-track {
+    overflow: hidden;
+    block-size: 10px;
+    border-radius: 999px;
+}
+
+.landing-page__goal-fill {
+    block-size: 100%;
+    border-radius: 999px;
+}
