@@ -34,7 +34,7 @@
 @theme inline {
     /* Ações principais e destaques */
     --color-primary: var(--color-brand-mostarda);
-    --color-primary-hover: var(--color-brand-mostarda);
+    --color-primary-hover: color-mix(in oklab, var(--color-brand-mostarda) 90%, black);
     --color-primary-soft: var(--color-brand-off-white);
     --color-secondary: var(--color-brand-ardosia);
     --color-accent: var(--color-brand-terracota);
@@ -61,6 +61,12 @@
     --color-warning: var(--color-brand-mostarda);
     /* Alias sugerido para avisos */
     /* --color-success: ainda não definido na Paleta Áurea. */
+}
+
+/* Familias tipograficas (Inter e Playfair Display carregadas no index.html) */
+@theme static {
+    --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
 }
 
 @layer base {
