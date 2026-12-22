@@ -5,28 +5,26 @@
     [name]="name() ?? undefined"
     [aria-describedby]="describedBy()"
     [invalid]="!!errorText()"
-    class="shrink-0"
+    [class]="checkboxClass()"
   />
 
   <div class="min-w-0">
-    <app-label [for]="inputId()" class="checkbox-field-label">
+    <app-label
+      [for]="inputId()"
+      [tone]="tone()"
+      class="text-[13px] leading-[18px] font-normal"
+    >
       {{ label() }}
     </app-label>
 
     @if (hintText(); as message) {
-      <p
-        [id]="hintId()"
-        class="m-0 mt-[5px] text-[11px] leading-[15px] text-text-muted"
-      >
+      <p [id]="hintId()" [class]="messageClass()">
         {{ message }}
       </p>
     }
 
     @if (errorText(); as message) {
-      <p
-        [id]="errorId()"
-        class="m-0 mt-[5px] text-[11px] leading-[15px] text-text-muted"
-      >
+      <p [id]="errorId()" [class]="errorClass()">
         {{ message }}
       </p>
     }

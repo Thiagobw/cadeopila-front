@@ -1,7 +1,0 @@
-:host ::ng-deep label.checkbox-field-label {
-    display: block;
-    font-size: 13px;
-    line-height: 18px;
-    font-weight: 400;
-    color: var(--checkbox-field-label-color, var(--color-brand-marinho));
-}

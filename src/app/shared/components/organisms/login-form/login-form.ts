@@ -10,6 +10,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { Button } from '../../atoms/button/button';
 import { Icon } from '../../atoms/icon/icon';
+import type { LabelTone } from '../../atoms/label/label';
 import { CheckboxField } from '../../molecules/checkbox-field/checkbox-field';
 import { TextField } from '../../molecules/text-field/text-field';
 
@@ -35,6 +36,11 @@ export class LoginForm {
   readonly errorMessage = input<string | null>(null);
   readonly forgotPasswordRoute = input('/recuperar-senha');
   readonly demoRoute = input('/demo');
+  readonly tone = input<LabelTone>('default');
+
+  protected readonly submitClass = computed(() =>
+    this.tone() === 'on-dark' ? 'focus-visible:outline-brand-off-white' : '',
+  );
 
   readonly submitted = output<LoginPayload>();
 

@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Input } from '../../atoms/input/input';
-import { Label } from '../../atoms/label/label';
+import { Label, LabelTone } from '../../atoms/label/label';
 
 export type TextInputType =
   | 'text'
@@ -36,6 +36,7 @@ export class TextField {
   readonly autocomplete = input<string | null>(null);
   readonly hint = input<string | null>(null);
   readonly error = input<string | null>(null);
+  readonly tone = input<LabelTone>('default');
 
   protected readonly inputId = computed(() => `${this.fieldId()}--input`);
   protected readonly hintId = computed(() => `${this.fieldId()}--hint`);
@@ -43,6 +44,22 @@ export class TextField {
 
   protected readonly hintText = computed(() => this.hint()?.trim() || null);
   protected readonly errorText = computed(() => this.error()?.trim() || null);
+
+  protected readonly messageClass = computed(() =>
+    this.tone() === 'on-dark'
+      ? 'm-0 text-[11px] leading-[15px] text-text-on-dark'
+      : 'm-0 text-[11px] leading-[15px] text-text-muted',
+  );
+
+  protected readonly errorClass = computed(() =>
+    this.tone() === 'on-dark'
+      ? 'm-0 text-[11px] leading-[15px] font-semibold text-text-on-dark'
+      : this.messageClass(),
+  );
+
+  protected readonly inputClass = computed(() =>
+    this.tone() === 'on-dark' ? 'focus-visible:outline-brand-off-white' : '',
+  );
 
   protected readonly describedBy = computed(() => {
     const ids = [

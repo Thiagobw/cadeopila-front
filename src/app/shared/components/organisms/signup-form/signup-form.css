@@ -68,3 +68,19 @@
     outline: 2px solid currentColor;
     outline-offset: 3px;
 }
+
+/* Tom sobre fundo escuro (painel de vidro): textos proprios e foco legiveis. */
+.signup-form[data-tone='on-dark'] .signup-form__hint,
+.signup-form[data-tone='on-dark'] .signup-form__error,
+.signup-form[data-tone='on-dark'] .signup-form__divider {
+    color: var(--color-text-on-dark);
+}
+
+.signup-form[data-tone='on-dark'] .signup-form__error {
+    font-weight: 600;
+}
+
+.signup-form[data-tone='on-dark'] .signup-form__demo:focus-visible {
+    outline: 2px solid var(--color-text-on-dark);
+    outline-offset: 2px;
+}

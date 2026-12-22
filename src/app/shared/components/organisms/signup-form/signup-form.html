@@ -1,5 +1,6 @@
 <form
   class="signup-form"
+  [attr.data-tone]="tone()"
   [formGroup]="form"
   (ngSubmit)="submit()"
   [attr.aria-busy]="isLoading() ? 'true' : null"
@@ -12,6 +13,7 @@
       name="fullName"
       autocomplete="name"
       placeholder="Digite seu nome"
+      [tone]="tone()"
       [control]="fields.fullName"
       [error]="errors().fullName"
     />
@@ -23,6 +25,7 @@
       type="email"
       autocomplete="email"
       placeholder="voce@exemplo.com"
+      [tone]="tone()"
       [control]="fields.email"
       [error]="errors().email"
     />
@@ -34,6 +37,7 @@
       type="password"
       autocomplete="new-password"
       placeholder="Crie uma senha"
+      [tone]="tone()"
       [control]="fields.password"
       [error]="errors().password"
     />
@@ -45,6 +49,7 @@
       type="password"
       autocomplete="new-password"
       placeholder="Digite a senha novamente"
+      [tone]="tone()"
       [control]="fields.confirmPassword"
       [error]="errors().confirmPassword"
     />
@@ -62,7 +67,7 @@
     </div>
 
     <div class="signup-form__actions">
-      <app-button type="submit" [disabled]="isLoading()">
+      <app-button type="submit" [disabled]="isLoading()" [class]="submitClass()">
         {{ isLoading() ? 'Criando conta…' : 'Criar conta' }}
         @if (!isLoading()) {
           <app-icon name="arrow-right" endIcon />

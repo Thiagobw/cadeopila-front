@@ -1,5 +1,6 @@
 <form
   class="login-form"
+  [attr.data-tone]="tone()"
   [formGroup]="form"
   (ngSubmit)="submit()"
   [attr.aria-busy]="isLoading() ? 'true' : null"
@@ -13,6 +14,7 @@
       name="email"
       autocomplete="username"
       placeholder="voce@exemplo.com"
+      [tone]="tone()"
       [control]="fields.email"
       [error]="emailError()"
     />
@@ -24,6 +26,7 @@
       name="password"
       autocomplete="current-password"
       placeholder="Digite sua senha"
+      [tone]="tone()"
       [control]="fields.password"
       [error]="passwordError()"
     />
@@ -34,6 +37,7 @@
       [fieldId]="fieldIds().remember"
       label="Manter conectado"
       name="remember"
+      [tone]="tone()"
       [control]="fields.remember"
     />
 
@@ -52,7 +56,7 @@
       }
     </div>
 
-    <app-button type="submit" [disabled]="isLoading()">
+    <app-button type="submit" [disabled]="isLoading()" [class]="submitClass()">
       {{ isLoading() ? 'Entrando…' : 'Entrar' }}
       @if (!isLoading()) {
         <app-icon name="arrow-right" endIcon />

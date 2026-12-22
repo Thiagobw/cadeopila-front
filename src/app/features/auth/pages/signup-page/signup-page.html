@@ -1,0 +1,10 @@
+<p class="signup-page__intro">Preencha os dados para criar sua conta.</p>
+
+<app-signup-form
+  formId="signup"
+  tone="on-dark"
+  demoRoute="/"
+  [isLoading]="isLoading()"
+  [errorMessage]="errorMessage()"
+  (submitted)="onSubmitted($event)"
+/>

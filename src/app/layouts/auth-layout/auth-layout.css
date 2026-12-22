@@ -7,14 +7,19 @@
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  min-block-size: 100dvh;
+  block-size: 100dvh;
+  /* O body e overflow-hidden: o layout rola internamente para nao cortar o conteudo. */
+  overflow-y: auto;
+  /* Cria o contexto de empilhamento: a foto (z-index -1) fica acima do fundo marinho
+     deste elemento e abaixo do conteudo. */
   isolation: isolate;
+  --auth-layout-photo: url('/images/auth/auth-photo.webp');
 }
 
-/* Foto decorativa. O asset ainda nao existe no repo: defina --auth-layout-photo
-   (ex.: url(...)) quando houver; ate la vale o fundo marinho. */
+/* Foto decorativa (--auth-layout-photo, definida em .auth-layout). Fixa para cobrir
+   todo o viewport mesmo com o layout rolando; sem a foto vale o fundo marinho. */
 .auth-layout__photo {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: -1;
   background: var(--auth-layout-photo, none) center / cover no-repeat;
@@ -77,6 +82,12 @@
   text-decoration: underline;
 }
 
+.auth-layout__links a:focus-visible {
+  outline: 2px solid var(--color-text-on-dark);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
 @media (min-width: 768px) {
   .auth-layout {
     flex-direction: row;
@@ -92,7 +103,11 @@
 
   .auth-layout__panel {
     flex: none;
-    inline-size: min(100%, 554px);
+    /* Altura do conteudo, mas nunca menor que o layout: o vidro acompanha a rolagem. */
+    align-self: flex-start;
+    min-block-size: 100%;
+    /* Reserva 280px a esquerda (marca 59..263px + folga) para o vidro nao cobrir o logo. */
+    inline-size: min(100%, 554px, calc(100% - 280px));
     margin-block-start: 0;
     padding: 118px 82px 35px;
     border-start-start-radius: 22px;
