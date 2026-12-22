@@ -14,12 +14,12 @@ export const AUTH_ROUTES: Routes = [
       {
         path: 'login',
         title: 'Entrar', // Define o <title> da aba do navegador nativamente
-        loadComponent: () => import('./login/login').then(m => m.Login),
+        loadComponent: () => import('./pages/login-page/login-page').then(m => m.LoginPage),
       },
       {
         path: 'signup',
         title: 'Criar conta',
-        loadComponent: () => import('./signup/signup').then(m => m.Signup),
+        loadComponent: () => import('./pages/signup-page/signup-page').then(m => m.SignupPage),
       },
       {
         path: 'forgot-password',

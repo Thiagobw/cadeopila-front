@@ -1,0 +1,11 @@
+<p class="login-page__intro">Acesse sua conta para continuar.</p>
+
+<app-login-form
+  formId="login"
+  tone="on-dark"
+  forgotPasswordRoute="/auth/forgot-password"
+  demoRoute="/"
+  [isLoading]="isLoading()"
+  [errorMessage]="errorMessage()"
+  (submitted)="onSubmitted($event)"
+/>
