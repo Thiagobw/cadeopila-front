@@ -5,8 +5,10 @@
 .main-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  min-block-size: 100dvh;
+  /* Colunas empilhadas (<768px): o body e overflow-hidden, entao o layout inteiro rola. */
+  grid-template-rows: auto minmax(min-content, 1fr);
+  block-size: 100dvh;
+  overflow-y: auto;
 }
 
 .main-layout__sidebar {
@@ -60,9 +62,20 @@
   .main-layout {
     grid-template-columns: var(--sidebar-width, 236px) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
+    /* Sidebar fixa em altura total; apenas o <main> rola (navbar permanece visivel). */
+    overflow-y: hidden;
   }
 
   .main-layout__sidebar {
     inline-size: auto;
+  }
+
+  .main-layout__workarea {
+    min-block-size: 0;
+  }
+
+  .main-layout__main {
+    min-block-size: 0;
+    overflow-y: auto;
   }
 }
