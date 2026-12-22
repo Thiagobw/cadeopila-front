@@ -1,5 +1,5 @@
 <div class="grid min-w-0 gap-[5px]">
-  <app-label [for]="inputId()">
+  <app-label [for]="inputId()" [tone]="tone()">
     {{ label() }}
   </app-label>
 
@@ -12,16 +12,17 @@
     [autocomplete]="autocomplete() ?? undefined"
     [aria-describedby]="describedBy()"
     [invalid]="!!errorText()"
+    [class]="inputClass()"
   />
 
   @if (hintText(); as message) {
-    <p [id]="hintId()" class="m-0 text-[11px] leading-[15px] text-text-muted">
+    <p [id]="hintId()" [class]="messageClass()">
       {{ message }}
     </p>
   }
 
   @if (errorText(); as message) {
-    <p [id]="errorId()" class="m-0 text-[11px] leading-[15px] text-text-muted">
+    <p [id]="errorId()" [class]="errorClass()">
       {{ message }}
     </p>
   }

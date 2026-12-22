@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { merge } from 'rxjs';
 import { Button } from '../../atoms/button/button';
 import { Icon } from '../../atoms/icon/icon';
+import type { LabelTone } from '../../atoms/label/label';
 import { TextField } from '../../molecules/text-field/text-field';
 
 export interface SignupPayload {
@@ -42,6 +43,11 @@ export class SignupForm {
   readonly isLoading = input(false, { transform: booleanAttribute });
   readonly errorMessage = input<string | null>(null);
   readonly demoRoute = input('/demo');
+  readonly tone = input<LabelTone>('default');
+
+  protected readonly submitClass = computed(() =>
+    this.tone() === 'on-dark' ? 'focus-visible:outline-brand-off-white' : '',
+  );
 
   readonly submitted = output<SignupPayload>();
 
