@@ -31,3 +31,11 @@
     text-align: center;
     text-decoration: none;
 }
+
+/* Tom on-dark (abas do painel de vidro): texto 23px/30px, 12px ate a linha de 2px (aba = 44px). */
+nav[data-tone='on-dark'] .nav-link {
+    padding-top: 0;
+    padding-bottom: 12px;
+    font-size: 23px;
+    line-height: 30px;
+}

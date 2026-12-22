@@ -7,7 +7,7 @@
     class="nav-list"
     [class]="listClass()"
     [attr.data-align]="align()"
-    [class.border-b]="borderBottom()"
+    [class.border-b]="showListBorder()"
   >
     @for (item of items(); track item.route) {
       <li class="nav-item">

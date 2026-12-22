@@ -51,12 +51,37 @@ describe('AuthLayout', () => {
     expect(el.querySelector('[role="tab"]')).toBeNull();
   });
 
-  it('only links to routes that exist in the bottom region', () => {
-    const links = Array.from(el.querySelectorAll('.auth-layout__links a'));
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/']);
-    expect(links[0].textContent!.trim()).toBe('Voltar ao início');
-    expect(el.textContent).not.toContain('Privacidade');
-    expect(el.textContent).not.toContain('Termos');
+  it('renders the footer as "Voltar ao início", Privacidade and Termos in order', () => {
+    const items = Array.from(el.querySelectorAll('.auth-layout__links > li'));
+    expect(items.map((li) => li.textContent!.trim())).toEqual([
+      'Voltar ao início',
+      'Privacidade',
+      'Termos',
+    ]);
+  });
+
+  it('keeps "Voltar ao início" as the only footer anchor, pointing to "/"', () => {
+    const anchors = Array.from(el.querySelectorAll('.auth-layout__links a'));
+    expect(anchors.length).toBe(1);
+    expect(anchors[0].getAttribute('href')).toBe('/');
+    expect(anchors[0].textContent!.trim()).toBe('Voltar ao início');
+  });
+
+  it('renders Privacidade and Termos as non-interactive disabled text (no route exists yet)', () => {
+    const disabled = Array.from(el.querySelectorAll<HTMLElement>('.auth-layout__links li > span'));
+    expect(disabled.map((s) => s.textContent!.trim())).toEqual(['Privacidade', 'Termos']);
+    for (const span of disabled) {
+      expect(span.tagName).toBe('SPAN');
+      expect(span.getAttribute('aria-disabled')).toBe('true');
+      expect(span.hasAttribute('href')).toBe(false);
+      expect(span.hasAttribute('tabindex')).toBe(false);
+      expect(span.closest('a')).toBeNull();
+    }
+  });
+
+  it('links the brand lockup to the landing page through the SPA router', () => {
+    const anchor = el.querySelector('app-brand-lockup a.brand')!;
+    expect(anchor.getAttribute('href')).toBe('/');
   });
 
   it('does not render a caption projection slot', () => {
@@ -162,5 +187,103 @@ describe('AuthLayout CSS contract', () => {
     const style = getComputedStyle(el.querySelector('.auth-layout__photo')!);
     expect(style.position).toBe('fixed');
     expect(style.zIndex).toBe('-1');
+  });
+
+  describe('glass panel contract', () => {
+    type Rule = { selector: string; media: string; style: CSSStyleDeclaration; text: string };
+
+    function rules(): Rule[] {
+      const out: Rule[] = [];
+      const collect = (list: CSSRuleList, media: string): void => {
+        for (const rule of Array.from(list)) {
+          if (rule instanceof CSSMediaRule) collect(rule.cssRules, rule.conditionText);
+          else if (rule instanceof CSSSupportsRule) collect(rule.cssRules, media);
+          else if (rule instanceof CSSStyleRule) {
+            out.push({ selector: rule.selectorText, media, style: rule.style, text: rule.cssText });
+          }
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          collect(sheet.cssRules, '');
+        } catch {
+          // folha cross-origin: ignora
+        }
+      }
+      return out;
+    }
+
+    const desktopPanel = () =>
+      rules().filter(
+        (r) =>
+          r.media.includes('768px') &&
+          r.selector.includes('.auth-layout__panel') &&
+          !r.selector.includes('>'),
+      );
+
+    it('draws a 1px off-white border on the inline-start edge at >=768px', () => {
+      const text = desktopPanel().map((r) => r.text.replace(/\s+/g, ' ')).join(' ');
+      expect(text).toMatch(/border-inline-start:\s*1px solid var\(--color-brand-off-white\)/);
+    });
+
+    it('rounds only the start-side corners by 22px at >=768px', () => {
+      const text = desktopPanel().map((r) => r.text.replace(/\s+/g, ' ')).join(' ');
+      expect(text).toMatch(/border-start-start-radius:\s*22px/);
+      expect(text).toMatch(/border-end-start-radius:\s*22px/);
+    });
+
+    it('keeps the 46% frost with blur(27px) and a 92% opaque fallback', () => {
+      const all = rules()
+        .filter((r) => r.selector.includes('.auth-layout__panel') && !r.selector.includes('>'))
+        .map((r) => r.text.replace(/\s+/g, ' '));
+      expect(all.some((t) => t.includes('92%'))).toBe(true);
+      expect(all.some((t) => t.includes('46%') && t.includes('blur(27px)'))).toBe(true);
+    });
+
+    it('scrolls inside the glass panel (not the layout) at >=768px so the glass stays flush right', () => {
+      const text = (sel: (r: Rule) => boolean) =>
+        rules().filter(sel).map((r) => r.text.replace(/\s+/g, ' ')).join(' ');
+      const panel = text(
+        (r) =>
+          r.media.includes('768px') &&
+          r.selector.includes('.auth-layout__panel') &&
+          !r.selector.includes('>'),
+      );
+      expect(panel).toMatch(/overflow-y:\s*auto/);
+      expect(panel).toMatch(/overflow-x:\s*hidden/);
+      expect(panel).toMatch(/align-self:\s*stretch/);
+      expect(panel).not.toMatch(/align-self:\s*flex-start/);
+      expect(panel).toMatch(/scrollbar-width:\s*thin/);
+      const layout = text(
+        (r) => r.media.includes('768px') && /^\.auth-layout(\[[^\]]*\])?$/.test(r.selector),
+      );
+      expect(layout).toMatch(/overflow:\s*hidden/);
+    });
+
+    it('keeps the whole layout as the scroll container below 768px', () => {
+      const base = rules().find(
+        (r) => r.media === '' && /^\.auth-layout(\[[^\]]*\])?$/.test(r.selector),
+      )!;
+      expect(base.style.getPropertyValue('overflow-y')).toBe('auto');
+      const panelBase = rules().filter(
+        (r) => r.media === '' && /^\.auth-layout__panel(\[[^\]]*\])?$/.test(r.selector),
+      );
+      expect(panelBase.some((r) => r.style.getPropertyValue('overflow-y'))).toBe(false);
+    });
+
+    it('lays the footer out centred with an 11px gap, 12px/18px and no default underline', () => {
+      const links = rules().filter(
+        (r) => r.media === '' && /^\.auth-layout__links(\[[^\]]*\])?$/.test(r.selector),
+      );
+      const list = links.find((r) => r.style.getPropertyValue('justify-content'))!;
+      expect(list.style.getPropertyValue('justify-content')).toBe('center');
+      expect(list.style.getPropertyValue('gap')).toBe('11px');
+      expect(list.style.getPropertyValue('font-size')).toBe('12px');
+      expect(list.style.getPropertyValue('line-height')).toBe('18px');
+      const link = rules().find(
+        (r) => r.media === '' && /^\.auth-layout__link(\[|$)/.test(r.selector) && r.style.getPropertyValue('text-decoration'),
+      )!;
+      expect(link.style.getPropertyValue('text-decoration')).toBe('none');
+    });
   });
 });

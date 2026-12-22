@@ -1,7 +1,7 @@
 <div class="auth-layout bg-brand-marinho">
   <div class="auth-layout__photo" aria-hidden="true"></div>
 
-  <app-brand-lockup class="auth-layout__brand" variant="auth" />
+  <app-brand-lockup class="auth-layout__brand" variant="auth" href="/" />
 
   <section class="auth-layout__panel">
     <app-nav align="stretch" tone="on-dark" ariaLabel="Acesso" [items]="navItems" />
@@ -13,8 +13,15 @@
     </div>
 
     <ul class="auth-layout__links">
-      @for (link of footerLinks; track link.route) {
-        <li><a class="auth-layout__link" [routerLink]="link.route">{{ link.label }}</a></li>
+      @for (link of footerLinks; track link.label) {
+        <li>
+          @if (link.route; as route) {
+            <a class="auth-layout__link auth-layout__link--active" [routerLink]="route">{{ link.label }}</a>
+          } @else {
+            <!-- TODO(pages): transformar em links quando as paginas Privacidade e Termos existirem -->
+            <span class="auth-layout__link auth-layout__link--disabled" aria-disabled="true">{{ link.label }}</span>
+          }
+        </li>
       }
     </ul>
   </section>
