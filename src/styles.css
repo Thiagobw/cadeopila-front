@@ -68,3 +68,14 @@
         @apply bg-background text-text-main;
     }
 }
+
+/* Pagina publica: o index.html fixa o body em h-dvh/overflow-hidden (MainLayout e Auth
+   rolam internamente), mas o ViewportScroller do Angular (anchorScrolling) so rola a
+   janela. Quando o layout publico existe, o body deixa a janela rolar. Fora de camada
+   (@layer), vence os utilitarios do Tailwind (h-dvh, overflow-hidden). */
+body:has(app-public-layout) {
+    block-size: auto;
+    min-block-size: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+}

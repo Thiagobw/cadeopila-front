@@ -30,6 +30,13 @@ describe('PublicLayout', () => {
     expect(el.querySelector('.public-layout__login')).toBeNull();
   });
 
+  it('is not a nested scroll container (the window scrolls, so anchor scrolling works)', () => {
+    const root = el.querySelector('.public-layout')!;
+    const style = getComputedStyle(root);
+    expect(['auto', 'scroll']).not.toContain(style.overflowY);
+    expect(['auto', 'scroll']).not.toContain(style.overflowX);
+  });
+
   it('renders exactly one <main> with one <router-outlet>', () => {
     expect(el.querySelectorAll('main').length).toBe(1);
     expect(el.querySelector('main router-outlet')).toBeTruthy();

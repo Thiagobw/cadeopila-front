@@ -5,11 +5,17 @@
 .public-layout {
   display: flex;
   flex-direction: column;
+  /* Nao e container de scroll: quem rola e a janela (ver body:has(app-public-layout)
+     em styles.css), para o anchorScrolling do Angular funcionar. */
   min-block-size: 100dvh;
 }
 
 .public-layout__main {
   display: block;
-  flex: 1;
+  flex: 1 0 auto;
   min-inline-size: 0;
+}
+
+app-site-footer {
+  flex: none;
 }
