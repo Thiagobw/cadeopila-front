@@ -3,7 +3,7 @@
   [attr.id]="sectionId()"
   [attr.aria-labelledby]="titleId()"
 >
-  <div class="split-section__layout" [class]="directionClass()">
+  <div class="split-section__layout" [class.split-section__layout--reverse]="reverse()">
     <div class="split-section__text">
       @if (eyebrow(); as text) {
         <p class="split-section__eyebrow text-brand-ardosia">{{ text }}</p>

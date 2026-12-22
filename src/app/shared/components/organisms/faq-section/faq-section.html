@@ -5,6 +5,10 @@
 >
   <div class="faq-section__layout">
     <div class="faq-section__intro">
+      @if (eyebrow(); as text) {
+        <p class="faq-section__eyebrow text-brand-ardosia">{{ text }}</p>
+      }
+
       <h2
         class="faq-section__title text-brand-marinho text-3xl lg:text-[43px]"
         [id]="titleId()"

@@ -11,6 +11,7 @@ import { ShowcaseSection } from './showcase-section';
       [title]="title"
       [description]="description"
       [badgeLabel]="badgeLabel()"
+      [eyebrow]="eyebrow()"
     >
       <div data-testid="preview">Previa</div>
     </app-showcase-section>
@@ -19,6 +20,7 @@ import { ShowcaseSection } from './showcase-section';
 class TestHost {
   readonly sectionId = signal('demo');
   readonly badgeLabel = signal<string | null>(null);
+  readonly eyebrow = signal<string | null>(null);
   title = 'Titulo da secao';
   description = 'Descricao da secao';
 }
@@ -74,5 +76,17 @@ describe('ShowcaseSection', () => {
 
   it('projects preview content', () => {
     expect(el.querySelector('[data-testid="preview"]')?.textContent).toBe('Previa');
+  });
+
+  it('omits eyebrow when null', () => {
+    expect(el.querySelector('.showcase-section__eyebrow')).toBeNull();
+  });
+
+  it('renders eyebrow with decorative dash when provided', async () => {
+    host.eyebrow.set('02  /  DEMONSTRAÇÃO');
+    await fixture.whenStable();
+    const eyebrow = el.querySelector('.showcase-section__eyebrow')!;
+    expect(eyebrow.textContent).toContain('02  /  DEMONSTRAÇÃO');
+    expect(eyebrow.querySelector('.showcase-section__eyebrow-mark')?.getAttribute('aria-hidden')).toBe('true');
   });
 });

@@ -17,6 +17,27 @@
     gap: 15px;
 }
 
+/* Eyebrow opcional: tracinho terracota + texto ardosia (mesmo padrao dos demais organismos). */
+.showcase-section__eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    font-family: Inter, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 16px;
+    letter-spacing: 1.7px;
+    text-transform: uppercase;
+}
+
+.showcase-section__eyebrow-mark {
+    display: inline-block;
+    flex: none;
+    inline-size: 28px;
+    block-size: 2px;
+}
+
 .showcase-section__title {
     margin: 0;
     font-family: "Playfair Display", Georgia, serif;
