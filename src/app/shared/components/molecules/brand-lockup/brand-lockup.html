@@ -4,9 +4,15 @@
 </ng-template>
 
 @if (href(); as destination) {
-  <a class="brand" [href]="destination">
-    <ng-container [ngTemplateOutlet]="brand" />
-  </a>
+  @if (internal()) {
+    <a class="brand" [routerLink]="destination">
+      <ng-container [ngTemplateOutlet]="brand" />
+    </a>
+  } @else {
+    <a class="brand" [href]="destination">
+      <ng-container [ngTemplateOutlet]="brand" />
+    </a>
+  }
 } @else {
   <span class="brand">
     <ng-container [ngTemplateOutlet]="brand" />
