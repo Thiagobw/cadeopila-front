@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  min-inline-size: 0;
+}
+
+/* Espacamento externo (padding) pertence ao <main> do MainLayout. */
+.new-project-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-inline-size: 0;
+}
+
+.new-project-page__grid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-inline-size: 0;
+}
+
+.new-project-page__form,
+.new-project-page__aside {
+  min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .new-project-page__grid {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .new-project-page__form {
+    flex: 1 1 0;
+  }
+
+  .new-project-page__aside {
+    flex: none;
+    inline-size: 266px;
+  }
+}

@@ -1,4 +1,7 @@
-<header class="workspace-header border-border bg-surface">
+<header
+  class="workspace-header border-border bg-surface"
+  [class.workspace-header--page]="appearance() === 'page'"
+>
   <div class="workspace-header__text">
     @if (eyebrow(); as text) {
       <p class="workspace-header__eyebrow text-brand-ardosia">

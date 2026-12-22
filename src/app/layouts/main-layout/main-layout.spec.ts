@@ -15,6 +15,7 @@ const routes: Routes = [
     component: MainLayout,
     children: [
       { path: 'plain', component: Dummy },
+      { path: 'projetos/novo', component: Dummy },
       {
         path: 'crumbs',
         component: Dummy,
@@ -42,10 +43,11 @@ describe('MainLayout', () => {
     const el = await root('/plain');
     expect(el.querySelectorAll('app-sidebar').length).toBe(1);
     const hrefs = Array.from(el.querySelectorAll('app-sidebar a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/dashboard', '/usuarios']);
+    expect(hrefs).toEqual(['/dashboard', '/usuarios', '/projetos/novo']);
     expect(SIDEBAR_GROUPS.flatMap((g) => g.items.map((i) => i.route))).toEqual([
       '/dashboard',
       '/usuarios',
+      '/projetos/novo',
     ]);
   });
 
@@ -55,6 +57,72 @@ describe('MainLayout', () => {
     );
     expect(icons['/usuarios']).toBe('users');
     expect(icons['/dashboard']).toBe('chart');
+  });
+
+  it('lists Projetos with the folder icon and marks it active on /projetos/novo', async () => {
+    const icons = Object.fromEntries(
+      SIDEBAR_GROUPS.flatMap((g) => g.items.map((i) => [i.route, i.icon])),
+    );
+    expect(icons['/projetos/novo']).toBe('folder');
+    const el = await root('/projetos/novo');
+    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('app-sidebar a'));
+    const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
+    expect(active.map((a) => a.getAttribute('href'))).toEqual(['/projetos/novo']);
+    expect(active[0].textContent).toContain('Projetos');
+  });
+
+  describe('scroll contract (body is overflow-hidden)', () => {
+    type Rule = { selector: string; media: string; style: CSSStyleDeclaration };
+
+    function rules(): Rule[] {
+      const out: Rule[] = [];
+      const collect = (list: CSSRuleList, media: string): void => {
+        for (const rule of Array.from(list)) {
+          if (rule instanceof CSSMediaRule) collect(rule.cssRules, rule.conditionText);
+          else if (rule instanceof CSSStyleRule) {
+            out.push({
+              selector: rule.selectorText.replace(/\[[^\]]*\]/g, '').trim(),
+              media,
+              style: rule.style,
+            });
+          }
+        }
+      };
+      for (const sheet of Array.from(document.styleSheets)) {
+        try {
+          collect(sheet.cssRules, '');
+        } catch {
+          // folha cross-origin: ignora
+        }
+      }
+      return out;
+    }
+
+    const find = (selector: string, media: 'base' | 'desktop') =>
+      rules().filter(
+        (r) => r.selector === selector && (media === 'desktop' ? r.media.includes('768px') : r.media === ''),
+      );
+
+    beforeEach(async () => {
+      await root('/plain'); // garante que o CSS do componente esteja nas folhas
+    });
+
+    it('fills the viewport and scrolls the whole layout when the sidebar is stacked (<768px)', () => {
+      const [base] = find('.main-layout', 'base');
+      expect(base.style.getPropertyValue('block-size')).toBe('100dvh');
+      expect(base.style.getPropertyValue('overflow-y')).toBe('auto');
+    });
+
+    it('keeps the sidebar fixed and scrolls only the work area at >=768px', () => {
+      const desktop = find('.main-layout', 'desktop');
+      expect(desktop.length).toBeGreaterThan(0);
+      expect(desktop.some((r) => r.style.getPropertyValue('overflow-y') === 'hidden')).toBe(true);
+      const workarea = find('.main-layout__workarea', 'desktop');
+      expect(workarea.some((r) => r.style.getPropertyValue('min-block-size') === '0px')).toBe(true);
+      const main = find('.main-layout__main', 'desktop');
+      expect(main.some((r) => r.style.getPropertyValue('overflow-y') === 'auto')).toBe(true);
+      expect(main.some((r) => r.style.getPropertyValue('min-block-size') === '0px')).toBe(true);
+    });
   });
 
   it('renders a surface navbar, one main and one router-outlet inside main', async () => {
