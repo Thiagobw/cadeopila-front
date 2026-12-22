@@ -146,4 +146,104 @@ describe('LandingPage', () => {
     expect(sources.length).toBeGreaterThan(0);
     sources.forEach((src) => expect(src.startsWith('/images/landing/'), src).toBe(true));
   });
+
+  it('serves the hero photo as WebP', () => {
+    const hero = el.querySelector<HTMLImageElement>('#inicio img')!;
+    expect(hero.getAttribute('src')).toBe('/images/landing/hero-photo.webp');
+  });
+
+  it('gives both CTAs the primary hover token', () => {
+    const hero = el.querySelector('#inicio .landing-page__cta--primary')!;
+    const banner = el.querySelector('.landing-page__banner-action')!;
+    expect(hero.classList).toContain('hover:bg-primary-hover');
+    expect(banner.classList).toContain('hover:bg-primary-hover');
+  });
+
+  it('keeps the login action on the dark fill with the mostarda border', () => {
+    const login = el.querySelector('.landing-page__login')!;
+    expect(login.classList).toContain('bg-surface-dark');
+    expect(login.classList).toContain('border-brand-mostarda');
+    expect(login.classList).toContain('text-text-on-dark');
+  });
+});
+
+describe('LandingPage CSS contract (navbar)', () => {
+  type Rule = { selector: string; media: string; style: CSSStyleDeclaration };
+
+  function rules(): Rule[] {
+    const out: Rule[] = [];
+    const collect = (list: CSSRuleList, media: string): void => {
+      for (const rule of Array.from(list)) {
+        if (rule instanceof CSSMediaRule) collect(rule.cssRules, rule.conditionText);
+        else if (rule instanceof CSSStyleRule) {
+          out.push({ selector: rule.selectorText, media, style: rule.style });
+        }
+      }
+    };
+    for (const sheet of Array.from(document.styleSheets)) {
+      try {
+        collect(sheet.cssRules, '');
+      } catch {
+        // folha cross-origin: ignora
+      }
+    }
+    return out;
+  }
+
+  const base = (needle: string) =>
+    rules().filter(
+      (r) => r.media === '' && r.selector.includes(needle) && !r.selector.includes(':focus'),
+    );
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LandingPage],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    const f = TestBed.createComponent(LandingPage);
+    await f.whenStable();
+  });
+
+  it('sizes the login button 41px tall (padding 10px 13px + 1px border, line-height 19px, 1px border, radius 8px)', () => {
+    const r = base('.landing-page__login').find((x) => x.style.getPropertyValue('padding'));
+    expect(r).toBeDefined();
+    expect(r!.style.getPropertyValue('padding').replace(/\s+/g, ' ')).toBe('10px 13px');
+    expect(r!.style.getPropertyValue('line-height')).toBe('19px');
+    expect(r!.style.getPropertyValue('border-width')).toBe('1px');
+    expect(r!.style.getPropertyValue('border-radius')).toBe('8px');
+    expect(r!.style.getPropertyValue('font-weight')).toBe('600');
+  });
+
+  it('matches the Figma link box (14px/21px medium, 4 + 21 + 5 + 2 + 1 = 33px)', () => {
+    const r = base('.landing-page__nav-link').find((x) => x.style.getPropertyValue('font-size'));
+    expect(r).toBeDefined();
+    const st = r!.style;
+    expect(st.getPropertyValue('font-size')).toBe('14px');
+    expect(st.getPropertyValue('line-height')).toBe('21px');
+    expect(st.getPropertyValue('font-weight')).toBe('500');
+    expect(st.getPropertyValue('padding-top')).toBe('4px');
+    expect(st.getPropertyValue('padding-bottom')).toBe('5px');
+    expect(st.getPropertyValue('margin-bottom')).toBe('1px');
+    expect(st.getPropertyValue('border-bottom')).toContain('2px solid');
+  });
+
+  const gapOf = (media: (m: string) => boolean): string =>
+    rules()
+      .filter((r) => r.selector.includes('.landing-page__nav-list') && media(r.media))
+      .map((r) => r.style.getPropertyValue('gap') || r.style.getPropertyValue('column-gap'))
+      .filter(Boolean)
+      .pop() ?? '';
+
+  it('spaces nav links 32px from 1024px up', () => {
+    expect(gapOf((m) => m.includes('1024px') && !m.includes('max-width')).replace(/\s+/g, ' ')).toContain(
+      '32px',
+    );
+  });
+
+  it('tightens nav link spacing between 768px and 1023px to avoid collisions', () => {
+    const gap = gapOf((m) => m.includes('768px') && m.includes('1023px')).replace(/\s+/g, ' ');
+    const px = Number(/(\d+)px$/.exec(gap)?.[1]);
+    expect(px).toBeGreaterThan(0);
+    expect(px).toBeLessThanOrEqual(20);
+  });
 });
