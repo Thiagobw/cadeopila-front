@@ -5,7 +5,7 @@ export type NavbarAppearance = 'surface' | 'overlay';
 const APPEARANCE_CLASSES: Record<NavbarAppearance, string> = {
   surface: 'navbar--surface bg-surface border-b border-border px-[34px] py-4',
   overlay:
-    'navbar--overlay bg-surface-dark text-text-on-dark px-4 py-[18px] sm:px-8 lg:px-[82px]',
+    'navbar--overlay text-text-on-dark px-4 py-[18px] sm:px-8 lg:px-[82px]',
 };
 
 @Component({

@@ -18,7 +18,14 @@
     list-style: none;
 }
 
-@media (min-width: 640px) {
+/* Navbar em grade (>=768px): reduz o espaco entre links para marca, links e botao nao colidirem. */
+@media (min-width: 768px) and (max-width: 1023px) {
+    .landing-page__nav-list {
+        gap: 4px 12px;
+    }
+}
+
+@media (min-width: 1024px) {
     .landing-page__nav-list {
         gap: 4px 32px;
     }
@@ -33,15 +40,19 @@
 }
 
 .landing-page__nav-link {
+    /* Caixa do Figma: 4 + 21 (texto) + 5 + 2 (indicador) + 1 = 33px. */
     display: inline-block;
-    padding-block: 6px;
-    border-block-end: 2px solid transparent;
+    padding-top: 4px;
+    padding-bottom: 5px;
+    margin-bottom: 1px;
+    border-bottom: 2px solid transparent;
     font-size: 14px;
-    line-height: 20px;
+    font-weight: 500;
+    line-height: 21px;
 }
 
 .landing-page__nav-link--active {
-    border-block-end-color: var(--color-brand-mostarda);
+    border-bottom-color: var(--color-brand-mostarda);
 }
 
 .landing-page__nav-link:focus-visible,
@@ -55,7 +66,8 @@
 .landing-page__login {
     display: inline-flex;
     align-items: center;
-    padding: 9px 16px;
+    /* Figma: 41px com o traco por dentro => padding 10px 13px + borda 1px. */
+    padding: 10px 13px;
     border-width: 1px;
     border-style: solid;
     border-radius: 8px;

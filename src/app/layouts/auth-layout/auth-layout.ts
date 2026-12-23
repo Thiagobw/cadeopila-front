@@ -6,7 +6,8 @@ import { Nav, NavLinkItem } from '../../shared/components/molecules/nav/nav';
 
 export interface AuthLayoutLink {
   readonly label: string;
-  readonly route: string;
+  /** Sem rota: renderizado como texto desabilitado (pagina ainda inexistente). */
+  readonly route?: string;
 }
 
 /** Abas de acesso; a rota ativa e determinada pelo router. */
@@ -15,9 +16,11 @@ export const AUTH_NAV_ITEMS: readonly NavLinkItem[] = [
   { label: 'Criar conta', route: '/auth/signup', exact: true },
 ];
 
-/** Apenas rotas que existem hoje (Privacidade/Termos ainda nao tem rota). */
+/** Rodape do painel. Privacidade/Termos ainda nao tem rota: ficam sem `route` (texto desabilitado). */
 export const AUTH_FOOTER_LINKS: readonly AuthLayoutLink[] = [
   { label: 'Voltar ao início', route: '/' },
+  { label: 'Privacidade' },
+  { label: 'Termos' },
 ];
 
 @Component({

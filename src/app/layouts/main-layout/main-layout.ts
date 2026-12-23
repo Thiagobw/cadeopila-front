@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { isPlatformBrowser } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  PLATFORM_ID,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRouteSnapshot, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, startWith } from 'rxjs';
 
@@ -47,6 +55,11 @@ function readRouteData(router: Router): LayoutRouteData {
 })
 export class MainLayout {
   private readonly router = inject(Router);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+
+  /** Containers de rolagem: `.main-layout` (<768px) e `<main>` (>=768px). */
+  private readonly layoutRoot = viewChild<ElementRef<HTMLElement>>('layoutRoot');
+  private readonly mainArea = viewChild<ElementRef<HTMLElement>>('mainArea');
 
   protected readonly sidebarGroups = SIDEBAR_GROUPS;
 
@@ -59,4 +72,19 @@ export class MainLayout {
     ),
     { requireSync: true },
   );
+
+  constructor() {
+    if (!this.isBrowser) return;
+    // O scrollPositionRestoration do router so atua no window; aqui rolam os containers internos.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => {
+        for (const ref of [this.layoutRoot(), this.mainArea()]) {
+          if (ref) ref.nativeElement.scrollTop = 0;
+        }
+      });
+  }
 }

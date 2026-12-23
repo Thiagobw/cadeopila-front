@@ -22,3 +22,28 @@
 .navbar__actions {
     margin-inline-start: auto;
 }
+
+/* Overlay (sobre a foto do hero): a partir de 768px o grupo central fica no eixo real da barra,
+   independente da largura da marca e do botao. Abaixo disso vale o empilhamento flex-wrap. */
+@media (min-width: 768px) {
+    .navbar--overlay {
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+        flex-wrap: nowrap;
+    }
+
+    /* Posicao fixa: um slot vazio (display:none) nao desloca as demais colunas. */
+    .navbar--overlay .navbar__leading {
+        grid-column: 1;
+    }
+
+    .navbar--overlay .navbar__center {
+        grid-column: 2;
+    }
+
+    .navbar--overlay .navbar__actions {
+        grid-column: 3;
+        justify-self: end;
+        margin-inline-start: 0;
+    }
+}

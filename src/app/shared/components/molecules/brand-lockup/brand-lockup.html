@@ -1,12 +1,18 @@
 <ng-template #brand>
-  <span class="brand-symbol" aria-hidden="true">$</span>
+  <img class="brand-symbol" src="/images/brand/cade-o-pila-mostarda-28.svg" alt="" aria-hidden="true" width="28" height="28">
   <span class="brand-name">Cade o pila?</span>
 </ng-template>
 
 @if (href(); as destination) {
-  <a class="brand" [href]="destination">
-    <ng-container [ngTemplateOutlet]="brand" />
-  </a>
+  @if (internal()) {
+    <a class="brand" [routerLink]="destination">
+      <ng-container [ngTemplateOutlet]="brand" />
+    </a>
+  } @else {
+    <a class="brand" [href]="destination">
+      <ng-container [ngTemplateOutlet]="brand" />
+    </a>
+  }
 } @else {
   <span class="brand">
     <ng-container [ngTemplateOutlet]="brand" />

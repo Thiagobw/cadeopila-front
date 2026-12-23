@@ -158,4 +158,38 @@ describe('MainLayout', () => {
     const badge = el.querySelector('app-navbar app-badge');
     expect(badge!.textContent!.trim()).toBe('Homologação');
   });
+
+  describe('scroll reset on navigation', () => {
+    /** jsdom nao rola: substitui scrollTop por um valor armazenado e rastreavel. */
+    function stubScrollTop(element: HTMLElement, initial: number): void {
+      let value = initial;
+      Object.defineProperty(element, 'scrollTop', {
+        configurable: true,
+        get: () => value,
+        set: (next: number) => {
+          value = next;
+        },
+      });
+    }
+
+    it('resets both scroll containers (main and layout root) to the top after NavigationEnd', async () => {
+      TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
+      const harness = await RouterTestingHarness.create();
+      await harness.navigateByUrl('/plain');
+      harness.detectChanges();
+      const host = (harness.fixture.nativeElement as HTMLElement).querySelector('app-main-layout')!;
+      const main = host.querySelector<HTMLElement>('main.main-layout__main')!;
+      const rootEl = host.querySelector<HTMLElement>('.main-layout')!;
+      stubScrollTop(main, 480);
+      stubScrollTop(rootEl, 320);
+      expect(main.scrollTop).toBe(480);
+      expect(rootEl.scrollTop).toBe(320);
+
+      await harness.navigateByUrl('/crumbs');
+      harness.detectChanges();
+
+      expect(main.scrollTop).toBe(0);
+      expect(rootEl.scrollTop).toBe(0);
+    });
+  });
 });
