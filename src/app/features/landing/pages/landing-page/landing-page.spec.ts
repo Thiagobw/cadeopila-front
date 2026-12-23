@@ -144,7 +144,7 @@ describe('LandingPage', () => {
   it('uses only local image assets', () => {
     const sources = Array.from(el.querySelectorAll('img')).map((i) => i.getAttribute('src') ?? '');
     expect(sources.length).toBeGreaterThan(0);
-    sources.forEach((src) => expect(src.startsWith('/images/landing/'), src).toBe(true));
+    sources.forEach((src) => expect(src.startsWith('/images/') && !src.startsWith('//'), src).toBe(true));
   });
 
   it('serves the hero photo as WebP', () => {

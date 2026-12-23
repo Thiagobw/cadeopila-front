@@ -86,3 +86,33 @@ describe('BrandLockup link', () => {
     },
   );
 });
+
+describe('BrandLockup symbol', () => {
+  let fixture: ComponentFixture<BrandLockup>;
+  let el: HTMLElement;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [BrandLockup],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    fixture = TestBed.createComponent(BrandLockup);
+    el = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+  });
+
+  it('renders the brand logo as a decorative img.brand-symbol', () => {
+    const img = el.querySelector('img.brand-symbol') as HTMLImageElement;
+    expect(img).not.toBeNull();
+    expect(img.getAttribute('src')).toMatch(/\/images\/brand\/cade-o-pila-mostarda-28\.svg$/);
+    expect(img.getAttribute('aria-hidden')).toBe('true');
+    expect(img.getAttribute('alt')).toBe('');
+    expect(img.getAttribute('width')).toBe('28');
+    expect(img.getAttribute('height')).toBe('28');
+  });
+
+  it('keeps the text name and no "$" glyph', () => {
+    expect(el.querySelector('.brand-name')?.textContent?.trim()).toBe('Cade o pila?');
+    expect(el.textContent).not.toContain('$');
+  });
+});
