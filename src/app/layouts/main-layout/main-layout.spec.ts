@@ -15,12 +15,11 @@ const routes: Routes = [
     component: MainLayout,
     children: [
       { path: 'plain', component: Dummy },
-      { path: 'projetos/novo', component: Dummy },
       {
         path: 'crumbs',
         component: Dummy,
         data: {
-          breadcrumb: [{ label: 'Projetos', route: '/dashboard' }, { label: 'Atual' }],
+          breadcrumb: [{ label: 'Secao', route: '/dashboard' }, { label: 'Atual' }],
         },
       },
       { path: 'env', component: Dummy, data: { environment: 'Homologação' } },
@@ -43,11 +42,10 @@ describe('MainLayout', () => {
     const el = await root('/plain');
     expect(el.querySelectorAll('app-sidebar').length).toBe(1);
     const hrefs = Array.from(el.querySelectorAll('app-sidebar a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/dashboard', '/usuarios', '/projetos/novo']);
+    expect(hrefs).toEqual(['/dashboard', '/usuarios']);
     expect(SIDEBAR_GROUPS.flatMap((g) => g.items.map((i) => i.route))).toEqual([
       '/dashboard',
       '/usuarios',
-      '/projetos/novo',
     ]);
   });
 
@@ -57,18 +55,6 @@ describe('MainLayout', () => {
     );
     expect(icons['/usuarios']).toBe('users');
     expect(icons['/dashboard']).toBe('chart');
-  });
-
-  it('lists Projetos with the folder icon and marks it active on /projetos/novo', async () => {
-    const icons = Object.fromEntries(
-      SIDEBAR_GROUPS.flatMap((g) => g.items.map((i) => [i.route, i.icon])),
-    );
-    expect(icons['/projetos/novo']).toBe('folder');
-    const el = await root('/projetos/novo');
-    const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('app-sidebar a'));
-    const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
-    expect(active.map((a) => a.getAttribute('href'))).toEqual(['/projetos/novo']);
-    expect(active[0].textContent).toContain('Projetos');
   });
 
   describe('scroll contract (body is overflow-hidden)', () => {
@@ -139,7 +125,7 @@ describe('MainLayout', () => {
     const nav = el.querySelector('nav[aria-label="Caminho da página"]');
     expect(nav).toBeTruthy();
     const items = Array.from(nav!.querySelectorAll('li'));
-    expect(items.map((li) => li.textContent!.trim())).toEqual(['Projetos', 'Atual']);
+    expect(items.map((li) => li.textContent!.trim())).toEqual(['Secao', 'Atual']);
     expect(items[0].querySelector('a')!.getAttribute('href')).toBe('/dashboard');
     expect(items[1].querySelector('[aria-current="page"]')).toBeTruthy();
     expect(nav!.querySelectorAll('[aria-current]').length).toBe(1);
