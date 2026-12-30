@@ -20,6 +20,13 @@ const badgeVariants = {
     body: `${statusBadgeShape} bg-neutral-trilho text-text-main`,
     dot: 'bg-secondary',
   },
+  approved: {
+    label: 'Aprovada',
+    body:
+      'bg-surface-tint text-text-main font-medium rounded-full gap-[5px] px-[7px] py-[3px] ' +
+      'text-[12px] leading-[16px]',
+    dot: 'bg-secondary size-[4px]',
+  },
   priority: {
     label: 'Prioridade',
     body: `${statusBadgeShape} bg-primary text-text-on-primary`,
