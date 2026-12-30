@@ -1,0 +1,13 @@
+<div [class]="rootClass()">
+  <span data-label-group [class]="groupClass()">
+    <span data-marker aria-hidden="true" [class]="markerClass()"></span>
+    <span data-label class="min-w-0 text-[12px] leading-[16px] text-text-muted">{{ label() }}</span>
+  </span>
+  @if (value(); as v) {
+    <span
+      data-value
+      class="ml-[8px] shrink-0 text-[12px] leading-[16px] font-semibold text-text-main tabular-nums"
+      >{{ v }}</span
+    >
+  }
+</div>

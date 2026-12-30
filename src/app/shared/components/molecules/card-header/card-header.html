@@ -1,0 +1,13 @@
+<div [class]="rootClass()">
+  <div data-text class="min-w-0">
+    <p
+      role="heading"
+      [attr.aria-level]="level()"
+      class="m-0 min-w-0 text-[20px] leading-[25px] font-semibold wrap-anywhere text-text-main"
+    >{{ title() }}</p>
+    @if (subtitle(); as sub) {
+      <p data-subtitle class="m-0 mt-[2px] text-[13px] leading-[18px] text-text-muted">{{ sub }}</p>
+    }
+  </div>
+  <div data-actions class="flex shrink-0 flex-wrap items-center gap-[8px]"><ng-content select="[card-header-actions]" /></div>
+</div>

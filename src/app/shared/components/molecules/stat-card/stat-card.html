@@ -1,0 +1,21 @@
+<article [class]="rootClass()" [attr.aria-labelledby]="titleId">
+  <div data-bg aria-hidden="true" class="pointer-events-none absolute inset-0"><ng-content select="[stat-card-bg]" /></div>
+  <div data-content class="relative z-10 flex flex-col gap-[7px]">
+    <div data-title-row class="flex min-h-[22.75px] items-center gap-[8px]">
+      @if (icon(); as name) {
+        @if (chip(); as chipCls) {
+          <span data-icon-chip [class]="chipCls">
+            <app-icon [name]="name" [size]="iconSize()" [class]="iconCls()" />
+          </span>
+        } @else {
+          <app-icon [name]="name" [size]="iconSize()" [class]="iconCls()" />
+        }
+      }
+      <p role="heading" [id]="titleId" [attr.aria-level]="headingLevel()" class="m-0 text-[14px] leading-[18px] font-semibold">{{ title() }}</p>
+      <div data-title-end class="contents"><ng-content select="[stat-card-title-end]" /></div>
+    </div>
+    <p data-value class="m-0 max-w-full overflow-hidden text-[28px] leading-[35px] font-bold tracking-[-0.0286em] text-ellipsis whitespace-nowrap tabular-nums">{{ value() }}</p>
+    <div data-footer><ng-content select="[stat-card-footer]" /></div>
+  </div>
+  <div data-chart class="pointer-events-none absolute right-[18px] bottom-[21px]"><ng-content select="[stat-card-chart]" /></div>
+</article>

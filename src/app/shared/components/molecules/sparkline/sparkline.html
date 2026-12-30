@@ -1,0 +1,30 @@
+<svg
+  viewBox="0 0 76.87 36.9"
+  preserveAspectRatio="none"
+  fill="none"
+  focusable="false"
+  [attr.role]="label() ? 'img' : null"
+  [attr.aria-label]="label()"
+  [attr.aria-hidden]="label() ? null : 'true'"
+  [class]="svgClass()"
+>
+  @if (paths(); as p) {
+    <defs>
+      <linearGradient [attr.id]="gradientId" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="currentColor" stop-opacity="0.21" />
+        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path data-area [attr.d]="p.area" [attr.fill]="'url(#' + gradientId + ')'" stroke="none" />
+    <path
+      data-line
+      [attr.d]="p.line"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.48"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      vector-effect="non-scaling-stroke"
+    />
+  }
+</svg>
