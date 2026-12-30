@@ -36,6 +36,16 @@ describe('app routes', () => {
     expect(el.querySelector('app-public-layout')).toBeNull();
   });
 
+  it('titles /dashboard "Visão geral" with a home breadcrumb', async () => {
+    await harness.navigateByUrl('/dashboard');
+    const route = TestBed.inject(Router).routerState.snapshot.root.firstChild!.firstChild!;
+    expect(route.title).toBe('Visão geral');
+    expect(route.data['breadcrumb']).toEqual([
+      { label: 'Início', route: '/dashboard', icon: 'home' },
+      { label: 'Visão geral' },
+    ]);
+  });
+
   it('keeps /auth/login routable', async () => {
     await harness.navigateByUrl('/auth/login');
     expect(router.url).toBe('/auth/login');

@@ -1,19 +1,44 @@
 <div class="main-layout" #layoutRoot>
-  <app-sidebar class="main-layout__sidebar" [groups]="sidebarGroups" />
+  <app-sidebar
+    class="main-layout__sidebar"
+    [groups]="sidebarGroups"
+    [footerItems]="sidebarFooterItems"
+    (actionSelected)="onSidebarAction($event)"
+  />
 
   <div class="main-layout__workarea">
     <app-navbar appearance="surface">
       @if (routeData().breadcrumb.length) {
-        <nav class="main-layout__breadcrumb" navbar-leading aria-label="Caminho da página">
+        <nav class="main-layout__breadcrumb text-text-muted" navbar-leading aria-label="Caminho da página">
           <ol class="main-layout__crumbs">
-            @for (crumb of routeData().breadcrumb; track $index; let last = $last) {
+            @for (crumb of routeData().breadcrumb; track $index; let first = $first; let last = $last) {
               <li class="main-layout__crumb">
+                @if (!first) {
+                  <span class="main-layout__crumb-separator" aria-hidden="true">
+                    <app-icon name="chevron-right" [size]="12" />
+                  </span>
+                }
                 @if (last) {
-                  <span aria-current="page">{{ crumb.label }}</span>
+                  <span class="main-layout__crumb-label font-medium text-text-main" aria-current="page">
+                    @if (crumb.icon; as icon) {
+                      <app-icon [name]="icon" [size]="14" />
+                    }
+                    {{ crumb.label }}
+                  </span>
                 } @else if (crumb.route) {
-                  <a [routerLink]="crumb.route">{{ crumb.label }}</a>
+                  <a class="main-layout__crumb-label" [routerLink]="crumb.route">
+                    @if (crumb.icon; as icon) {
+                      <app-icon [name]="icon" [size]="14" />
+                    }
+                    {{ crumb.label }}
+                  </a>
                 } @else {
-                  <span>{{ crumb.label }}</span>
+                  <span class="main-layout__crumb-label">
+                    @if (crumb.icon; as icon) {
+                      <app-icon [name]="icon" [size]="14" />
+                    }
+                    {{ crumb.label }}
+                  </span>
                 }
               </li>
             }
@@ -21,9 +46,7 @@
         </nav>
       }
 
-      @if (routeData().environment; as environment) {
-        <app-badge navbar-actions variant="environment">{{ environment }}</app-badge>
-      }
+      <app-profile-menu navbar-actions [name]="profile.name" (activated)="onProfileActivated()" />
     </app-navbar>
 
     <main class="main-layout__main bg-background" #mainArea>

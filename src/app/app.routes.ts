@@ -34,7 +34,13 @@ export const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-        title: 'Dashboard',
+        title: 'Visão geral',
+        data: {
+          breadcrumb: [
+            { label: 'Início', route: '/dashboard', icon: 'home' },
+            { label: 'Visão geral' },
+          ],
+        },
         loadComponent: () => import('./features/dashboard/dashboard').then(m => m.Dashboard),
       },
       {

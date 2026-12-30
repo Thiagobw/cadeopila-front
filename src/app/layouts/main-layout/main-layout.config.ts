@@ -1,11 +1,32 @@
-import type { SidebarGroup } from '../../shared/components/organisms/sidebar/sidebar';
+import type {
+  SidebarGroup,
+  SidebarNavItem,
+} from '../../shared/components/organisms/sidebar/sidebar';
 
-/** Navegacao principal: somente rotas existentes em app.routes.ts. */
+/** Navegacao principal: somente rotas existentes em app.routes.ts; itens sem rota ficam desabilitados. */
 export const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
   {
     items: [
-      { label: 'Dashboard', route: '/dashboard', icon: 'chart' },
-      { label: 'Usuários', route: '/usuarios', icon: 'users' },
+      { label: 'Visão geral', route: '/dashboard', icon: 'chart' },
+      { label: 'Transações', icon: 'swap', disabled: true },
+      { label: 'Análise de despesas', icon: 'pie', disabled: true },
+      { label: 'Relatórios', icon: 'docs', disabled: true },
     ],
   },
+  {
+    title: 'Administração',
+    items: [{ label: 'Usuários', route: '/usuarios', icon: 'users' }],
+  },
 ];
+
+export const SIDEBAR_FOOTER_ITEMS: readonly SidebarNavItem[] = [
+  { label: 'Meu perfil', icon: 'user', disabled: true },
+  { label: 'Sair', icon: 'exit', action: 'logout' },
+];
+
+export interface MockProfile {
+  readonly name: string;
+}
+
+/** Mock ate existir autenticacao. */
+export const MOCK_PROFILE: MockProfile = { name: 'Camila Martins' };
