@@ -40,6 +40,57 @@ describe('Avatar', () => {
     });
   });
 
+  describe('unicode and normalization', () => {
+    const hasLoneSurrogate = (t: string) =>
+      /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(t);
+
+    it('derives initials from astral characters without lone surrogates', async () => {
+      const el = await render({ name: '😀 Ana' });
+      const text = el.textContent?.trim() ?? '';
+      expect(hasLoneSurrogate(text)).toBe(false);
+      expect(text).toBe('😀A');
+    });
+
+    it('keeps accented initials', async () => {
+      const el = await render({ name: 'Érica Álvares' });
+      expect(el.textContent?.trim()).toBe('ÉÁ');
+    });
+
+    it('falls back to name when initials is whitespace only', async () => {
+      const el = await render({ initials: '   ', name: 'Camila Martins' });
+      expect(el.textContent?.trim()).toBe('CM');
+    });
+
+    it('truncates explicit initials to 2 characters', async () => {
+      const el = await render({ initials: 'ABC' });
+      expect(el.textContent?.trim()).toBe('AB');
+    });
+
+    it('uppercases explicit initials', async () => {
+      const el = await render({ initials: 'ab' });
+      expect(el.textContent?.trim()).toBe('AB');
+    });
+
+    it('truncates explicit emoji initials to 2 code points', async () => {
+      const el = await render({ initials: '😀😀😀' });
+      const text = el.textContent?.trim() ?? '';
+      expect(hasLoneSurrogate(text)).toBe(false);
+      expect(text).toBe('😀😀');
+    });
+
+    it('limits expanding uppercase (ß) to at most 2 characters', async () => {
+      const el = await render({ initials: 'ß' });
+      const text = el.textContent?.trim() ?? '';
+      expect(Array.from(text).length).toBeLessThanOrEqual(2);
+    });
+
+    it('limits derived initials to 2 code points after uppercase', async () => {
+      const el = await render({ name: 'ßeta ßigma' });
+      const text = el.textContent?.trim() ?? '';
+      expect(Array.from(text).length).toBeLessThanOrEqual(2);
+    });
+  });
+
   it('is aria-hidden without label', async () => {
     const el = await render({ initials: 'CM' });
     expect(el.getAttribute('aria-hidden')).toBe('true');

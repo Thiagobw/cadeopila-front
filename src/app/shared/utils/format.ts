@@ -28,13 +28,18 @@ export function formatCurrencyBRL(
   return options.signed ? `+${NBSP}${body}` : body;
 }
 
+function sanitizeFractionDigits(digits: number | undefined): number {
+  if (digits === undefined || !Number.isFinite(digits)) return 1;
+  return Math.min(100, Math.max(0, Math.trunc(digits)));
+}
+
 export function formatPercent(
   value: number,
   options: { fractionDigits?: number; signed?: boolean } = {},
 ): string {
   if (!Number.isFinite(value)) return EM_DASH;
 
-  const abs = formatAbs(Math.abs(value), options.fractionDigits ?? 1);
+  const abs = formatAbs(Math.abs(value), sanitizeFractionDigits(options.fractionDigits));
   const body = `${abs}%`;
   if (isZeroText(abs)) return body;
   if (value < 0) return `${MINUS}${body}`;

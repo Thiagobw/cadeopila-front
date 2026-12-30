@@ -6,6 +6,14 @@ import {
 } from '@angular/core';
 import { cx } from '../../../utils/cx';
 
+function firstChar(word: string): string {
+  return Array.from(word)[0] ?? '';
+}
+
+function toInitials(value: string): string {
+  return Array.from(value.toUpperCase()).slice(0, 2).join('');
+}
+
 @Component({
   selector: 'app-avatar',
   imports: [],
@@ -23,15 +31,15 @@ export class Avatar {
   readonly userClass = input<string>('', { alias: 'class' });
 
   protected readonly text = computed(() => {
-    const explicit = this.initials();
-    if (explicit) return explicit;
+    const explicit = (this.initials() ?? '').trim();
+    if (explicit) return toInitials(explicit);
 
     const words = (this.name() ?? '').split(/\s+/).filter(Boolean);
     if (words.length === 0) return '';
 
-    const first = words[0].charAt(0);
-    const last = words.length > 1 ? words[words.length - 1].charAt(0) : '';
-    return (first + last).toUpperCase();
+    const first = firstChar(words[0]);
+    const last = words.length > 1 ? firstChar(words[words.length - 1]) : '';
+    return toInitials(first + last);
   });
 
   protected readonly computedClass = computed(() =>

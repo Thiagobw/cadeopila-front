@@ -84,6 +84,38 @@ describe('formatPercent', () => {
     expect(formatPercent(NaN)).toBe('—');
     expect(formatPercent(Infinity)).toBe('—');
   });
+
+  describe('fractionDigits sanitization', () => {
+    it('treats negative fractionDigits as 0', () => {
+      expect(formatPercent(66.1, { fractionDigits: -1 })).toBe('66%');
+    });
+
+    it('clamps fractionDigits above 100 without throwing', () => {
+      const out = formatPercent(1.5, { fractionDigits: 150 });
+      expect(out.startsWith('1,5')).toBe(true);
+      expect(out.endsWith('%')).toBe(true);
+      expect(out.split(',')[1].length).toBe(100 + 1);
+    });
+
+    it('falls back to the default (1) for NaN', () => {
+      expect(formatPercent(12.34, { fractionDigits: NaN })).toBe('12,3%');
+    });
+
+    it('falls back to the default (1) for Infinity and -Infinity', () => {
+      expect(formatPercent(12.34, { fractionDigits: Infinity })).toBe('12,3%');
+      expect(formatPercent(12.34, { fractionDigits: -Infinity })).toBe('12,3%');
+    });
+
+    it('truncates fractional fractionDigits', () => {
+      expect(formatPercent(12.345, { fractionDigits: 1.9 })).toBe('12,3%');
+    });
+
+    it('never throws for odd fractionDigits', () => {
+      for (const fractionDigits of [-1, -100, 0.5, 101, 150, 1e9, NaN, Infinity, -Infinity]) {
+        expect(() => formatPercent(1.5, { fractionDigits })).not.toThrow();
+      }
+    });
+  });
 });
 
 describe('formatDateBR', () => {
