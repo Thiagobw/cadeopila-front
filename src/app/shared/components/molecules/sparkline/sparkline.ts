@@ -49,8 +49,12 @@ function buildPaths(values: readonly number[]): { line: string; area: string } |
   } else {
     const min = Math.min(...data);
     const max = Math.max(...data);
-    const range = max - min;
-    const ys = data.map((v) => (range === 0 ? MID : BOTTOM - ((v - min) / range) * (BOTTOM - TOP)));
+    // max - min pode estourar para Infinity; nesse caso escala por 1/2 antes de subtrair.
+    const scale = Number.isFinite(max - min) ? 1 : 0.5;
+    const range = max * scale - min * scale;
+    const ys = data.map((v) =>
+      range === 0 ? MID : BOTTOM - ((v * scale - min * scale) / range) * (BOTTOM - TOP),
+    );
     const dx = WIDTH / (data.length - 1);
     const m = monotoneTangents(ys);
     line = `M${pt(0, ys[0])}`;

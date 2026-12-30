@@ -23,9 +23,11 @@ const chipClass: Record<Exclude<StatCardIconTone, 'plain'>, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './stat-card.html',
   styleUrl: './stat-card.css',
-  host: { class: 'block' },
+  host: { class: 'block', '[attr.title]': 'null' },
 })
 export class StatCard {
+  private static nextId = 0;
+
   readonly title = input.required<string>();
   readonly value = input.required<string>();
   readonly variant = input<StatCardVariant>('light');
@@ -35,6 +37,7 @@ export class StatCard {
   readonly headingLevel = input<StatCardHeadingLevel>(3);
   readonly userClass = input<string>('', { alias: 'class' });
 
+  protected readonly titleId = `app-stat-card-title-${StatCard.nextId++}`;
   protected readonly rootClass = computed(() =>
     cx(
       'relative min-h-[127px] overflow-hidden rounded-[14px] pt-[18px] px-[20px] pb-[21px]',

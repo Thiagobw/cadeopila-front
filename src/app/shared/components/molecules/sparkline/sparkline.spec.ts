@@ -29,6 +29,27 @@ function points(d: string): { x: number; y: number }[] {
 describe('Sparkline', () => {
   beforeEach(() => TestBed.configureTestingModule({ imports: [Sparkline] }).compileComponents());
 
+  describe('amplitude extrema (range nao finito)', () => {
+    const cases: [string, number[]][] = [
+      ['[1e308, -1e308]', [1e308, -1e308]],
+      ['[MAX_VALUE, -MAX_VALUE, 5]', [Number.MAX_VALUE, -Number.MAX_VALUE, 5]],
+    ];
+    for (const [name, values] of cases) {
+      it(`${name} nao gera NaN/Infinity e respeita a faixa`, async () => {
+        const { d, area } = await render({ values });
+        expect(d).not.toMatch(/NaN|Infinity/);
+        expect(area?.getAttribute('d') ?? '').not.toMatch(/NaN|Infinity/);
+        const pts = points(d);
+        expect(pts[0].x).toBe(0);
+        expect(pts[pts.length - 1].x).toBe(W);
+        for (const p of pts) {
+          expect(p.y).toBeGreaterThanOrEqual(4);
+          expect(p.y).toBeLessThanOrEqual(26.9);
+        }
+      });
+    }
+  });
+
   describe('estrutura SVG', () => {
     it('usa viewBox, preserveAspectRatio e tamanho padrao', async () => {
       const { svg } = await render({ values: DEPOSITS });

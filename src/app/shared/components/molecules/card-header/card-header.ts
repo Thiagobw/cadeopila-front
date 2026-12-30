@@ -10,7 +10,7 @@ export type CardHeaderLevel = 2 | 3 | 4;
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './card-header.html',
   styleUrl: './card-header.css',
-  host: { class: 'block' },
+  host: { class: 'block', '[attr.title]': 'null' },
 })
 export class CardHeader {
   readonly title = input.required<string>();

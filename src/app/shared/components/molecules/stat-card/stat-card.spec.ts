@@ -36,6 +36,43 @@ class Host {
   readonly slots = signal(false);
 }
 
+@Component({
+  imports: [StatCard],
+  template: `
+    <app-stat-card title="Algo" value="1" />
+    <app-stat-card title="Outro" value="2" />
+  `,
+})
+class StaticHost {}
+
+describe('StatCard title nativo e nome acessivel', () => {
+  async function setupStatic() {
+    await TestBed.configureTestingModule({ imports: [StaticHost] }).compileComponents();
+    const fixture = TestBed.createComponent(StaticHost);
+    await fixture.whenStable();
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  it('title estatico nao permanece como atributo no host e o titulo renderiza', async () => {
+    const el = await setupStatic();
+    const hosts = Array.from(el.querySelectorAll('app-stat-card'));
+    expect(hosts.length).toBe(2);
+    for (const h of hosts) expect(h.hasAttribute('title')).toBe(false);
+    expect(el.querySelector('[role="heading"]')!.textContent?.trim()).toBe('Algo');
+  });
+
+  it('dois stat-cards tem aria-labelledby distintos que resolvem para o titulo', async () => {
+    const el = await setupStatic();
+    const articles = Array.from(el.querySelectorAll('article'));
+    const ids = articles.map((a) => a.getAttribute('aria-labelledby'));
+    expect(ids[0]).toBeTruthy();
+    expect(ids[1]).toBeTruthy();
+    expect(ids[0]).not.toBe(ids[1]);
+    const texts = ids.map((id) => el.querySelector(`#${id}`)?.textContent?.trim());
+    expect(texts).toEqual(['Algo', 'Outro']);
+  });
+});
+
 describe('StatCard', () => {
   async function setup() {
     await TestBed.configureTestingModule({ imports: [Host] }).compileComponents();
@@ -46,6 +83,21 @@ describe('StatCard', () => {
     return { fixture, host: fixture.componentInstance, el, q };
   }
   const cls = (e: Element) => (e.getAttribute('class') ?? '').split(/\s+/);
+
+  it('title por binding nao deixa atributo title no host', async () => {
+    const { el } = await setup();
+    expect(el.querySelector('app-stat-card')!.hasAttribute('title')).toBe(false);
+  });
+
+  it('article tem aria-labelledby igual ao id do heading com o titulo', async () => {
+    const { el, q } = await setup();
+    const id = q('article').getAttribute('aria-labelledby');
+    expect(id).toBeTruthy();
+    const heading = q('[role="heading"]');
+    expect(heading.id).toBe(id);
+    expect(el.querySelector(`#${id}`)).toBe(heading);
+    expect(heading.textContent?.trim()).toBe('Saldo total');
+  });
 
   it('raiz e article e host e block', async () => {
     const { q } = await setup();

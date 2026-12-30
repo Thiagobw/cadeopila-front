@@ -21,6 +21,23 @@ class Host {
   readonly withActions = signal(true);
 }
 
+@Component({
+  imports: [CardHeader],
+  template: `<app-card-header title="Algo" />`,
+})
+class StaticTitleHost {}
+
+describe('CardHeader title nativo no host', () => {
+  it('title estatico nao permanece como atributo no host e o titulo renderiza', async () => {
+    await TestBed.configureTestingModule({ imports: [StaticTitleHost] }).compileComponents();
+    const fixture = TestBed.createComponent(StaticTitleHost);
+    await fixture.whenStable();
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-card-header')!.hasAttribute('title')).toBe(false);
+    expect(el.querySelector('[role="heading"]')!.textContent?.trim()).toBe('Algo');
+  });
+});
+
 describe('CardHeader', () => {
   async function setup() {
     await TestBed.configureTestingModule({ imports: [Host] }).compileComponents();
@@ -30,6 +47,11 @@ describe('CardHeader', () => {
     return { fixture, el };
   }
   const cls = (e: Element) => e.className.toString().split(/\s+/);
+
+  it('title por binding nao deixa atributo title no host', async () => {
+    const { el } = await setup();
+    expect(el.querySelector('app-card-header')!.hasAttribute('title')).toBe(false);
+  });
 
   it('renderiza titulo com role heading e nivel 2 por padrao', async () => {
     const { el } = await setup();
