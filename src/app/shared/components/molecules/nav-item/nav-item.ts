@@ -1,13 +1,14 @@
 import {
   booleanAttribute, ChangeDetectionStrategy,
-  Component, computed, input,
+  Component, computed, input, output,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { cx } from '../../../utils/cx';
 
 @Component({
   selector: 'app-nav-item',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './nav-item.html',
   styleUrl: './nav-item.css',
@@ -18,7 +19,14 @@ import { cx } from '../../../utils/cx';
   },
 })
 export class NavItem {
-  readonly route = input.required<string>();
+  /**
+   * Modos: com `route` = link; sem `route` = botao de acao (emite `activated`);
+   * `disabled` = item inerte (sem href/navegacao), com dica em `hint`.
+   */
+  readonly route = input<string | undefined>(undefined);
+  readonly disabled = input(false, { transform: booleanAttribute });
+  readonly hint = input<string | undefined>(undefined);
+  readonly activated = output<void>();
   readonly exact = input(false, { transform: booleanAttribute });
   readonly id = input<string | undefined>(undefined);
   readonly target = input<string | undefined>(undefined);
@@ -41,4 +49,10 @@ export class NavItem {
       this.userClass(),
     ),
   );
+
+  protected readonly disabledClass = computed(() =>
+    cx(this.computedClass(), 'cursor-not-allowed opacity-60'),
+  );
+
+  protected readonly disabledTitle = computed(() => this.hint() || 'Em breve');
 }

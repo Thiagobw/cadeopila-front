@@ -25,19 +25,20 @@
       <div class="sidebar__divider bg-brand-off-white" aria-hidden="true"></div>
 
       <nav class="sidebar__nav" aria-label="Navegação principal">
-        @for (group of visibleGroups(); track group) {
+        @for (group of visibleGroups(); track group; let first = $first) {
+          @if (!first) {
+            <div class="sidebar__group-divider bg-brand-off-white" aria-hidden="true"></div>
+          }
+
           <section class="sidebar__group">
             @if (group.title; as title) {
               <p class="sidebar__group-title text-primary">{{ title }}</p>
             }
 
             <ul class="sidebar__items" [attr.aria-label]="group.title ?? null">
-              @for (item of group.items; track item.route) {
+              @for (item of group.items; track item.label) {
                 <li>
-                  <app-nav-item [route]="item.route" [exact]="item.exact ?? false">
-                    <app-icon [name]="item.icon" icon />
-                    {{ item.label }}
-                  </app-nav-item>
+                  <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: item }" />
                 </li>
               }
             </ul>
@@ -47,5 +48,29 @@
     }
   </div>
 
-  <div class="sidebar__footer border-text-on-dark"><ng-content select="[sidebar-footer]" /></div>
+  <div class="sidebar__footer border-text-on-dark">
+    @if (footerItems().length) {
+      <ul class="sidebar__items sidebar__footer-items">
+        @for (item of footerItems(); track item.label) {
+          <li>
+            <ng-container *ngTemplateOutlet="itemTpl; context: { $implicit: item }" />
+          </li>
+        }
+      </ul>
+    }
+    <ng-content select="[sidebar-footer]" />
+  </div>
 </aside>
+
+<ng-template #itemTpl let-item>
+  <app-nav-item
+    [route]="routeOf(item)"
+    [exact]="exactOf(item)"
+    [disabled]="isDisabled(item)"
+    [hint]="hintOf(item)"
+    (activated)="onActivated(item)"
+  >
+    <app-icon [name]="item.icon" icon />
+    {{ item.label }}
+  </app-nav-item>
+</ng-template>

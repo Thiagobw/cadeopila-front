@@ -33,20 +33,34 @@
 .main-layout__breadcrumb {
   min-inline-size: 0;
   overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 18px;
 }
 
 .main-layout__crumbs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 9px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.main-layout__crumb + .main-layout__crumb::before {
-  content: '›';
-  margin-inline-end: 6px;
+.main-layout__crumb {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.main-layout__crumb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.main-layout__crumb-separator {
+  display: inline-flex;
+  flex: none;
 }
 
 .main-layout__crumb a {

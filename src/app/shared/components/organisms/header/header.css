@@ -68,7 +68,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     margin-inline-start: auto;
     max-inline-size: 100%;
 }
@@ -87,10 +87,11 @@
 }
 
 .workspace-header--page .workspace-header__text {
-    gap: 8px;
+    gap: 6px;
 }
 
 .workspace-header--page .workspace-header__eyebrow {
+    gap: 7px;
     font-size: 10px;
     font-weight: 600;
     line-height: 14px;
@@ -98,21 +99,16 @@
 }
 
 .workspace-header--page .workspace-header__eyebrow-mark {
-    inline-size: 3px;
-    block-size: 13px;
+    inline-size: 2px;
+    block-size: 12px;
 }
 
 .workspace-header--page .workspace-header__title {
-    font-size: 51px;
-    line-height: 69px;
-    letter-spacing: normal;
-}
-
-@media (max-width: 767px) {
-    .workspace-header--page .workspace-header__title {
-        font-size: 36px;
-        line-height: 1.2;
-    }
+    /* ~32px a 375px; 51px (Figma) a partir de ~1024px. */
+    --workspace-header-title-size: clamp(2rem, 1rem + 3.5vw, 3.1875rem);
+    font-size: var(--workspace-header-title-size);
+    line-height: 1.2;
+    letter-spacing: -0.0176em;
 }
 
 .workspace-header--page .workspace-header__description {

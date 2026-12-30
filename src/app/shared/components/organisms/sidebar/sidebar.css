@@ -61,7 +61,11 @@
 
 .sidebar__nav {
     display: grid;
-    gap: 20px;
+    gap: 10px;
+}
+
+.sidebar__group-divider {
+    block-size: 1px;
 }
 
 .sidebar__group,
@@ -71,8 +75,14 @@
     min-inline-size: 0;
 }
 
+.sidebar__group {
+    gap: 10px;
+}
+
 .sidebar__group-title {
     margin: 0;
+    padding-inline-start: 12px;
+    padding-block-start: 5px;
     font-size: 10px;
     font-weight: 600;
     line-height: 14px;

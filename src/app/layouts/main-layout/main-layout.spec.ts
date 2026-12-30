@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Routes } from '@angular/router';
+import { provideRouter, Router, Routes } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import { MainLayout } from './main-layout';
-import { SIDEBAR_GROUPS } from './main-layout.config';
+import { MOCK_PROFILE, SIDEBAR_FOOTER_ITEMS, SIDEBAR_GROUPS } from './main-layout.config';
+import { routes as appRoutes } from '../../app.routes';
 
 @Component({ selector: 'app-dummy', template: '<p class="dummy">page</p>' })
 class Dummy {}
@@ -19,7 +20,11 @@ const routes: Routes = [
         path: 'crumbs',
         component: Dummy,
         data: {
-          breadcrumb: [{ label: 'Secao', route: '/dashboard' }, { label: 'Atual' }],
+          breadcrumb: [
+            { label: 'Inicio', route: '/dashboard', icon: 'home' },
+            { label: 'Secao', route: '/usuarios' },
+            { label: 'Atual' },
+          ],
         },
       },
       { path: 'env', component: Dummy, data: { environment: 'Homologação' } },
@@ -38,21 +43,62 @@ describe('MainLayout', () => {
     return (harness.fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-main-layout')!;
   }
 
-  it('renders a single sidebar with only real routes and valid config', async () => {
+  const allItems = [...SIDEBAR_GROUPS.flatMap((g) => g.items), ...SIDEBAR_FOOTER_ITEMS];
+  const routeOf = (i: (typeof allItems)[number]): string | undefined => ('route' in i ? i.route : undefined);
+
+  function existingPaths(): string[] {
+    const out: string[] = [];
+    const walk = (list: readonly { path?: string; children?: readonly unknown[] }[], prefix: string): void => {
+      for (const r of list) {
+        const full = [prefix, r.path].filter(Boolean).join('/');
+        if (r.path) out.push('/' + full);
+        if (r.children) walk(r.children as never, full);
+      }
+    };
+    walk(appRoutes as never, '');
+    return out;
+  }
+
+  it('renders a single sidebar whose only hrefs are the real routes', async () => {
     const el = await root('/plain');
     expect(el.querySelectorAll('app-sidebar').length).toBe(1);
     const hrefs = Array.from(el.querySelectorAll('app-sidebar a')).map((a) => a.getAttribute('href'));
-    expect(hrefs).toEqual(['/dashboard', '/usuarios']);
-    expect(SIDEBAR_GROUPS.flatMap((g) => g.items.map((i) => i.route))).toEqual([
-      '/dashboard',
-      '/usuarios',
-    ]);
+    expect(hrefs.filter((h) => h !== null)).toEqual(['/dashboard', '/usuarios']);
+    expect(allItems.map(routeOf).filter(Boolean)).toEqual(['/dashboard', '/usuarios']);
   });
 
-  it('uses the users icon for Usuários', () => {
-    const icons = Object.fromEntries(
-      SIDEBAR_GROUPS.flatMap((g) => g.items.map((i) => [i.route, i.icon])),
-    );
+  it('uses only routes that exist in app.routes', () => {
+    const paths = existingPaths();
+    for (const route of allItems.map(routeOf).filter((r): r is string => !!r)) {
+      expect(paths).toContain(route);
+    }
+  });
+
+  it('declares disabled items and the logout action without hrefs', async () => {
+    const el = await root('/plain');
+    const disabled = Array.from(el.querySelectorAll('app-sidebar [aria-disabled="true"]'));
+    expect(disabled.map((d) => d.textContent!.trim())).toEqual([
+      'Transações',
+      'Análise de despesas',
+      'Relatórios',
+      'Meu perfil',
+    ]);
+    expect(disabled.every((d) => !d.hasAttribute('href'))).toBe(true);
+    const logout = el.querySelector('app-sidebar .sidebar__footer button')!;
+    expect(logout.textContent!.trim()).toBe('Sair');
+    expect(logout.hasAttribute('href')).toBe(false);
+    expect(el.querySelector('app-sidebar .sidebar__group-title')!.textContent!.trim()).toBe('Administração');
+  });
+
+  it('clicking Sair is a no-op (does not navigate)', async () => {
+    const el = await root('/plain');
+    const router = TestBed.inject(Router);
+    el.querySelector<HTMLButtonElement>('app-sidebar .sidebar__footer button')!.click();
+    expect(router.url).toBe('/plain');
+  });
+
+  it('uses the chart and users icons', () => {
+    const icons = Object.fromEntries(allItems.filter((i) => 'route' in i).map((i) => [routeOf(i), i.icon]));
     expect(icons['/usuarios']).toBe('users');
     expect(icons['/dashboard']).toBe('chart');
   });
@@ -125,10 +171,26 @@ describe('MainLayout', () => {
     const nav = el.querySelector('nav[aria-label="Caminho da página"]');
     expect(nav).toBeTruthy();
     const items = Array.from(nav!.querySelectorAll('li'));
-    expect(items.map((li) => li.textContent!.trim())).toEqual(['Secao', 'Atual']);
+    expect(items.map((li) => li.textContent!.trim())).toEqual(['Inicio', 'Secao', 'Atual']);
     expect(items[0].querySelector('a')!.getAttribute('href')).toBe('/dashboard');
-    expect(items[1].querySelector('[aria-current="page"]')).toBeTruthy();
+    expect(items[2].querySelector('[aria-current="page"]')).toBeTruthy();
     expect(nav!.querySelectorAll('[aria-current]').length).toBe(1);
+  });
+
+  it('renders the home icon on the first crumb and chevron-right separators (aria-hidden)', async () => {
+    const el = await root('/crumbs');
+    const items = Array.from(el.querySelectorAll('nav[aria-label="Caminho da página"] li'));
+    const firstIcon = items[0].querySelector('app-icon')!;
+    expect(firstIcon.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true');
+    expect(firstIcon.querySelector('svg')!.getAttribute('width')).toBe('14');
+    expect(items[1].querySelector('app-icon')!.querySelector('svg')).toBeTruthy();
+    const separators = el.querySelectorAll('nav[aria-label="Caminho da página"] .main-layout__crumb-separator');
+    expect(separators.length).toBe(2);
+    for (const sep of Array.from(separators)) {
+      expect(sep.getAttribute('aria-hidden')).toBe('true');
+      expect(sep.querySelector('svg')!.getAttribute('width')).toBe('12');
+    }
+    expect(separators[0].querySelector('path')!.getAttribute('d')).toBe('M6 4L10 8L6 12');
   });
 
   it('renders no breadcrumb when route data is absent or malformed', async () => {
@@ -137,12 +199,29 @@ describe('MainLayout', () => {
     expect((await root('/badcrumbs')).querySelector('nav[aria-label="Caminho da página"]')).toBeNull();
   });
 
-  it('renders the environment badge only when route data provides it', async () => {
+  it('never renders an environment badge, even when route data provides environment', async () => {
     expect((await root('/plain')).querySelector('app-badge')).toBeNull();
     TestBed.resetTestingModule();
     const el = await root('/env');
-    const badge = el.querySelector('app-navbar app-badge');
-    expect(badge!.textContent!.trim()).toBe('Homologação');
+    expect(el.querySelector('app-badge')).toBeNull();
+    expect(el.textContent).not.toContain('Homologação');
+    expect(el.textContent).not.toContain('DEMONSTRAÇÃO');
+  });
+
+  it('renders only the profile menu with the mock name in the navbar actions', async () => {
+    const el = await root('/plain');
+    const menu = el.querySelector('app-navbar app-profile-menu')!;
+    expect(menu).toBeTruthy();
+    expect(MOCK_PROFILE.name).toBe('Camila Martins');
+    expect(menu.textContent).toContain('Camila Martins');
+    expect(el.querySelectorAll('app-navbar app-profile-menu').length).toBe(1);
+  });
+
+  it('profile menu activation is a no-op (does not navigate)', async () => {
+    const el = await root('/plain');
+    const router = TestBed.inject(Router);
+    el.querySelector<HTMLButtonElement>('app-navbar app-profile-menu button')!.click();
+    expect(router.url).toBe('/plain');
   });
 
   describe('scroll reset on navigation', () => {
