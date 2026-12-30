@@ -13,6 +13,7 @@ describe('Sidebar', () => {
 
     fixture = TestBed.createComponent(Sidebar);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('groups', []);
     await fixture.whenStable();
   });
 

@@ -13,6 +13,7 @@ describe('Badge', () => {
 
     fixture = TestBed.createComponent(Badge);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('variant', 'draft');
     await fixture.whenStable();
   });
 

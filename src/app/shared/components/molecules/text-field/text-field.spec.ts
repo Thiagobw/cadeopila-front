@@ -1,3 +1,4 @@
+import { FormControl } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TextField } from './text-field';
@@ -13,6 +14,9 @@ describe('TextField', () => {
 
     fixture = TestBed.createComponent(TextField);
     component = fixture.componentInstance;
+    fixture.componentRef.setInput('fieldId', 'field-id');
+    fixture.componentRef.setInput('label', 'Label');
+    fixture.componentRef.setInput('control', new FormControl('', { nonNullable: true }));
     await fixture.whenStable();
   });
 
