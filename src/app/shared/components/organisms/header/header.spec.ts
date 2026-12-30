@@ -141,17 +141,44 @@ describe('Header appearance', () => {
     expect(page).toContain('background:transparent');
   });
 
-  it('page define titulo 51px/69px, descricao 15px/20px e eyebrow 10px/14px', () => {
+  it('page define titulo fluido (ate 51px), line-height 1.2 e letter-spacing -0.0176em, sem media query fixa', () => {
     const title = declarations('.workspace-header--page .workspace-header__title');
-    expect(title).toContain('51px');
-    expect(title).toContain('69');
+    // jsdom descarta clamp() com calc em font-size; a variavel intermediaria preserva o valor para inspecao.
+    expect(title).toContain('--workspace-header-title-size:clamp(2rem,1rem+3.5vw,3.1875rem)');
+    expect(title).toContain('font-size:var(--workspace-header-title-size)');
+    expect(title).toContain('line-height:1.2');
+    expect(title).toContain('letter-spacing:-0.0176em');
+    expect(title).not.toContain('36px');
+  });
+
+  it('page define descricao 15px/20px e eyebrow 10px/14px com marca 2x12 e gap 7px', () => {
     const desc = declarations('.workspace-header--page .workspace-header__description');
     expect(desc).toContain('font-size:15px');
     expect(desc).toContain('line-height:20px');
     const eyebrow = declarations('.workspace-header--page .workspace-header__eyebrow');
     expect(eyebrow).toContain('font-size:10px');
+    expect(eyebrow).toContain('font-weight:600');
     expect(eyebrow).toContain('line-height:14px');
     expect(eyebrow).toContain('letter-spacing:1.4px');
-    expect(declarations('.workspace-header--page .workspace-header__eyebrow-mark')).toContain('block-size:13px');
+    expect(eyebrow).toContain('gap:7px');
+    const mark = declarations('.workspace-header--page .workspace-header__eyebrow-mark');
+    expect(mark).toContain('inline-size:2px');
+    expect(mark).toContain('block-size:12px');
+  });
+
+  it('page usa gap de 6px entre eyebrow e titulo; eyebrow usa a cor ardosia e a marca terracota', async () => {
+    fixture.componentInstance.appearance.set('page');
+    await fixture.whenStable();
+    expect(declarations('.workspace-header--page .workspace-header__text')).toContain('gap:6px');
+    expect(el.querySelector('.workspace-header__eyebrow')!.classList.contains('text-brand-ardosia')).toBe(true);
+    expect(el.querySelector('.workspace-header__eyebrow-mark')!.classList.contains('bg-brand-terracota')).toBe(true);
+  });
+
+  it('actions usam gap de 10px, quebram linha e alinham a direita sem estourar', () => {
+    const actions = declarations('.workspace-header__actions');
+    expect(actions).toContain('gap:10px');
+    expect(actions).toContain('flex-wrap:wrap');
+    expect(actions).toContain('margin-inline-start:auto');
+    expect(actions).toContain('max-inline-size:100%');
   });
 });
