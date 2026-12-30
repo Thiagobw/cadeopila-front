@@ -1,14 +1,41 @@
-<a
-  [attr.id]="id()"
-  [routerLink]="route()"
-  routerLinkActive="is-active"
-  [routerLinkActiveOptions]="{ exact: exact() }"
-  ariaCurrentWhenActive="page"
-  [attr.target]="target()"
-  [attr.rel]="rel()"
-  [attr.aria-label]="ariaLabel() || null"
-  [class]="computedClass()"
->
+@if (disabled()) {
+  <a
+    [attr.id]="id()"
+    role="link"
+    aria-disabled="true"
+    [attr.title]="disabledTitle()"
+    [attr.aria-label]="ariaLabel() || null"
+    [class]="disabledClass()"
+  >
+    <ng-container *ngTemplateOutlet="content" />
+  </a>
+} @else if (route(); as href) {
+  <a
+    [attr.id]="id()"
+    [routerLink]="href"
+    routerLinkActive="is-active"
+    [routerLinkActiveOptions]="{ exact: exact() }"
+    ariaCurrentWhenActive="page"
+    [attr.target]="target()"
+    [attr.rel]="rel()"
+    [attr.aria-label]="ariaLabel() || null"
+    [class]="computedClass()"
+  >
+    <ng-container *ngTemplateOutlet="content" />
+  </a>
+} @else {
+  <button
+    type="button"
+    [attr.id]="id()"
+    [attr.aria-label]="ariaLabel() || null"
+    [class]="computedClass()"
+    (click)="activated.emit()"
+  >
+    <ng-container *ngTemplateOutlet="content" />
+  </button>
+}
+
+<ng-template #content>
   <span
     aria-hidden="true"
     class="h-[16px] w-[3px] shrink-0 rounded-[2px] invisible group-aria-[current=page]:visible group-aria-[current=page]:bg-primary"
@@ -17,4 +44,4 @@
   <span aria-hidden="true" class="grid size-[16px] shrink-0 place-items-center empty:hidden"><ng-content select="[icon]" /></span>
 
   <span class="min-w-0 truncate"><ng-content /></span>
-</a>
+</ng-template>
