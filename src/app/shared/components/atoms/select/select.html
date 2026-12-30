@@ -16,10 +16,27 @@
   >
     <ng-content />
   </select>
-  <span
-    aria-hidden="true"
-    class="pointer-events-none absolute top-1/2 right-[11px] flex -translate-y-1/2 text-secondary forced-colors:hidden"
-  >
-    <app-icon name="chevron-down" />
-  </span>
+  @if (leadingIcon(); as icon) {
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute top-1/2 left-[11px] flex -translate-y-1/2 text-secondary"
+    >
+      <app-icon [name]="icon" [size]="12" />
+    </span>
+  }
+  @if (compactChevron()) {
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute top-1/2 right-[8px] flex -translate-y-1/2 text-secondary forced-colors:hidden"
+    >
+      <app-icon name="chevron-down" [size]="10" />
+    </span>
+  } @else {
+    <span
+      aria-hidden="true"
+      class="pointer-events-none absolute top-1/2 right-[11px] flex -translate-y-1/2 text-secondary forced-colors:hidden"
+    >
+      <app-icon name="chevron-down" />
+    </span>
+  }
 </span>
