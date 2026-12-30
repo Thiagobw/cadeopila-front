@@ -1,0 +1,5 @@
+[data-bg]:empty,
+[data-footer]:empty,
+[data-chart]:empty {
+  display: none;
+}
