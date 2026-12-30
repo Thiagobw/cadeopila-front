@@ -14,7 +14,7 @@ import {
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { controlBase, focusRing } from '../../../utils/control-styles';
 import { cx } from '../../../utils/cx';
-import { Icon } from '../icon/icon';
+import { Icon, IconName } from '../icon/icon';
 
 @Component({
   selector: 'app-select',
@@ -51,6 +51,8 @@ export class Select implements ControlValueAccessor {
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly invalid = input(false, { transform: booleanAttribute });
   readonly userClass = input<string>('', { alias: 'class' });
+  readonly leadingIcon = input<IconName | undefined>(undefined);
+  readonly size = input<'default' | 'compact'>('default');
 
   readonly value = model<string | null | undefined>(undefined);
 
@@ -64,10 +66,16 @@ export class Select implements ControlValueAccessor {
     () => this.disabled() || this.formDisabled(),
   );
 
+  protected readonly compactChevron = computed(
+    () => this.size() === 'compact' || this.leadingIcon() !== undefined,
+  );
+
   protected readonly computedClass = computed(() =>
     cx(
       controlBase,
       'appearance-none pr-9 forced-colors:appearance-auto',
+      this.size() === 'compact' && 'h-[32px] text-[12px] leading-[16px] px-[9px] pr-[8px]',
+      this.leadingIcon() && 'pl-[32px]',
       focusRing,
       this.userClass(),
     ),

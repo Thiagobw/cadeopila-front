@@ -26,6 +26,12 @@
     /* Bordas neutras e divisórias */
     --color-neutral-trilho: #E9E5DB;
     /* Trilhos e fundos desabilitados */
+    --color-neutral-azulado: #EAEFF6;
+    /* Fundo de avatar, ícone e etiqueta */
+    --color-neutral-terracota-claro: #FDEDE4;
+    /* Fundo de ícone de saída */
+    --color-brand-terracota-escuro: #AF450F;
+    /* Valor e variação negativa */
 }
 
 /* =========================================================
@@ -48,6 +54,8 @@
     --color-surface-dark: var(--color-brand-marinho);
     --color-border: var(--color-neutral-borda);
     --color-border-strong: var(--color-brand-ardosia);
+    --color-surface-tint: var(--color-neutral-azulado);
+    --color-accent-soft: var(--color-neutral-terracota-claro);
 
     /* Tipografia */
     --color-text-main: var(--color-brand-marinho);
@@ -60,6 +68,8 @@
     /* Já usado na borda de erro */
     --color-warning: var(--color-brand-mostarda);
     /* Alias sugerido para avisos */
+    --color-negative: var(--color-brand-terracota-escuro);
+    /* Valor e variação negativa */
     /* --color-success: ainda não definido na Paleta Áurea. */
 }
 
