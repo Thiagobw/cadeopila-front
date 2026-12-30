@@ -1,4 +1,4 @@
-import { formatCurrencyBRL, formatDateBR, formatPercent } from './format';
+import { formatCompactNumber, formatCurrencyBRL, formatDateBR, formatPercent } from './format';
 
 const NBSP = ' ';
 const MINUS = '−';
@@ -140,5 +140,61 @@ describe('formatDateBR', () => {
     expect(formatDateBR('')).toBe('—');
     expect(formatDateBR('2026-02-30')).toBe('—');
     expect(formatDateBR('2026-13-01')).toBe('—');
+  });
+});
+
+describe('formatCompactNumber', () => {
+  it('formats zero, -0 and small values without suffix', () => {
+    expect(formatCompactNumber(0)).toBe('0');
+    expect(formatCompactNumber(-0)).toBe('0');
+    expect(formatCompactNumber(999)).toBe('999');
+  });
+
+  it('formats thousands with NBSP before "mil"', () => {
+    expect(formatCompactNumber(1500)).toBe(`1,5${NBSP}mil`);
+    expect(formatCompactNumber(3000)).toBe(`3${NBSP}mil`);
+    expect(formatCompactNumber(12000)).toBe(`12${NBSP}mil`);
+    expect(formatCompactNumber(2500)).toBe(`2,5${NBSP}mil`);
+  });
+
+  it('formats millions and billions', () => {
+    expect(formatCompactNumber(1e6)).toBe(`1${NBSP}mi`);
+    expect(formatCompactNumber(1e9)).toBe(`1${NBSP}bi`);
+  });
+
+  it('prefixes negatives with U+2212 immediately before the body', () => {
+    const out = formatCompactNumber(-3000);
+    expect(out).toBe(`${MINUS}3${NBSP}mil`);
+    expect(out.charCodeAt(0)).toBe(0x2212);
+    expect(out).not.toContain('-');
+    expect(formatCompactNumber(-999)).toBe(`${MINUS}999`);
+  });
+
+  it('shows no sign for values rounding to zero', () => {
+    expect(formatCompactNumber(0.04)).toBe('0');
+    expect(formatCompactNumber(-0.04)).toBe('0');
+  });
+
+  it('honors maximumFractionDigits', () => {
+    expect(formatCompactNumber(1550, { maximumFractionDigits: 0 })).toBe(`2${NBSP}mil`);
+    expect(formatCompactNumber(1234, { maximumFractionDigits: 2 })).toBe(`1,23${NBSP}mil`);
+    expect(formatCompactNumber(1550, { maximumFractionDigits: NaN })).toBe(`1,6${NBSP}mil`);
+    expect(formatCompactNumber(1500, { maximumFractionDigits: -5 })).toBe(`2${NBSP}mil`);
+    expect(formatCompactNumber(1500, { maximumFractionDigits: 999 })).toBe(`1,5${NBSP}mil`);
+  });
+
+  it('returns an em dash for non-finite values', () => {
+    expect(formatCompactNumber(NaN)).toBe('—');
+    expect(formatCompactNumber(Infinity)).toBe('—');
+    expect(formatCompactNumber(-Infinity)).toBe('—');
+  });
+
+  it('only uses U+00A0 as whitespace', () => {
+    for (const v of [1500, 12000, 1e6, -3000, 2.5e9]) {
+      const out = formatCompactNumber(v);
+      expect(out).not.toContain(' ');
+      expect(out).not.toContain(' ');
+      expect(out).not.toMatch(/[^\S ]/);
+    }
   });
 });
