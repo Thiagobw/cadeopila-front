@@ -1,0 +1,7 @@
+<span [class]="rootClass()">
+  <app-icon [name]="icon()" [size]="11" [class]="toneClass()" />
+  <span data-value [class]="valueClass()"><span class="sr-only">{{ srText() }}</span>{{ value() }}</span>
+  @if (label(); as l) {
+    <span data-label class="text-[12px] leading-[16px] whitespace-nowrap text-text-muted">{{ l }}</span>
+  }
+</span>
