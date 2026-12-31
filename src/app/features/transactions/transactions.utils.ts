@@ -8,10 +8,19 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const MINUS = '−'; // U+2212, o mesmo de formatCurrencyBRL
 
 /**
- * Valor absoluto em centavos inteiros. `toFixed(2)` usa a expansao decimal exata
- * (alinhado ao Intl.NumberFormat/halfExpand de `formatCurrencyBRL`); trabalha em abs
- * para evitar `Math.round(-0.5) === -0`. Somas sao feitas em centavos e convertidas
- * para reais so na saida (`cents / 100`).
+ * Valor absoluto em centavos inteiros. Trabalha em abs para evitar `Math.round(-0.5) === -0`.
+ * Somas sao feitas em centavos e convertidas para reais so na saida (`cents / 100`).
+ *
+ * Contrato: `amount` em reais com NO MAXIMO 2 casas decimais (centavos). Valores com 3+ casas
+ * seguem o arredondamento binario de `toFixed(2)` (expansao binaria exata do double) e PODEM
+ * divergir em 1 centavo do texto exibido por Intl/`formatCurrencyBRL` (que arredonda a partir
+ * da representacao decimal mais curta). Exemplos: 1.005 exibe R$ 1,01 mas toCents = 100;
+ * 0.015 exibe 0,02 mas toCents = 1; 2.675 exibe 2,68 mas toCents = 267; 1.255 exibe 1,26 mas
+ * toCents = 125.
+ *
+ * Consequencia: `transactionType` segue o texto exibido (fonte unica `formatCurrencyBRL`),
+ * enquanto os totais do sumario seguem `toCents`. Ambos so sao garantidamente consistentes
+ * para valores em centavos.
  */
 function toCents(amount: number): number {
   return Math.round(Number(Math.abs(amount).toFixed(2)) * 100);
@@ -67,6 +76,10 @@ export function filterTransactions(
  * - Contagens por status sempre contam a transacao; amount nao finito conta no count mas e
  *   ignorado em volume/maior/menor.
  * - Sem aprovadas validas: largest/smallest = null.
+ * - Limites numericos: assume valores monetarios finitos e (em centavos) bem abaixo de
+ *   Number.MAX_SAFE_INTEGER. `Number.MAX_VALUE` ou somas alem de MAX_SAFE_INTEGER podem gerar
+ *   Infinity ou perda de precisao. Valores individuais nao finitos sao ignorados em
+ *   volume/maior/menor (apenas contados por status).
  */
 export function summarizeTransactions(items: readonly Transaction[]): TransactionsSummary {
   let approvedCents = 0;

@@ -118,7 +118,7 @@ describe('summarizeTransactions', () => {
     });
   });
 
-  it('so rejeitadas: maior/menor null, nunca NaN/Infinity', () => {
+  it('so rejeitadas: maior/menor null e volume rejeitado somado', () => {
     const s = summarizeTransactions([
       tx({ id: '1', amount: -6200, status: 'rejected' }),
       tx({ id: '2', amount: 10, status: 'rejected' }),
@@ -151,6 +151,13 @@ describe('summarizeTransactions', () => {
   it('soma em centavos: 0.1 + 0.2 => 0.3 exato', () => {
     const s = summarizeTransactions([tx({ id: '1', amount: 0.1 }), tx({ id: '2', amount: -0.2 })]);
     expect(s.approvedVolume).toBe(0.3);
+  });
+
+  it('soma exata de varios valores de 2 casas sem ruido de float', () => {
+    const s = summarizeTransactions(
+      [19.99, 0.01, 0.1, 0.2, 33.33].map((amount, i) => tx({ id: String(i), amount })),
+    );
+    expect(s.approvedVolume).toBe(53.63);
   });
 
   it('valor 0 aprovado conta e vira o menor', () => {
