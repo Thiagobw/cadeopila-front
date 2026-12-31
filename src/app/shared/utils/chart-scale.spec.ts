@@ -102,4 +102,29 @@ describe('niceTicks', () => {
     expect(r.ticks.length).toBeLessThanOrEqual(12);
     expectSane(r);
   });
+
+  describe('subnormal and tiny magnitudes', () => {
+    const cases: [number, number][] = [
+      [0, 5e-324],
+      [0, 2e-323],
+      [-5e-324, 5e-324],
+      [0, 1e-320],
+    ];
+    for (const [a, b] of cases) {
+      it(`terminates with a finite degenerate scale for niceTicks(${a}, ${b})`, () => {
+        const r = niceTicks(a, b);
+        expectSane(r);
+        expect(r.ticks.length).toBeGreaterThanOrEqual(1);
+        expect(r).toEqual({ ticks: [0], domainMin: 0, domainMax: 0, step: 0 });
+      });
+    }
+
+    it('still produces clean finite ticks just above the 1e-300 boundary', () => {
+      const r = niceTicks(0, 1e-299);
+      expectSane(r);
+      expect(r.step).toBeGreaterThan(0);
+      expect(r.ticks.length).toBeGreaterThan(1);
+      expect(r.domainMax).toBeGreaterThanOrEqual(1e-299);
+    });
+  });
 });
