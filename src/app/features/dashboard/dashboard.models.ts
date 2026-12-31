@@ -3,6 +3,10 @@ import type { IconName } from '../../shared/components/atoms/icon/icon';
 export type TransactionStatus = 'approved';
 
 export interface Transaction {
+  /**
+   * Deve ser UNICO na lista: e a chave do `track` do `@for` na tabela de transacoes.
+   * Ids duplicados geram NG0955 e reaproveitamento degradado dos nos do DOM.
+   */
   readonly id: string;
   readonly description: string;
   readonly category: string;

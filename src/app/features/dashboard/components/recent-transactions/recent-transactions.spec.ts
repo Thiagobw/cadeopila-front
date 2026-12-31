@@ -105,6 +105,17 @@ describe('RecentTransactions', () => {
       expect(new Set([d(0), d(1), d(2), d(3)]).size).toBe(4);
     });
 
+    it('sizes category icons (arrow-in 12.91, others 14.14) and chevrons 11.07', () => {
+      const sizes = ['14.14', '12.91', '14.14', '14.14', '14.14'];
+      rows().forEach((r, i) => {
+        const [category, chevron] = qa('app-icon svg', r);
+        expect(category.getAttribute('width')).toBe(sizes[i]);
+        expect(category.getAttribute('height')).toBe(sizes[i]);
+        expect(chevron.getAttribute('width')).toBe('11.07');
+        expect(chevron.getAttribute('height')).toBe('11.07');
+      });
+    });
+
     it('draws the icon circle with bg-background and round shape', () => {
       rows().forEach((r) => {
         const circle = q('app-icon', r)!.parentElement!;
@@ -239,6 +250,41 @@ describe('RecentTransactions', () => {
       expect(cls(c)).toContain('text-secondary');
     });
 
+    it('negative with minus sign has text-negative', async () => {
+      await render({ items: [tx({ id: 'm', amount: -0.01 })] });
+      const c = cells(rows()[0])[4];
+      expect(text(c)).toBe(`${MINUS}${NBSP}R$${NBSP}0,01`);
+      expect(cls(c)).toContain('text-negative');
+    });
+
+    it('positive 0.01 has plus sign and text-secondary', async () => {
+      await render({ items: [tx({ id: 'p', amount: 0.01 })] });
+      const c = cells(rows()[0])[4];
+      expect(text(c)).toBe(`+${NBSP}R$${NBSP}0,01`);
+      expect(cls(c)).toContain('text-secondary');
+    });
+
+    // Intl pt-BR (2 casas): 0.004 -> "0,00"; 0.005 e -0.005 -> "0,01" (meio arredonda para cima em modulo).
+    const rounding: { v: number; value: string; tone: string }[] = [
+      { v: -0.001, value: `R$${NBSP}0,00`, tone: 'text-text-main' },
+      { v: 0.004, value: `R$${NBSP}0,00`, tone: 'text-text-main' },
+      { v: -0.004, value: `R$${NBSP}0,00`, tone: 'text-text-main' },
+      { v: 0.005, value: `+${NBSP}R$${NBSP}0,01`, tone: 'text-secondary' },
+      { v: -0.005, value: `${MINUS}${NBSP}R$${NBSP}0,01`, tone: 'text-negative' },
+    ];
+    for (const { v, value, tone } of rounding) {
+      it(`tone agrees with displayed text for ${v}`, async () => {
+        await render({ items: [tx({ id: 'r', amount: v })] });
+        const c = cells(rows()[0])[4];
+        expect(text(c)).toBe(value);
+        expect(cls(c)).toContain(tone);
+        for (const other of ['text-negative', 'text-secondary', 'text-text-main']) {
+          if (other !== tone) expect(cls(c)).not.toContain(other);
+        }
+        expectClean();
+      });
+    }
+
     it('non-finite renders em dash with neutral tone', async () => {
       for (const v of [NaN, Infinity, -Infinity]) {
         await render({ items: [tx({ id: 'n', amount: v })] });
@@ -323,6 +369,12 @@ describe('RecentTransactions', () => {
     it('is display block', async () => {
       await render();
       expect(cls(el)).toContain('block');
+    });
+
+    it('has min-w-0 on the host', async () => {
+      await render();
+      expect(cls(el)).toContain('block');
+      expect(cls(el)).toContain('min-w-0');
     });
   });
 });

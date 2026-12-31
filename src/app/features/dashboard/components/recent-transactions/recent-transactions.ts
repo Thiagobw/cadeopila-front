@@ -35,9 +35,12 @@ interface Row {
   rowClass: string;
 }
 
-function amountTone(amount: number): string {
-  if (!Number.isFinite(amount) || amount === 0) return 'text-text-main';
-  return amount < 0 ? 'text-negative' : 'text-secondary';
+// Tom derivado do texto exibido: garante concordancia com o arredondamento de formatCurrencyBRL
+// (valores que arredondam para "0,00" saem sem sinal e, portanto, neutros).
+function amountTone(formatted: string): string {
+  if (formatted.startsWith('−')) return 'text-negative';
+  if (formatted.startsWith('+')) return 'text-secondary';
+  return 'text-text-main';
 }
 
 @Component({
@@ -46,7 +49,7 @@ function amountTone(amount: number): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './recent-transactions.html',
   styleUrl: './recent-transactions.css',
-  host: { class: 'block', '[attr.title]': 'null' },
+  host: { class: 'block min-w-0', '[attr.title]': 'null' },
 })
 export class RecentTransactions {
   readonly items = input.required<readonly Transaction[]>();
@@ -64,17 +67,20 @@ export class RecentTransactions {
 
   protected readonly rows = computed<readonly Row[]>(() => {
     const items = this.items();
-    return items.map((item, i) => ({
-      id: item.id,
-      description: item.description,
-      category: item.category,
-      date: formatDateBR(item.date),
-      amount: formatCurrencyBRL(item.amount, { signed: true }),
-      amountClass: cx(bodyCell, 'text-right font-semibold tabular-nums whitespace-nowrap', amountTone(item.amount)),
-      icon: item.icon,
-      iconSize: ICON_SIZE_OVERRIDES[item.icon] ?? DEFAULT_ICON_SIZE,
-      variant: statusVariant[item.status],
-      rowClass: i < items.length - 1 ? cx(rowBase, rowWithDivider) : rowBase,
-    }));
+    return items.map((item, i) => {
+      const amount = formatCurrencyBRL(item.amount, { signed: true });
+      return {
+        id: item.id,
+        description: item.description,
+        category: item.category,
+        date: formatDateBR(item.date),
+        amount,
+        amountClass: cx(bodyCell, 'text-right font-semibold tabular-nums whitespace-nowrap', amountTone(amount)),
+        icon: item.icon,
+        iconSize: ICON_SIZE_OVERRIDES[item.icon] ?? DEFAULT_ICON_SIZE,
+        variant: statusVariant[item.status],
+        rowClass: i < items.length - 1 ? cx(rowBase, rowWithDivider) : rowBase,
+      };
+    });
   });
 }
