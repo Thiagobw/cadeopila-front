@@ -165,8 +165,20 @@ describe('RecentTransactions', () => {
       const cols = qa('colgroup col');
       expect(cols.length).toBe(6);
       expect(cols.map((c) => cls(c).find((x) => x.startsWith('w-[')))).toEqual([
-        'w-[269px]', 'w-[153px]', 'w-[140px]', 'w-[128px]', 'w-[140px]', 'w-[26px]',
+        'w-[249px]', 'w-[153px]', 'w-[140px]', 'w-[128px]', 'w-[140px]', 'w-[26px]',
       ]);
+    });
+
+    it('keeps table min width and colgroup sum within 1200px viewport (no horizontal scroll)', () => {
+      const table = q('table')!;
+      expect(cls(table)).toContain('min-w-[836px]');
+      expect(cls(table)).toContain('table-fixed');
+      const sum = qa('colgroup col')
+        .map((c) => cls(c).find((x) => x.startsWith('w-[')) ?? '')
+        .map((x) => Number(/^w-\[(\d+)px\]$/.exec(x)?.[1]))
+        .reduce((a, b) => a + b, 0);
+      expect(sum).toBe(836);
+      expect(sum).toBeLessThanOrEqual(838);
     });
 
     it('marks every chevron as decorative', () => {
