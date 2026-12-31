@@ -207,6 +207,19 @@ describe('RecentTransactions', () => {
       expect(cls(q('table')!)).toContain('table-fixed');
     });
 
+    it('contains sr-only content inside a relative scroll wrapper', () => {
+      const wrap = q('[data-scroll]')!;
+      expect(cls(wrap)).toContain('relative');
+      expect(cls(wrap)).toContain('overflow-x-auto');
+      const caption = q('caption.sr-only', wrap);
+      const detalhes = Array.from(wrap.querySelectorAll('thead .sr-only')).find(
+        (el) => el.textContent?.trim() === 'Detalhes',
+      );
+      expect(caption).not.toBeNull();
+      expect(detalhes).toBeDefined();
+      expect(wrap.contains(detalhes!)).toBe(true);
+    });
+
     it('has no NaN/Infinity/-0', () => expectClean());
   });
 
