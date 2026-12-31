@@ -53,6 +53,41 @@ describe('Input', () => {
     expect(el().disabled).toBe(true);
   });
 
+  it('não renderiza inputmode nem maxlength quando ausentes', () => {
+    expect(el().hasAttribute('inputmode')).toBe(false);
+    expect(el().hasAttribute('maxlength')).toBe(false);
+  });
+
+  it('renderiza inputmode e maxlength quando informados', async () => {
+    fixture.componentRef.setInput('inputmode', 'numeric');
+    fixture.componentRef.setInput('maxlength', 10);
+    await fixture.whenStable();
+    expect(el().getAttribute('inputmode')).toBe('numeric');
+    expect(el().getAttribute('maxlength')).toBe('10');
+  });
+
+  it('remove inputmode e maxlength ao voltar para undefined e os restaura ao receber valor', async () => {
+    fixture.componentRef.setInput('inputmode', 'numeric');
+    fixture.componentRef.setInput('maxlength', 10);
+    await fixture.whenStable();
+    fixture.componentRef.setInput('inputmode', undefined);
+    fixture.componentRef.setInput('maxlength', undefined);
+    await fixture.whenStable();
+    expect(el().hasAttribute('inputmode')).toBe(false);
+    expect(el().hasAttribute('maxlength')).toBe(false);
+    fixture.componentRef.setInput('inputmode', 'decimal');
+    fixture.componentRef.setInput('maxlength', 5);
+    await fixture.whenStable();
+    expect(el().getAttribute('inputmode')).toBe('decimal');
+    expect(el().getAttribute('maxlength')).toBe('5');
+  });
+
+  it('maxlength 0 não é tratado como ausente', async () => {
+    fixture.componentRef.setInput('maxlength', 0);
+    await fixture.whenStable();
+    expect(el().getAttribute('maxlength')).toBe('0');
+  });
+
   it('aplica classes base e class do usuário sobrescreve via twMerge', async () => {
     expect(el().className).toContain('h-[38px]');
     fixture.componentRef.setInput('class', 'h-10');
