@@ -1,0 +1,91 @@
+@if (isEmpty()) {
+  <p [class]="userClass()" class="text-[12px] leading-[16px] text-text-muted">{{ emptyMessage() }}</p>
+} @else {
+  <div data-root [class]="rootClass()">
+    <div data-ring class="relative shrink-0" [style.width.px]="size" [style.height.px]="size">
+      <svg
+        aria-hidden="true"
+        class="block"
+        [attr.viewBox]="'0 0 ' + size + ' ' + size"
+        [attr.width]="size"
+        [attr.height]="size"
+      >
+        <circle
+          data-track
+          class="stroke-disabled"
+          fill="none"
+          [attr.cx]="center"
+          [attr.cy]="center"
+          [attr.r]="radius"
+          [attr.stroke-width]="strokeWidth"
+        />
+        @for (s of slices(); track $index) {
+          <circle
+            data-slice
+            [class]="s.strokeClass"
+            fill="none"
+            stroke-linecap="butt"
+            pathLength="100"
+            [attr.cx]="center"
+            [attr.cy]="center"
+            [attr.r]="radius"
+            [attr.stroke-width]="strokeWidth"
+            [attr.stroke-dasharray]="s.length + ' 100'"
+            [attr.stroke-dashoffset]="s.offset"
+            [attr.transform]="rotate"
+          />
+        }
+      </svg>
+      @if (hasCenter()) {
+        <div
+          data-center
+          aria-hidden="true"
+          class="absolute inset-0 flex flex-col items-center justify-center"
+        >
+          <div data-center-block class="flex max-w-[96px] flex-col items-center gap-[4.3px] text-center">
+            @if (centerLabel(); as l) {
+              <span data-center-label class="text-[12px] leading-[16px] text-text-muted">{{ l }}</span>
+            }
+            @if (resolvedCenterValue(); as v) {
+              <span data-center-value [class]="centerValueClass()">{{ v }}</span>
+            }
+          </div>
+        </div>
+      }
+    </div>
+
+    <div data-legend aria-hidden="true" class="flex w-[166.04px] max-w-full flex-col gap-[10px]">
+      @for (r of rows(); track $index) {
+        <app-legend-item size="sm" [label]="r.label" [tone]="r.tone" [value]="percentText(r.percent)" />
+      }
+    </div>
+
+    <table class="sr-only">
+      <caption>{{ label() }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Categoria</th>
+          <th scope="col">Valor</th>
+          <th scope="col">Percentual</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track $index) {
+          <tr>
+            <th scope="row">{{ r.label }}</th>
+            <td>{{ formatValue()(r.value) }}</td>
+            <td>{{ percentText(r.percent) }}</td>
+          </tr>
+        }
+      </tbody>
+      @if (centerLabel() && resolvedCenterValue()) {
+        <tfoot>
+          <tr>
+            <th scope="row">{{ centerLabel() }}</th>
+            <td colspan="2">{{ resolvedCenterValue() }}</td>
+          </tr>
+        </tfoot>
+      }
+    </table>
+  </div>
+}
