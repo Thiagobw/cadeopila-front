@@ -162,7 +162,7 @@ describe('TransactionsSummaryView', () => {
     it('container', () => {
       const root = q('[data-root]')!;
       expect(cls(root)).toEqual(
-        expect.arrayContaining(['rounded-[9px]', 'bg-background', 'overflow-hidden', 'flex', 'flex-col']),
+        expect.arrayContaining(['rounded-[9px]', 'bg-background', 'flex', 'flex-col']),
       );
     });
 
@@ -171,6 +171,17 @@ describe('TransactionsSummaryView', () => {
         expect.arrayContaining([
           'h-[46px]', 'w-full', 'flex', 'items-center', 'gap-[10px]', 'px-[14px]', 'cursor-pointer',
           'focus-visible:outline-2', 'focus-visible:outline-offset-2', 'focus-visible:outline-focus',
+        ]),
+      );
+    });
+
+    it('foco nao e cortado: raiz sem overflow-hidden/clip e botao com raio e outline de foco', () => {
+      const root = cls(q('[data-root]')!);
+      expect(root).not.toContain('overflow-hidden');
+      expect(root).not.toContain('overflow-clip');
+      expect(cls(button())).toEqual(
+        expect.arrayContaining([
+          'rounded-[9px]', 'focus-visible:outline-2', 'focus-visible:outline-offset-2', 'focus-visible:outline-focus',
         ]),
       );
     });
@@ -243,16 +254,40 @@ describe('TransactionsSummaryView', () => {
         it('volume aprovado R$ 0,00 e contagem 0', () => {
           const t = text(button());
           expect(t).toContain('R$\u00A00,00');
-          expect(t).toContain('0');
+          const approvedCol = qa('[data-col]', button())[1];
+          expect(text(q('[data-label]', approvedCol))).toBe('Aprovadas');
+          expect(text(q('[data-value]', approvedCol))).toBe('0');
           expect(t).not.toContain('NaN');
         });
       });
     }
 
+    describe('zero e valor valido, nao ausente', () => {
+      const zeroCases = [
+        ['largestApproved 0', { ...calibrated, largestApproved: 0 }, 0],
+        ['smallestApproved 0', { ...calibrated, smallestApproved: 0 }, 1],
+      ] as const;
+      for (const [name, summary, idx] of zeroCases) {
+        it(`${name} exibe R$ 0,00 sem travessao nem Indisponivel`, async () => {
+          await render(summary);
+          await click();
+          const value = q('[data-value]', rows()[idx])!;
+          expect(text(value)).toBe(formatCurrencyBRL(0));
+          expect(text(value)).toBe('R$\u00A00,00');
+          expect(value.textContent).not.toContain(EM_DASH);
+          expect(q('[aria-hidden="true"]', value)).toBeNull();
+          expect(q('.sr-only', value)).toBeNull();
+          expect(value.textContent).not.toContain('Indisponível');
+        });
+      }
+    });
+
     it('so rejeitadas exibe contagem e valor rejeitado', async () => {
       await render(onlyRejected);
       await click();
-      expect(text(button())).toContain('2');
+      const rejectedCol = qa('[data-col]', button())[2];
+      expect(text(q('[data-label]', rejectedCol))).toBe('Rejeitadas');
+      expect(text(q('[data-value]', rejectedCol))).toBe('2');
       expect(text(q('[data-value]', rows()[2]))).toBe('R$\u00A0540,00');
     });
   });
