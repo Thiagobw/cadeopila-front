@@ -69,3 +69,25 @@ export function formatDateBR(value: Date | string): string {
   if (Number.isNaN(value.getTime())) return EM_DASH;
   return fromComponents(value.getFullYear(), value.getMonth() + 1, value.getDate());
 }
+
+function sanitizeCompactDigits(digits: number | undefined): number {
+  if (digits === undefined || !Number.isFinite(digits)) return 1;
+  return Math.min(20, Math.max(0, Math.trunc(digits)));
+}
+
+export function formatCompactNumber(
+  value: number,
+  options: { maximumFractionDigits?: number } = {},
+): string {
+  if (!Number.isFinite(value)) return EM_DASH;
+
+  const body = new Intl.NumberFormat('pt-BR', {
+    notation: 'compact',
+    compactDisplay: 'short',
+    maximumFractionDigits: sanitizeCompactDigits(options.maximumFractionDigits),
+  })
+    .format(Math.abs(value))
+    .replace(/[\s  ]/g, NBSP);
+  if (isZeroText(body)) return '0';
+  return value < 0 ? `${MINUS}${body}` : body;
+}
