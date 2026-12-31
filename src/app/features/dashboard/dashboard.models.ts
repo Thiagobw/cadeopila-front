@@ -1,23 +1,6 @@
-import type { IconName } from '../../shared/components/atoms/icon/icon';
+import type { Transaction } from '../../shared/models/transaction';
 
-export type TransactionStatus = 'approved';
-
-export interface Transaction {
-  /**
-   * Deve ser UNICO na lista: e a chave do `track` do `@for` na tabela de transacoes.
-   * Ids duplicados geram NG0955 e reaproveitamento degradado dos nos do DOM.
-   */
-  readonly id: string;
-  readonly description: string;
-  readonly category: string;
-  /** ISO 'YYYY-MM-DD'. */
-  readonly date: string;
-  /** Com sinal: negativo = saida, positivo = deposito, 0 = neutro. */
-  readonly amount: number;
-  readonly status: TransactionStatus;
-  /** Icone da categoria, definido por quem produz os dados. */
-  readonly icon: IconName;
-}
+export type { Transaction, TransactionStatus } from '../../shared/models/transaction';
 
 export interface SelectOption {
   readonly value: string;

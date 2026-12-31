@@ -9,6 +9,7 @@ import type { Transaction, TransactionStatus } from '../../dashboard.models';
 // Status do dominio desacoplado da variante visual do badge.
 const statusVariant = {
   approved: 'approved',
+  rejected: 'rejected',
 } as const satisfies Record<TransactionStatus, BadgeVariant>;
 
 // Figma 157:78: icone da categoria 14.14px; o arrow-in nativo mede 12.91px.
