@@ -31,6 +31,8 @@ export class Input implements ControlValueAccessor {
   readonly id = input<string | undefined>(undefined);
   readonly name = input<string | undefined>(undefined);
   readonly autocomplete = input<string | undefined>(undefined);
+  readonly inputmode = input<string | undefined>(undefined);
+  readonly maxlength = input<number | undefined>(undefined);
   readonly placeholder = input<string>('');
   readonly required = input(false, { transform: booleanAttribute });
   readonly readonly = input(false, { transform: booleanAttribute });
