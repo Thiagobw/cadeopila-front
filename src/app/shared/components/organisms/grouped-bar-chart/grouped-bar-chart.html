@@ -1,0 +1,98 @@
+<div [class]="rootClass()">
+  @if (isEmpty()) {
+    <p class="text-[12px] leading-[16px] text-text-muted">{{ emptyMessage() }}</p>
+  } @else {
+    <!-- Legenda oculta do leitor de tela: a tabela sr-only ja identifica as series. -->
+    <div
+      data-legend
+      aria-hidden="true"
+      class="mb-[8px] flex flex-wrap items-center gap-x-[14.76px] gap-y-[4px]"
+    >
+      @for (s of series(); track $index) {
+        <app-legend-item [label]="s.label" [tone]="s.tone" size="md" />
+      }
+    </div>
+
+    <div data-scroll class="max-w-full overflow-x-auto">
+      <div
+        data-chart
+        aria-hidden="true"
+        class="flex h-[172px] w-full"
+        [style.min-inline-size.px]="minInlineSize()"
+      >
+        <div data-y-axis class="relative mt-[11.68px] h-[132.84px] w-[34px] shrink-0">
+          @for (t of ticks(); track $index) {
+            <span
+              data-tick-label
+              class="absolute inset-x-0 translate-y-1/2 pr-[7px] text-right text-[11px] leading-[15px] text-text-muted tabular-nums"
+              [style.bottom.%]="t.bottom"
+              >{{ t.label }}</span
+            >
+          }
+        </div>
+
+        <div class="flex min-w-0 flex-1 flex-col pt-[11.68px]">
+          <div data-plot class="relative h-[132.84px]">
+            @for (t of ticks(); track $index) {
+              <div
+                data-gridline
+                [attr.data-tick]="t.value"
+                [class]="t.lineClass"
+                [style.bottom.%]="t.bottom"
+              ></div>
+            }
+            <div class="absolute inset-0 flex">
+              @for (slot of slots(); track $index) {
+                <div data-slot class="flex h-full min-w-0 flex-1 items-stretch justify-center gap-[3.07px]">
+                  @for (bar of slot.bars; track $index) {
+                    <div data-bar-cell class="relative h-full min-w-0 flex-[0_1_16.6px]">
+                      <div
+                        data-bar
+                        [class]="bar.class"
+                        [style.height.%]="bar.height"
+                        [style.bottom.%]="bar.bottom"
+                      ></div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+          <div class="mt-[8px] flex">
+            @for (slot of slots(); track $index) {
+              <span
+                data-category-label
+                class="min-w-0 flex-1 truncate text-center text-[11px] leading-[15px] text-text-muted"
+                >{{ slot.category }}</span
+              >
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <table class="sr-only">
+      <caption>
+        {{ label() }}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Série</th>
+          @for (c of categories(); track $index) {
+            <th scope="col">{{ c }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of tableRows(); track $index) {
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            @for (cell of row.cells; track $index) {
+              <td>{{ cell }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>
