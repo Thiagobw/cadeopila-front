@@ -1,0 +1,89 @@
+<form
+  role="search"
+  aria-label="Filtros do extrato"
+  novalidate
+  class="flex items-end gap-[10px]"
+  (submit)="$event.preventDefault()"
+>
+  <div class="grid min-w-0 flex-1 gap-[5px]">
+    <div class="flex h-4 items-baseline justify-between gap-[8px]">
+      <app-label [for]="fromId">De</app-label>
+      <span
+        [id]="fromErrorId"
+        aria-live="polite"
+        class="text-[11px] leading-[15px] whitespace-nowrap text-danger"
+      >{{ fromError() }}</span>
+    </div>
+    <div class="relative">
+      <app-input
+        [id]="fromId"
+        [formControl]="fromControl"
+        inputmode="numeric"
+        [maxlength]="10"
+        placeholder="dd/mm/aaaa"
+        autocomplete="off"
+        [invalid]="fromError() !== null"
+        [aria-describedby]="fromError() ? fromErrorId : null"
+        class="pr-[35px]"
+        (beforeinput)="onBeforeInput($event)"
+        (input)="onMaskedInput($event, fromControl)"
+      />
+      <span
+        class="pointer-events-none absolute right-[12.7px] top-1/2 inline-flex -translate-y-1/2 text-secondary"
+        aria-hidden="true"
+      >
+        <app-icon name="calendar" [size]="12.3" />
+      </span>
+    </div>
+  </div>
+
+  <div class="grid min-w-0 flex-1 gap-[5px]">
+    <div class="flex h-4 items-baseline justify-between gap-[8px]">
+      <app-label [for]="toId">Até</app-label>
+      <span
+        [id]="toErrorId"
+        aria-live="polite"
+        class="text-[11px] leading-[15px] whitespace-nowrap text-danger"
+      >{{ toError() }}</span>
+    </div>
+    <div class="relative">
+      <app-input
+        [id]="toId"
+        [formControl]="toControl"
+        inputmode="numeric"
+        [maxlength]="10"
+        placeholder="dd/mm/aaaa"
+        autocomplete="off"
+        [invalid]="toError() !== null"
+        [aria-describedby]="toError() ? toErrorId : null"
+        class="pr-[35px]"
+        (beforeinput)="onBeforeInput($event)"
+        (input)="onMaskedInput($event, toControl)"
+      />
+      <span
+        class="pointer-events-none absolute right-[12.7px] top-1/2 inline-flex -translate-y-1/2 text-secondary"
+        aria-hidden="true"
+      >
+        <app-icon name="calendar" [size]="12.3" />
+      </span>
+    </div>
+  </div>
+
+  <app-select-field
+    class="min-w-0 flex-1"
+    [fieldId]="typeFieldId"
+    label="Tipo"
+    [control]="typeControl"
+    [options]="typeOptions"
+  />
+
+  <app-select-field
+    class="min-w-0 flex-1"
+    [fieldId]="statusFieldId"
+    label="Status"
+    [control]="statusControl"
+    [options]="statusOptions"
+  />
+
+  <button type="button" [class]="clearButtonClass" (click)="clear()">Limpar</button>
+</form>
