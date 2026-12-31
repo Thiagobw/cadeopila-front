@@ -66,6 +66,36 @@ describe('Badge', () => {
     });
   });
 
+  describe('rejected', () => {
+    it('renders the default label "Rejeitada"', async () => {
+      const { el } = await render('rejected');
+      expect(el.textContent?.trim()).toBe('Rejeitada');
+    });
+
+    it('uses the same structure as approved with accent-soft background', async () => {
+      const { el } = await render('rejected');
+      const cls = el.className.split(/\s+/);
+      for (const c of [
+        'bg-accent-soft', 'text-text-main', 'font-medium', 'rounded-full', 'gap-[5px]',
+        'px-[7px]', 'py-[3px]', 'text-[12px]', 'leading-[16px]',
+      ]) {
+        expect(cls).toContain(c);
+      }
+      expect(cls).not.toContain('font-semibold');
+    });
+
+    it('renders an aria-hidden 4px dot with the accent color', async () => {
+      const { dot } = await render('rejected');
+      expect(dot).toBeTruthy();
+      expect(dot!.getAttribute('aria-hidden')).toBe('true');
+      const cls = dot!.className.split(/\s+/);
+      expect(cls).toContain('size-[4px]');
+      expect(cls).not.toContain('size-[6px]');
+      expect(cls).toContain('bg-accent');
+      expect(cls).toContain('rounded-full');
+    });
+  });
+
   describe('existing variants (regression)', () => {
     it('in-progress keeps dark body, primary dot and semibold', async () => {
       const { el, dot } = await render('in-progress');
