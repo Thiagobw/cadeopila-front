@@ -1,0 +1,61 @@
+@if (isEmpty()) {
+  <p
+    role="region"
+    [attr.aria-label]="label()"
+    [class]="userClass()"
+    class="text-[12px] leading-[16px] text-text-muted"
+  >
+    {{ emptyMessage() }}
+  </p>
+} @else {
+  <div data-scroll class="relative" [class]="wrapperClass()">
+    <table class="w-full min-w-[836px] table-fixed border-collapse">
+      <caption class="sr-only">{{ label() }}</caption>
+      <colgroup>
+        <col class="w-[249px]" />
+        <col class="w-[153px]" />
+        <col class="w-[140px]" />
+        <col class="w-[128px]" />
+        <col class="w-[140px]" />
+        <col class="w-[26px]" />
+      </colgroup>
+      <thead>
+        <tr class="border-b border-neutral-trilho">
+          <th scope="col" [class]="headerCell + ' text-left'">DESCRIÇÃO</th>
+          <th scope="col" [class]="headerCell + ' text-left'">TIPO / CATEGORIA</th>
+          <th scope="col" [class]="headerCell + ' text-left'">DATA</th>
+          <th scope="col" [class]="headerCell + ' text-left'">STATUS</th>
+          <th scope="col" [class]="headerCell + ' text-right'">VALOR</th>
+          <th scope="col" [class]="headerCell"><span class="sr-only">Detalhes</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr [class]="row.rowClass">
+            <th scope="row" [class]="bodyCell + ' text-left font-medium text-text-main'">
+              <div class="flex min-w-0 items-center gap-[9.84px]">
+                <span
+                  class="flex size-[27.67px] shrink-0 items-center justify-center rounded-full bg-background text-secondary"
+                >
+                  <app-icon [name]="row.icon" [size]="row.iconSize" />
+                </span>
+                <span class="min-w-0 wrap-anywhere">{{ row.description }}</span>
+              </div>
+            </th>
+            <td [class]="bodyCell + ' text-text-muted wrap-anywhere'">{{ row.category }}</td>
+            <td [class]="bodyCell + ' text-text-muted tabular-nums'">{{ row.date }}</td>
+            <td [class]="bodyCell">
+              <app-badge [variant]="row.variant" />
+            </td>
+            <td [class]="row.amountClass">{{ row.amount }}</td>
+            <td [class]="bodyCell">
+              <span class="flex justify-end pr-[2.46px] text-text-muted">
+                <app-icon name="chevron-right" [size]="11.07" />
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}
