@@ -225,6 +225,58 @@ describe('DonutChart', () => {
       expect(cls(q('[data-center]')!)).not.toContain('overflow-hidden');
       expect(cls(q('[data-center-block]')!)).toContain('max-w-[96px]');
     });
+
+    it.each([
+      [11, 'text-[16px]'],
+      [12, 'text-[14px]'],
+      [13, 'text-[14px]'],
+      [14, 'text-[12px]'],
+      [16, 'text-[12px]'],
+    ])('center value with %i chars uses %s', async (n, size) => {
+      await render({ centerValue: '9'.repeat(n) });
+      const v = q('[data-center-value]')!;
+      expect(cls(v)).toContain(size);
+      expect(cls(v)).toContain('whitespace-nowrap');
+      expect(cls(v)).not.toContain('break-all');
+    });
+
+    it('center value with 17 chars uses 10px with break-all', async () => {
+      await render({ centerValue: '9'.repeat(17) });
+      const v = q('[data-center-value]')!;
+      expect(cls(v)).toContain('text-[10px]');
+      expect(cls(v)).toContain('break-all');
+      expect(cls(v)).not.toContain('whitespace-nowrap');
+    });
+
+    it('sizes realistic BRL totals by code points', async () => {
+      await render({ centerValue: `R$${NBSP}123.456,78` });
+      expect(cls(q('[data-center-value]')!)).toContain('text-[14px]');
+      await render({ centerValue: `R$${NBSP}1.234.567,89` });
+      expect(cls(q('[data-center-value]')!)).toContain('text-[12px]');
+    });
+
+    it('shows only the value when there is no center label', async () => {
+      await render({ centerValue: `R$${NBSP}10,00` });
+      expect(q('[data-center-label]')).toBeNull();
+      expect(text(q('[data-center-value]'))).toBe(`R$${NBSP}10,00`);
+      expect(text(q('[data-center-block]'))).toBe(`R$${NBSP}10,00`);
+      const foot = q('tfoot')!;
+      expect(text(foot.querySelector('th'))).toBe('Total');
+      expect(text(foot.querySelector('td'))).toBe(`R$${NBSP}10,00`);
+    });
+
+    it('derives the value without center label and announces it in tfoot', async () => {
+      await render({ formatValue: (v: number) => `R$ ${v}` });
+      expect(text(q('[data-center-value]'))).toBe('R$ 5280');
+      const foot = q('tfoot')!;
+      expect(text(foot.querySelector('th'))).toBe('Total');
+      expect(text(foot.querySelector('td'))).toBe('R$ 5280');
+    });
+
+    it('tfoot uses the center label when present', async () => {
+      await render({ centerLabel: 'Total gasto', centerValue: 'R$ 1' });
+      expect(text(q('tfoot th'))).toBe('Total gasto');
+    });
   });
 
   describe('custom formatters', () => {
@@ -236,6 +288,45 @@ describe('DonutChart', () => {
       expect(legendPercents()).toEqual(['66%', '14%', '11%', '9%']);
       expect(qa('tbody tr')[0].querySelectorAll('td')[0].textContent).toBe('R$ 3492');
       expect(tablePercents()).toEqual(legendPercents());
+    });
+  });
+
+  describe('userClass', () => {
+    it('applies class to the data root', async () => {
+      await render({ class: 'foo' });
+      expect(cls(q('[data-root]')!)).toContain('foo');
+    });
+
+    it('applies class to the empty state element', async () => {
+      await render({ items: [], class: 'foo' });
+      expect(cls(q('p')!)).toContain('foo');
+    });
+  });
+
+  describe('empty state a11y', () => {
+    it('is a region named by the chart label and keeps the message', async () => {
+      await render({ items: [] });
+      const r = q('[role="region"]')!;
+      expect(r.getAttribute('aria-label')).toBe('Distribuição das despesas');
+      expect(text(r)).toBe('Sem dados para exibir');
+    });
+  });
+
+  describe('dynamic items', () => {
+    it('updates slices, legend and table when items change', async () => {
+      await render();
+      expect(slices().length).toBe(4);
+      fixture.componentRef.setInput('items', [
+        { label: 'x', value: 1, tone: 'primary' },
+        { label: 'y', value: 3, tone: 'accent' },
+      ]);
+      await fixture.whenStable();
+      expect(slices().length).toBe(2);
+      expect(len(slices()[0])).toBeCloseTo(25, 3);
+      expect(len(slices()[1])).toBeCloseTo(75, 3);
+      expect(legendPercents()).toEqual(['25,0%', '75,0%']);
+      expect(tablePercents()).toEqual(['25,0%', '75,0%']);
+      expect(qa('tbody th').map(text)).toEqual(['x', 'y']);
     });
   });
 
@@ -382,7 +473,8 @@ describe('DonutChart', () => {
       expect(s.length).toBe(3);
       for (const c of s) expect(len(c)).toBeGreaterThanOrEqual(0);
       expect(len(s[1])).toBe(0);
-      expect(len(s[0])).toBeCloseTo(49.9999 - 2 + 0.0001, 0);
+      // fatia a = 1e6/2000001 * 100 = 49,999975%; menos gap 2 = 47,999975, arredondado a 4 casas = 48.
+      expect(len(s[0])).toBeCloseTo(48, 3);
       expectClean();
     });
 

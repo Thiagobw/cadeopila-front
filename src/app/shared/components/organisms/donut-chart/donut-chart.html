@@ -1,5 +1,10 @@
 @if (isEmpty()) {
-  <p [class]="userClass()" class="text-[12px] leading-[16px] text-text-muted">{{ emptyMessage() }}</p>
+  <p
+    role="region"
+    [attr.aria-label]="label()"
+    [class]="userClass()"
+    class="text-[12px] leading-[16px] text-text-muted"
+  >{{ emptyMessage() }}</p>
 } @else {
   <div data-root [class]="rootClass()">
     <div data-ring class="relative shrink-0" [style.width.px]="size" [style.height.px]="size">
@@ -78,11 +83,11 @@
           </tr>
         }
       </tbody>
-      @if (centerLabel() && resolvedCenterValue()) {
+      @if (resolvedCenterValue(); as v) {
         <tfoot>
           <tr>
-            <th scope="row">{{ centerLabel() }}</th>
-            <td colspan="2">{{ resolvedCenterValue() }}</td>
+            <th scope="row">{{ centerLabel() || 'Total' }}</th>
+            <td colspan="2">{{ v }}</td>
           </tr>
         </tfoot>
       }
