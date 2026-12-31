@@ -165,8 +165,20 @@ describe('RecentTransactions', () => {
       const cols = qa('colgroup col');
       expect(cols.length).toBe(6);
       expect(cols.map((c) => cls(c).find((x) => x.startsWith('w-[')))).toEqual([
-        'w-[269px]', 'w-[153px]', 'w-[140px]', 'w-[128px]', 'w-[140px]', 'w-[26px]',
+        'w-[249px]', 'w-[153px]', 'w-[140px]', 'w-[128px]', 'w-[140px]', 'w-[26px]',
       ]);
+    });
+
+    it('keeps table min width and colgroup sum within 1200px viewport (no horizontal scroll)', () => {
+      const table = q('table')!;
+      expect(cls(table)).toContain('min-w-[836px]');
+      expect(cls(table)).toContain('table-fixed');
+      const sum = qa('colgroup col')
+        .map((c) => cls(c).find((x) => x.startsWith('w-[')) ?? '')
+        .map((x) => Number(/^w-\[(\d+)px\]$/.exec(x)?.[1]))
+        .reduce((a, b) => a + b, 0);
+      expect(sum).toBe(836);
+      expect(sum).toBeLessThanOrEqual(838);
     });
 
     it('marks every chevron as decorative', () => {
@@ -205,6 +217,19 @@ describe('RecentTransactions', () => {
       expect(cls(wrap)).toContain('max-w-full');
       expect(q('table', wrap)).not.toBeNull();
       expect(cls(q('table')!)).toContain('table-fixed');
+    });
+
+    it('contains sr-only content inside a relative scroll wrapper', () => {
+      const wrap = q('[data-scroll]')!;
+      expect(cls(wrap)).toContain('relative');
+      expect(cls(wrap)).toContain('overflow-x-auto');
+      const caption = q('caption.sr-only', wrap);
+      const detalhes = Array.from(wrap.querySelectorAll('thead .sr-only')).find(
+        (el) => el.textContent?.trim() === 'Detalhes',
+      );
+      expect(caption).not.toBeNull();
+      expect(detalhes).toBeDefined();
+      expect(wrap.contains(detalhes!)).toBe(true);
     });
 
     it('has no NaN/Infinity/-0', () => expectClean());

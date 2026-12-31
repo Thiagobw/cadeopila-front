@@ -232,6 +232,14 @@ describe('StatCard', () => {
       expect(q('[data-chart]').querySelector('[data-testid="chart"]')).toBeTruthy();
     });
 
+    it('rodape e flex para eliminar o line box herdado e mantem o slot projetado', async () => {
+      const { fixture, host, q } = await setup();
+      host.slots.set(true);
+      await fixture.whenStable();
+      expect(q('[data-footer]').classList.contains('flex')).toBe(true);
+      expect(q('[data-footer]').querySelector('[data-testid="footer"]')).toBeTruthy();
+    });
+
     it('fundo: decorativo, aria-hidden, sem eventos, cobre o cartao e fica abaixo do texto', async () => {
       const { q } = await setup();
       const bg = q('[data-bg]');

@@ -71,28 +71,30 @@
       </div>
     </div>
 
-    <table class="sr-only">
-      <caption>
-        {{ label() }}
-      </caption>
-      <thead>
-        <tr>
-          <th scope="col">Série</th>
-          @for (c of categories(); track $index) {
-            <th scope="col">{{ c }}</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of tableRows(); track $index) {
+    <div class="sr-only">
+      <table>
+        <caption>
+          {{ label() }}
+        </caption>
+        <thead>
           <tr>
-            <th scope="row">{{ row.label }}</th>
-            @for (cell of row.cells; track $index) {
-              <td>{{ cell }}</td>
+            <th scope="col">Série</th>
+            @for (c of categories(); track $index) {
+              <th scope="col">{{ c }}</th>
             }
           </tr>
-        }
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          @for (row of tableRows(); track $index) {
+            <tr>
+              <th scope="row">{{ row.label }}</th>
+              @for (cell of row.cells; track $index) {
+                <td>{{ cell }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
   }
 </div>

@@ -1,1 +1,144 @@
-<p>dashboard works!</p>
+<div class="flex flex-col gap-[22px]">
+  <app-header appearance="page" eyebrow="GESTÃO FINANCEIRA" title="Visão geral">
+    <div header-actions class="flex flex-wrap items-center gap-[12px]">
+      <app-select aria-label="Mês de referência" leadingIcon="calendar" [value]="overview.monthOptions[0].value">
+        @for (option of overview.monthOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </app-select>
+      <app-button variant="primary" class="pl-[13px] pr-[10px]" (click)="onNewTransaction()">
+        <app-icon name="plus" [size]="12.91" />
+        Nova transação
+      </app-button>
+    </div>
+  </app-header>
+
+  <div class="grid gap-[18px] grid-cols-[repeat(auto-fit,minmax(240px,1fr))]">
+    <app-stat-card
+      class="min-w-0"
+      variant="dark"
+      icon="wallet"
+      [iconClass]="'size-[14.76px]'"
+      title="Saldo disponível"
+      [headingLevel]="2"
+      [value]="currency(overview.summary.balance.amount)"
+    >
+      <img
+        stat-card-bg
+        src="/images/dashboard/balance-card-curves.svg"
+        alt=""
+        aria-hidden="true"
+        class="pointer-events-none select-none absolute top-0 right-[-1.19px] w-[166.04px] h-[124.84px] max-w-none"
+      />
+      <app-icon stat-card-title-end name="eye" [size]="13.53" aria-hidden="true" />
+      <button
+        stat-card-footer
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-[4.92px] text-[13px] leading-[18px] font-semibold text-primary"
+        (click)="onViewLimits()"
+      >
+        Ver limites
+        <app-icon name="arrow-right" [size]="11.07" />
+      </button>
+    </app-stat-card>
+
+    <app-stat-card
+      class="min-w-0"
+      icon="arrow-in"
+      iconTone="tint"
+      title="Depósitos"
+      [headingLevel]="2"
+      [value]="currency(overview.summary.deposits.amount)"
+    >
+      <app-trend-delta
+        stat-card-footer
+        [direction]="overview.summary.deposits.deltaDirection"
+        tone="positive"
+        [value]="percent(overview.summary.deposits.deltaPercent)"
+        label="vs. mês anterior"
+      />
+      <app-sparkline stat-card-chart tone="secondary" [values]="overview.summary.deposits.sparkline" />
+    </app-stat-card>
+
+    <app-stat-card
+      class="min-w-0"
+      icon="arrow-out"
+      iconTone="accent-soft"
+      title="Saídas"
+      [headingLevel]="2"
+      [value]="currency(overview.summary.expenses.amount)"
+    >
+      <app-trend-delta
+        stat-card-footer
+        [direction]="overview.summary.expenses.deltaDirection"
+        tone="negative"
+        [value]="percent(overview.summary.expenses.deltaPercent)"
+        label="vs. mês anterior"
+      />
+      <app-sparkline stat-card-chart tone="accent" [values]="overview.summary.expenses.sparkline" />
+    </app-stat-card>
+  </div>
+
+  <div class="grid grid-cols-1 gap-[18px] min-[1200px]:grid-cols-[486fr_392fr]">
+    <section class="flex min-w-0 flex-col gap-[8px] rounded-[14px] border border-border bg-surface px-[20px] pt-[18px] pb-[17px]">
+      <app-card-header title="Fluxo de caixa" [level]="2">
+        <ng-container card-header-actions>
+          <app-select aria-label="Período do gráfico" size="compact" [value]="overview.periodOptions[0].value">
+            @for (option of overview.periodOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </app-select>
+        </ng-container>
+      </app-card-header>
+      <div class="min-w-0">
+        <app-grouped-bar-chart
+          label="Fluxo de caixa mensal"
+          [categories]="overview.cashFlow.categories"
+          [series]="overview.cashFlow.series"
+          [formatValue]="currency"
+        />
+      </div>
+    </section>
+
+    <section class="flex min-w-0 flex-col gap-[8px] rounded-[14px] border border-border bg-surface px-[20px] pt-[18px] pb-[17px]">
+      <app-card-header title="Distribuição das despesas" [level]="2">
+        <button
+          card-header-actions
+          type="button"
+          aria-label="Abrir análise de despesas"
+          aria-disabled="true"
+          title="Em breve"
+          class="inline-flex cursor-not-allowed items-center justify-center text-text-muted"
+        >
+          <app-icon name="arrow-up-right" [size]="12.3" />
+        </button>
+      </app-card-header>
+      <div class="flex min-w-0 flex-1 items-center">
+        <app-donut-chart
+          label="Distribuição das despesas"
+          centerLabel="Total gasto"
+          [centerValue]="currency(expensesTotal)"
+          [items]="overview.expenses"
+          [formatValue]="currency"
+        />
+      </div>
+    </section>
+  </div>
+
+  <section class="min-w-0 rounded-[14px] border border-border bg-surface px-[20px] pt-[16px] pb-[7px]">
+    <app-card-header title="Últimas transações" [level]="2">
+      <button
+        card-header-actions
+        type="button"
+        class="inline-flex cursor-pointer items-center gap-[8px] text-[13px] leading-[18px] font-semibold text-secondary"
+        (click)="onViewAllTransactions()"
+      >
+        Ver todas
+        <app-icon name="arrow-right" [size]="12.3" />
+      </button>
+    </app-card-header>
+    <div class="min-w-0 pt-[10px]">
+      <app-recent-transactions label="Últimas transações" [items]="overview.transactions" />
+    </div>
+  </section>
+</div>

@@ -15,7 +15,7 @@
       <div data-title-end class="contents"><ng-content select="[stat-card-title-end]" /></div>
     </div>
     <p data-value class="m-0 max-w-full overflow-hidden text-[28px] leading-[35px] font-bold tracking-[-0.0286em] text-ellipsis whitespace-nowrap tabular-nums">{{ value() }}</p>
-    <div data-footer><ng-content select="[stat-card-footer]" /></div>
+    <div data-footer class="flex"><ng-content select="[stat-card-footer]" /></div>
   </div>
   <div data-chart class="pointer-events-none absolute right-[18px] bottom-[21px]"><ng-content select="[stat-card-chart]" /></div>
 </article>

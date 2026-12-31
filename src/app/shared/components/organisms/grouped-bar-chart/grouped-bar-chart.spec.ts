@@ -110,9 +110,18 @@ describe('GroupedBarChart', () => {
       expect(cls(legend)).toEqual(expect.arrayContaining(['flex', 'flex-wrap', 'gap-x-[14.76px]', 'gap-y-[4px]', 'mb-[8px]']));
     });
 
-    it('renders an sr-only table with caption, headers and formatted values', () => {
+    it('wraps the table in a sr-only div instead of marking the table itself', () => {
       const table = q('table')!;
-      expect(cls(table)).toContain('sr-only');
+      expect(cls(table)).not.toContain('sr-only');
+      expect(table.parentElement!.tagName).toBe('DIV');
+      expect(cls(table.parentElement!)).toContain('sr-only');
+      expect(table.querySelector('caption')).toBeTruthy();
+      expect(table.querySelectorAll('thead th').length).toBeGreaterThan(0);
+      expect(table.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+    });
+
+    it('renders an sr-only table with caption, headers and formatted values', () => {
+      const table = q('div.sr-only > table')!;
       expect(text(table.querySelector('caption')!)).toBe('Fluxo de caixa');
       const heads = Array.from(table.querySelectorAll('thead th'));
       expect(heads.every((h) => h.getAttribute('scope') === 'col')).toBe(true);
