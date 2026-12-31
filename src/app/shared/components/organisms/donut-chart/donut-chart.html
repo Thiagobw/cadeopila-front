@@ -59,38 +59,40 @@
       }
     </div>
 
-    <div data-legend aria-hidden="true" class="flex w-[166.04px] max-w-full flex-col gap-[10px]">
+    <div data-legend aria-hidden="true" class="flex min-w-0 max-w-[166.04px] flex-[1_1_140px] flex-col gap-[10px]">
       @for (r of rows(); track $index) {
         <app-legend-item size="sm" [label]="r.label" [tone]="r.tone" [value]="percentText(r.percent)" />
       }
     </div>
 
-    <table class="sr-only">
-      <caption>{{ label() }}</caption>
-      <thead>
-        <tr>
-          <th scope="col">Categoria</th>
-          <th scope="col">Valor</th>
-          <th scope="col">Percentual</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (r of rows(); track $index) {
+    <div class="sr-only">
+      <table>
+        <caption>{{ label() }}</caption>
+        <thead>
           <tr>
-            <th scope="row">{{ r.label }}</th>
-            <td>{{ formatValue()(r.value) }}</td>
-            <td>{{ percentText(r.percent) }}</td>
+            <th scope="col">Categoria</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Percentual</th>
           </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track $index) {
+            <tr>
+              <th scope="row">{{ r.label }}</th>
+              <td>{{ formatValue()(r.value) }}</td>
+              <td>{{ percentText(r.percent) }}</td>
+            </tr>
+          }
+        </tbody>
+        @if (resolvedCenterValue(); as v) {
+          <tfoot>
+            <tr>
+              <th scope="row">{{ centerLabel() || 'Total' }}</th>
+              <td colspan="2">{{ v }}</td>
+            </tr>
+          </tfoot>
         }
-      </tbody>
-      @if (resolvedCenterValue(); as v) {
-        <tfoot>
-          <tr>
-            <th scope="row">{{ centerLabel() || 'Total' }}</th>
-            <td colspan="2">{{ v }}</td>
-          </tr>
-        </tfoot>
-      }
-    </table>
+      </table>
+    </div>
   </div>
 }

@@ -142,7 +142,12 @@ describe('DonutChart', () => {
       const root = q('[data-root]')!;
       expect(cls(root)).toEqual(expect.arrayContaining(['flex', 'flex-wrap', 'items-center']));
       expect(cls(q('[data-ring]')!)).toContain('shrink-0');
-      expect(cls(q('[data-legend]')!)).toEqual(expect.arrayContaining(['w-[166.04px]', 'max-w-full']));
+    });
+
+    it('legend is flexible: base 140px, grows up to 166.04px, never a fixed width', () => {
+      const c = cls(q('[data-legend]')!);
+      expect(c).toEqual(expect.arrayContaining(['flex-[1_1_140px]', 'max-w-[166.04px]', 'min-w-0']));
+      expect(c).not.toContain('w-[166.04px]');
     });
 
     it('has no NaN/Infinity/-0', () => expectClean());
@@ -151,9 +156,18 @@ describe('DonutChart', () => {
   describe('sr-only table', () => {
     beforeEach(() => render({ centerLabel: 'Total gasto', centerValue: `R$${NBSP}5.280,00` }));
 
-    it('has caption, column headers and one row per item', () => {
+    it('wraps the table in a sr-only div instead of marking the table itself', () => {
       const table = q('table')!;
-      expect(cls(table)).toContain('sr-only');
+      expect(cls(table)).not.toContain('sr-only');
+      expect(table.parentElement!.tagName).toBe('DIV');
+      expect(cls(table.parentElement!)).toContain('sr-only');
+      expect(table.querySelector('caption')).toBeTruthy();
+      expect(table.querySelectorAll('thead th').length).toBeGreaterThan(0);
+      expect(table.querySelectorAll('tbody tr').length).toBeGreaterThan(0);
+    });
+
+    it('has caption, column headers and one row per item', () => {
+      const table = q('div.sr-only > table')!;
       expect(text(q('caption'))).toBe('Distribuição das despesas');
       const heads = qa('thead th');
       expect(heads.map(text)).toEqual(['Categoria', 'Valor', 'Percentual']);

@@ -49,6 +49,13 @@ describe('Dashboard', () => {
     expect(root.classList.contains('block')).toBe(true);
   });
 
+  it('centraliza o donut verticalmente no card', () => {
+    const parent = one('app-donut-chart').parentElement!;
+    for (const c of ['flex', 'min-w-0', 'flex-1', 'items-center']) {
+      expect(parent.classList.contains(c)).toBe(true);
+    }
+  });
+
   describe('cabecalho', () => {
     it('tem um unico h1 "Visão geral" e eyebrow', () => {
       const h1s = all('h1');
