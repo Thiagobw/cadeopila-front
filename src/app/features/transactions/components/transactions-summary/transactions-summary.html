@@ -1,0 +1,45 @@
+<div data-root class="flex flex-col overflow-hidden rounded-[9px] bg-background">
+  <button
+    type="button"
+    class="flex h-[46px] w-full cursor-pointer items-center gap-[10px] border-0 bg-transparent px-[14px] text-left text-[12px] leading-[18px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="panelId"
+    (click)="toggle()"
+  >
+    <span data-col class="flex w-[328px] items-center gap-[8px] whitespace-nowrap text-[12px] leading-[18px]">
+      <span data-label class="text-text-muted">Volume aprovado</span>
+      <span data-value class="font-semibold text-text-main tabular-nums">{{ approvedVolume() }}</span>
+    </span>
+    <span data-col class="flex w-[232px] items-center gap-[8px] whitespace-nowrap text-[12px] leading-[18px]">
+      <span data-label class="text-text-muted">Aprovadas</span>
+      <span data-value class="font-semibold text-text-main tabular-nums">{{ approvedCount() }}</span>
+    </span>
+    <span data-col class="flex min-w-0 flex-1 items-center gap-[8px] whitespace-nowrap text-[12px] leading-[18px]">
+      <span data-label class="text-text-muted">Rejeitadas</span>
+      <span data-value class="font-semibold text-text-main tabular-nums">{{ rejectedCount() }}</span>
+    </span>
+    <span [class]="chevronClass()"><app-icon name="chevron-down" [size]="12" /></span>
+  </button>
+  <div
+    [id]="panelId"
+    role="region"
+    aria-label="Detalhes do sumário"
+    [hidden]="!expanded()"
+  >
+    <div class="flex flex-col px-[14px] pb-[5px]">
+      <p class="text-[12px] leading-[18px] text-text-muted">O volume soma valores aprovados sem sinal. Inclui tanto os depósitos quanto as saídas que atendem aos filtros.</p>
+      @for (row of rows(); track row.label) {
+        <div data-row class="flex h-[39px] items-center justify-between border-b border-border text-[12px] leading-[18px]">
+          <span data-label class="text-text-muted">{{ row.label }}</span>
+          <span data-value class="font-semibold text-text-main tabular-nums whitespace-nowrap">
+            @if (row.value === null) {
+              <span aria-hidden="true">—</span><span class="sr-only">Indisponível</span>
+            } @else {
+              {{ row.value }}
+            }
+          </span>
+        </div>
+      }
+    </div>
+  </div>
+</div>
