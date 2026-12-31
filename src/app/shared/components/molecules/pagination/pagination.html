@@ -1,0 +1,42 @@
+<nav
+  class="flex h-[30px] items-center justify-between"
+  [attr.aria-label]="ariaLabel()"
+>
+  <span
+    data-testid="range"
+    class="font-[family-name:Inter,system-ui,sans-serif] text-[13px] leading-[18px] tabular-nums text-text-muted"
+    >{{ rangeText() }}</span
+  >
+
+  <div class="flex items-center gap-[10px]">
+    <button
+      type="button"
+      aria-label="Página anterior"
+      class="inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-secondary disabled:cursor-not-allowed disabled:opacity-[0.62] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      [disabled]="!canPrev()"
+      (click)="goPrev()"
+    >
+      <span class="inline-flex">
+        <app-icon name="chevron-left" [size]="13" />
+      </span>
+    </button>
+
+    <span
+      data-testid="page"
+      class="font-[family-name:Inter,system-ui,sans-serif] text-[13px] leading-[18px] tabular-nums text-text-muted"
+      >{{ pageText() }}</span
+    >
+
+    <button
+      type="button"
+      aria-label="Próxima página"
+      class="inline-flex cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-secondary disabled:cursor-not-allowed disabled:opacity-[0.62] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+      [disabled]="!canNext()"
+      (click)="goNext()"
+    >
+      <span class="inline-flex rotate-180">
+        <app-icon name="chevron-left" [size]="13" />
+      </span>
+    </button>
+  </div>
+</nav>
