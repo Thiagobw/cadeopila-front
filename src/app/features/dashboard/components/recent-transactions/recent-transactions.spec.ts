@@ -235,6 +235,24 @@ describe('RecentTransactions', () => {
     it('has no NaN/Infinity/-0', () => expectClean());
   });
 
+  describe('rejected status', () => {
+    it('renders a rejected badge and negative tone', async () => {
+      await render({
+        items: [...fixture5, tx({ id: 'rej', description: 'Aluguel', amount: -6200, status: 'rejected' })],
+      });
+      const rs = rows();
+      expect(rs.length).toBe(6);
+      const badge = q('app-badge', rs[5])!;
+      expect(text(badge)).toBe('Rejeitada');
+      expect(cls(q('span', badge)!)).toContain('bg-accent-soft');
+      expect(qa('span', badge).some((s) => cls(s).includes('bg-accent'))).toBe(true);
+      const value = cells(rs[5])[4];
+      expect(text(value)).toBe(`${MINUS}${NBSP}R$${NBSP}6.200,00`);
+      expect(cls(value)).toContain('text-negative');
+      rs.slice(0, 5).forEach((r) => expect(text(q('app-badge', r))).toBe('Aprovada'));
+    });
+  });
+
   describe('empty state', () => {
     it('renders only a region with the default message', async () => {
       await render({ items: [] });
