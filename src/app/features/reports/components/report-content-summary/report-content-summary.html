@@ -1,0 +1,39 @@
+<section
+  aria-labelledby="report-content-summary-title"
+  class="flex flex-col gap-[10px] rounded-[14px] border border-border bg-surface p-[20px]"
+>
+  <div class="flex items-center gap-[8px]">
+    <app-icon name="download" [size]="15" class="text-secondary" aria-hidden="true" />
+    <h2 id="report-content-summary-title" class="m-0 text-[10px] leading-[14px] font-semibold tracking-[1px] text-secondary">CONTEÚDO DO RELATÓRIO</h2>
+  </div>
+  <div class="flex flex-col">
+    <div class="flex items-center justify-between border-b border-border pt-[8px] pb-[10px] text-[13px] leading-[18px]">
+      <span data-label class="text-text-muted">Aprovadas</span>
+      <span data-value class="font-semibold text-text-main tabular-nums">
+        @if (counts(); as c) {
+          {{ c.approved }}
+        } @else {
+          <span aria-hidden="true">—</span><span class="sr-only">Indisponível</span>
+        }
+      </span>
+    </div>
+    <div class="flex items-center justify-between border-b border-border pt-[8px] pb-[10px] text-[13px] leading-[18px]">
+      <span data-label class="text-text-muted">Rejeitadas</span>
+      <span data-value class="font-semibold text-text-main tabular-nums">
+        @if (counts(); as c) {
+          {{ c.rejected }}
+        } @else {
+          <span aria-hidden="true">—</span><span class="sr-only">Indisponível</span>
+        }
+      </span>
+    </div>
+  </div>
+  <a
+    routerLink="/transacoes"
+    class="inline-flex min-h-[24px] w-fit cursor-pointer items-center gap-[8px] pt-[3px] pb-[4px] text-[13px] leading-[18px] font-semibold text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+  >
+    Ver no extrato
+    <app-icon name="chevron-right" [size]="12" aria-hidden="true" />
+  </a>
+  <p class="m-0 text-[13px] leading-[18px] text-text-muted">Inclui grupo, subcategoria e motivo de rejeição.</p>
+</section>
