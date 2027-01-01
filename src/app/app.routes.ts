@@ -55,6 +55,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/transactions/transactions').then(m => m.Transactions),
       },
       {
+        path: 'analise-despesas',
+        title: 'Análise de despesas',
+        data: {
+          breadcrumb: [
+            { label: 'Início', route: '/dashboard', icon: 'home' },
+            { label: 'Análise de despesas' },
+          ],
+        },
+        loadComponent: () =>
+          import('./features/expense-analysis/expense-analysis').then(m => m.ExpenseAnalysis),
+      },
+      {
         path: 'usuarios',
         loadChildren: () => import('./features/users/users.routes').then(m => m.USERS_ROUTES),
       },

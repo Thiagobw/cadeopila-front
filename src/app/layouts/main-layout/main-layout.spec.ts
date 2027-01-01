@@ -16,6 +16,7 @@ const routes: Routes = [
     component: MainLayout,
     children: [
       { path: 'plain', component: Dummy },
+      { path: 'analise-despesas', component: Dummy },
       {
         path: 'crumbs',
         component: Dummy,
@@ -63,8 +64,18 @@ describe('MainLayout', () => {
     const el = await root('/plain');
     expect(el.querySelectorAll('app-sidebar').length).toBe(1);
     const hrefs = Array.from(el.querySelectorAll('app-sidebar a')).map((a) => a.getAttribute('href'));
-    expect(hrefs.filter((h) => h !== null)).toEqual(['/dashboard', '/transacoes', '/usuarios']);
-    expect(allItems.map(routeOf).filter(Boolean)).toEqual(['/dashboard', '/transacoes', '/usuarios']);
+    expect(hrefs.filter((h) => h !== null)).toEqual([
+      '/dashboard',
+      '/transacoes',
+      '/analise-despesas',
+      '/usuarios',
+    ]);
+    expect(allItems.map(routeOf).filter(Boolean)).toEqual([
+      '/dashboard',
+      '/transacoes',
+      '/analise-despesas',
+      '/usuarios',
+    ]);
   });
 
   it('uses only routes that exist in app.routes', () => {
@@ -77,16 +88,23 @@ describe('MainLayout', () => {
   it('declares disabled items and the logout action without hrefs', async () => {
     const el = await root('/plain');
     const disabled = Array.from(el.querySelectorAll('app-sidebar [aria-disabled="true"]'));
-    expect(disabled.map((d) => d.textContent!.trim())).toEqual([
-      'Análise de despesas',
-      'Relatórios',
-      'Meu perfil',
-    ]);
+    expect(disabled.map((d) => d.textContent!.trim())).toEqual(['Relatórios', 'Meu perfil']);
     expect(disabled.every((d) => !d.hasAttribute('href'))).toBe(true);
     const logout = el.querySelector('app-sidebar .sidebar__footer button')!;
     expect(logout.textContent!.trim()).toBe('Sair');
     expect(logout.hasAttribute('href')).toBe(false);
     expect(el.querySelector('app-sidebar .sidebar__group-title')!.textContent!.trim()).toBe('Administração');
+  });
+
+  it('enables Análise de despesas as the active link on /analise-despesas', async () => {
+    const el = await root('/analise-despesas');
+    const link = Array.from(el.querySelectorAll<HTMLAnchorElement>('app-sidebar a')).find(
+      (a) => a.textContent!.trim() === 'Análise de despesas',
+    )!;
+    expect(link.getAttribute('href')).toBe('/analise-despesas');
+    expect(link.getAttribute('aria-disabled')).toBeNull();
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(el.textContent).not.toContain('DEMONSTRAÇÃO');
   });
 
   it('clicking Sair is a no-op (does not navigate)', async () => {
