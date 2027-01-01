@@ -1,0 +1,68 @@
+@if (bars().length === 0) {
+  @if (emptyMessage() !== null) {
+    <p data-empty class="text-[12px] leading-[16px] text-text-muted">{{ emptyMessage() }}</p>
+  }
+} @else {
+  <svg
+    data-chart
+    class="block h-auto w-full overflow-visible"
+    role="group"
+    [attr.viewBox]="viewBox"
+    [attr.aria-label]="label()"
+  >
+    <g aria-hidden="true">
+      @for (y of gridlines; track y) {
+        <rect
+          data-gridline
+          class="fill-secondary opacity-[.18]"
+          x="0"
+          [attr.y]="y"
+          [attr.width]="viewWidth"
+          height="1"
+        />
+      }
+    </g>
+    @for (b of bars(); track b.day) {
+      <g
+        data-day
+        role="button"
+        tabindex="0"
+        [class]="b.groupClass"
+        [attr.data-day]="b.day"
+        [attr.aria-label]="b.text"
+        [attr.aria-pressed]="b.pressed"
+        (click)="toggle(b.day)"
+        (keydown.enter)="press($event, b.day)"
+        (keydown.space)="press($event, b.day)"
+      >
+        <rect
+          data-hit
+          fill="transparent"
+          y="0"
+          height="98"
+          [attr.x]="b.slotX"
+          [attr.width]="b.slotWidth"
+        />
+        <path
+          data-bar
+          [class]="b.barClass"
+          [attr.d]="b.path"
+          [attr.data-x]="b.x"
+          [attr.data-y]="b.y"
+          [attr.data-width]="b.width"
+          [attr.data-height]="b.height"
+        />
+        <title>{{ b.text }}</title>
+      </g>
+    }
+    @for (b of axisLabels(); track b.day) {
+      <text
+        data-axis-label
+        class="fill-text-muted text-[10px]"
+        text-anchor="middle"
+        y="113"
+        [attr.x]="b.center"
+      >{{ b.day }}</text>
+    }
+  </svg>
+}
