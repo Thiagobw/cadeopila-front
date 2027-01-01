@@ -63,8 +63,8 @@ describe('MainLayout', () => {
     const el = await root('/plain');
     expect(el.querySelectorAll('app-sidebar').length).toBe(1);
     const hrefs = Array.from(el.querySelectorAll('app-sidebar a')).map((a) => a.getAttribute('href'));
-    expect(hrefs.filter((h) => h !== null)).toEqual(['/dashboard', '/usuarios']);
-    expect(allItems.map(routeOf).filter(Boolean)).toEqual(['/dashboard', '/usuarios']);
+    expect(hrefs.filter((h) => h !== null)).toEqual(['/dashboard', '/transacoes', '/usuarios']);
+    expect(allItems.map(routeOf).filter(Boolean)).toEqual(['/dashboard', '/transacoes', '/usuarios']);
   });
 
   it('uses only routes that exist in app.routes', () => {
@@ -78,7 +78,6 @@ describe('MainLayout', () => {
     const el = await root('/plain');
     const disabled = Array.from(el.querySelectorAll('app-sidebar [aria-disabled="true"]'));
     expect(disabled.map((d) => d.textContent!.trim())).toEqual([
-      'Transações',
       'Análise de despesas',
       'Relatórios',
       'Meu perfil',
@@ -101,6 +100,7 @@ describe('MainLayout', () => {
     const icons = Object.fromEntries(allItems.filter((i) => 'route' in i).map((i) => [routeOf(i), i.icon]));
     expect(icons['/usuarios']).toBe('users');
     expect(icons['/dashboard']).toBe('chart');
+    expect(icons['/transacoes']).toBe('swap');
   });
 
   describe('scroll contract (body is overflow-hidden)', () => {

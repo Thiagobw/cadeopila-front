@@ -44,6 +44,17 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard').then(m => m.Dashboard),
       },
       {
+        path: 'transacoes',
+        title: 'Transações',
+        data: {
+          breadcrumb: [
+            { label: 'Início', route: '/dashboard', icon: 'home' },
+            { label: 'Transações' },
+          ],
+        },
+        loadComponent: () => import('./features/transactions/transactions').then(m => m.Transactions),
+      },
+      {
         path: 'usuarios',
         loadChildren: () => import('./features/users/users.routes').then(m => m.USERS_ROUTES),
       },
