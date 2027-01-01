@@ -64,7 +64,7 @@ describe('Icon', () => {
   });
 
   it('keeps the legacy stroke widths (1.4 on 16px grid, 1.7 on 24px grid)', async () => {
-    for (const name of [...legacyNames, 'plus', 'minus', 'users'] as IconName[]) {
+    for (const name of [...legacyNames, 'plus', 'minus'] as IconName[]) {
       expect((await render(name))!.querySelector('path')!.getAttribute('stroke-width')).toBe('1.4');
     }
     for (const name of ['chart', 'wallet', 'target'] as IconName[]) {
@@ -175,6 +175,56 @@ describe('Icon', () => {
     });
   });
 
+  const usersPageIcons: ReadonlyArray<readonly [IconName, number, number, string]> = [
+    ['users', 16, 1.2, 'M10.6667 14V12.6667C10.6667 11.9594 10.3858 11.2812 9.88567 10.7811C9.38557 10.281 8.7073 10 8.00005 10H4.00005C3.29281 10 2.61453 10.281 2.11443 10.7811C1.61434 11.2812 1.33339 11.9594 1.33339 12.6667V14M14.6667 14V12.6667C14.6859 12.0611 14.4982 11.4671 14.1347 10.9824C13.7712 10.4976 13.2534 10.1512 12.6667 10M10.6667 2.00002C11.374 2.00002 12.0522 2.28097 12.5523 2.78107C13.0524 3.28116 13.3334 3.95944 13.3334 4.66668C13.3334 5.37393 13.0524 6.05221 12.5523 6.5523C12.0522 7.0524 11.374 7.33335 10.6667 7.33335M6.00005 7.33335C6.7073 7.33335 7.38557 7.0524 7.88567 6.5523C8.38577 6.05221 8.66672 5.37393 8.66672 4.66668C8.66672 3.95944 8.38577 3.28116 7.88567 2.78107C7.38557 2.28097 6.7073 2.00002 6.00005 2.00002C5.29281 2.00002 4.61453 2.28097 4.11443 2.78107C3.61434 3.28116 3.33339 3.95944 3.33339 4.66668C3.33339 5.37393 3.61434 6.05221 4.11443 6.5523C4.61453 7.0524 5.29281 7.33335 6.00005 7.33335Z'],
+    ['upload', 16, 1.2, 'M8 10.6667V2M11.3333 5.33333L8 2L4.66667 5.33333M2.66667 10V14H13.3333V10'],
+    ['user-plus', 16, 1.2, 'M2 14V12.6667C2 11.7826 2.35119 10.9348 2.97631 10.3096C3.60143 9.68452 4.44928 9.33333 5.33333 9.33333H8.66667M12.6667 9.33333V14.6667M10 12H15.3333M6.66667 7.33333C7.37391 7.33333 8.05219 7.05238 8.55228 6.55228C9.05238 6.05219 9.33333 5.37391 9.33333 4.66667C9.33333 3.95942 9.05238 3.28115 8.55228 2.78105C8.05219 2.28095 7.37391 2 6.66667 2C5.95942 2 5.28115 2.28095 4.78105 2.78105C4.28095 3.28115 4 3.95942 4 4.66667C4 5.37391 4.28095 6.05219 4.78105 6.55228C5.28115 7.05238 5.95942 7.33333 6.66667 7.33333Z'],
+    ['shield-check', 13, 0.9208, 'M4.875 6.5L5.95833 7.58333L8.125 5.41667M6.5 11.9167C6.5 11.9167 10.8333 9.75 10.8333 5.95833V2.70833L6.5 1.08333L2.16667 2.70833V5.95833C2.16667 9.75 6.5 11.9167 6.5 11.9167Z'],
+    ['arrow-right-thin', 12.2992, 0.9224, 'M2.04982 6.14961H10.2493M6.66204 9.73689L10.2493 6.14961L6.66204 2.56233'],
+  ];
+
+  usersPageIcons.forEach(([name, box, stroke, d]) => {
+    it(`renders "${name}" with native viewBox ${box}, stroke ${stroke}, exact Figma path and currentColor`, async () => {
+      const svg = await render(name);
+      expect(svg!.getAttribute('aria-hidden')).toBe('true');
+      expect(svg!.getAttribute('viewBox')).toBe(`0 0 ${box} ${box}`);
+      expect(svg!.getAttribute('fill')).toBe('none');
+      const path = svg!.querySelector('path')!;
+      expect(path.getAttribute('d')).toBe(d);
+      expect(path.getAttribute('stroke-width')).toBe(String(stroke));
+      expect(path.getAttribute('stroke')).toBe('currentColor');
+      expect(path.getAttribute('stroke-linecap')).toBe('round');
+      expect(path.getAttribute('stroke-linejoin')).toBe('round');
+      expect(svg!.outerHTML).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    });
+
+    it(`exposes role=img for "${name}" when a label is provided`, async () => {
+      const svg = await render(name, 'Rotulo');
+      expect(svg!.getAttribute('role')).toBe('img');
+      expect(svg!.getAttribute('aria-label')).toBe('Rotulo');
+      expect(svg!.getAttribute('aria-hidden')).toBeNull();
+    });
+
+    [16, 20].forEach((size) => {
+      it(`respects size ${size} on "${name}"`, async () => {
+        const f = TestBed.createComponent(Icon);
+        f.componentRef.setInput('name', name);
+        f.componentRef.setInput('size', size);
+        await f.whenStable();
+        const svg = (f.nativeElement as HTMLElement).querySelector('svg')!;
+        expect(svg.getAttribute('width')).toBe(String(size));
+        expect(svg.getAttribute('height')).toBe(String(size));
+      });
+    });
+  });
+
+  it('keeps "arrow-right" untouched (path, 16px viewBox, stroke 1.4)', async () => {
+    const svg = await render('arrow-right');
+    expect(svg!.getAttribute('viewBox')).toBe('0 0 16 16');
+    expect(svg!.querySelector('path')!.getAttribute('d')).toBe('M4 8h8m-3-3 3 3-3 3');
+    expect(svg!.querySelector('path')!.getAttribute('stroke-width')).toBe('1.4');
+  });
+
   // Non-regression: literal table of every pre-existing icon (name, viewBox, stroke-width).
   const previousIcons: ReadonlyArray<readonly [IconName, string, string]> = [
     ['arrow-right', '0 0 16 16', '1.4'],
@@ -183,7 +233,8 @@ describe('Icon', () => {
     ['check', '0 0 16 16', '1.4'],
     ['info', '0 0 16 16', '1.4'],
     ['folder', '0 0 16 16', '1.4'],
-    ['users', '0 0 16 16', '1.4'],
+    // Deliberate change: users now uses the Figma "team" drawing (stroke 1.2).
+    ['users', '0 0 16 16', '1.2'],
     ['plus', '0 0 16 16', '1.4'],
     ['minus', '0 0 16 16', '1.4'],
     ['chart', '0 0 24 24', '1.7'],
