@@ -10,7 +10,7 @@ export const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
       { label: 'Visão geral', route: '/dashboard', icon: 'chart' },
       { label: 'Transações', route: '/transacoes', icon: 'swap' },
       { label: 'Análise de despesas', route: '/analise-despesas', icon: 'pie' },
-      { label: 'Relatórios', icon: 'docs', disabled: true },
+      { label: 'Relatórios', route: '/relatorios', icon: 'docs' },
     ],
   },
   {

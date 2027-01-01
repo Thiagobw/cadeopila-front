@@ -82,6 +82,24 @@ describe('app routes', () => {
     ]);
   });
 
+  it('renders /relatorios under the main layout', async () => {
+    await harness.navigateByUrl('/relatorios');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(router.url).toBe('/relatorios');
+    expect(el.querySelector('app-main-layout app-reports')).not.toBeNull();
+    expect(el.querySelector('app-public-layout')).toBeNull();
+  });
+
+  it('titles /relatorios "Relatórios" with a home breadcrumb', async () => {
+    await harness.navigateByUrl('/relatorios');
+    const route = TestBed.inject(Router).routerState.snapshot.root.firstChild!.firstChild!;
+    expect(route.title).toBe('Relatórios');
+    expect(route.data['breadcrumb']).toEqual([
+      { label: 'Início', route: '/dashboard', icon: 'home' },
+      { label: 'Relatórios' },
+    ]);
+  });
+
   it('keeps /auth/login routable', async () => {
     await harness.navigateByUrl('/auth/login');
     expect(router.url).toBe('/auth/login');

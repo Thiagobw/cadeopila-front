@@ -17,6 +17,7 @@ const routes: Routes = [
     children: [
       { path: 'plain', component: Dummy },
       { path: 'analise-despesas', component: Dummy },
+      { path: 'relatorios', component: Dummy },
       {
         path: 'crumbs',
         component: Dummy,
@@ -68,12 +69,14 @@ describe('MainLayout', () => {
       '/dashboard',
       '/transacoes',
       '/analise-despesas',
+      '/relatorios',
       '/usuarios',
     ]);
     expect(allItems.map(routeOf).filter(Boolean)).toEqual([
       '/dashboard',
       '/transacoes',
       '/analise-despesas',
+      '/relatorios',
       '/usuarios',
     ]);
   });
@@ -88,7 +91,7 @@ describe('MainLayout', () => {
   it('declares disabled items and the logout action without hrefs', async () => {
     const el = await root('/plain');
     const disabled = Array.from(el.querySelectorAll('app-sidebar [aria-disabled="true"]'));
-    expect(disabled.map((d) => d.textContent!.trim())).toEqual(['Relatórios', 'Meu perfil']);
+    expect(disabled.map((d) => d.textContent!.trim())).toEqual(['Meu perfil']);
     expect(disabled.every((d) => !d.hasAttribute('href'))).toBe(true);
     const logout = el.querySelector('app-sidebar .sidebar__footer button')!;
     expect(logout.textContent!.trim()).toBe('Sair');
@@ -102,6 +105,17 @@ describe('MainLayout', () => {
       (a) => a.textContent!.trim() === 'Análise de despesas',
     )!;
     expect(link.getAttribute('href')).toBe('/analise-despesas');
+    expect(link.getAttribute('aria-disabled')).toBeNull();
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(el.textContent).not.toContain('DEMONSTRAÇÃO');
+  });
+
+  it('habilita Relatórios como link ativo em /relatorios', async () => {
+    const el = await root('/relatorios');
+    const link = Array.from(el.querySelectorAll<HTMLAnchorElement>('app-sidebar a')).find(
+      (a) => a.textContent!.trim() === 'Relatórios',
+    )!;
+    expect(link.getAttribute('href')).toBe('/relatorios');
     expect(link.getAttribute('aria-disabled')).toBeNull();
     expect(link.getAttribute('aria-current')).toBe('page');
     expect(el.textContent).not.toContain('DEMONSTRAÇÃO');
