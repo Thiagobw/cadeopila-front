@@ -22,7 +22,7 @@ import {
   type SelectOption,
 } from '../../../../shared/components/molecules/select-field/select-field';
 import { focusRing } from '../../../../shared/utils/control-styles';
-import { maskDateBR } from '../../../../shared/utils/mask-date-br';
+import { applyDateMaskEdit } from '../../../../shared/utils/date-mask-edit';
 import { parseDateBR } from '../../../../shared/utils/parse-date-br';
 import type {
   TransactionFilters,
@@ -78,17 +78,6 @@ function sameFilters(a: TransactionFilters, b: TransactionFilters): boolean {
 /** Semente so e aceita se canonica (`dd/mm/aaaa`, sem trim) e data valida; senao ''. */
 function toSeedText(value: string): string {
   return CANONICAL_DATE.test(value) && parseDateBR(value) !== null ? value : '';
-}
-
-/** Posicao no texto mascarado logo apos o `digitCount`-esimo digito (0 => 0). */
-function caretAfterDigits(masked: string, digitCount: number): number {
-  if (digitCount <= 0) return 0;
-  let seen = 0;
-  for (let i = 0; i < masked.length; i++) {
-    if (/\d/.test(masked[i])) seen++;
-    if (seen === digitCount) return i + 1;
-  }
-  return masked.length;
 }
 
 /**
@@ -218,41 +207,19 @@ export class TransactionsFiltersView implements OnInit {
 
   protected onMaskedInput(event: Event, control: FormControl<string>): void {
     const target = event.target as HTMLInputElement;
-    const previous = this.textBeforeInput;
-    let raw = target.value;
-    let caret = target.selectionStart ?? raw.length;
+    const rawValue = target.value;
+    const { value, caret } = applyDateMaskEdit({
+      previousValue: this.textBeforeInput,
+      rawValue,
+      caret: target.selectionStart ?? rawValue.length,
+      inputType: (event as InputEvent).inputType,
+    });
 
-    // Backspace sobre '/': remove tambem o digito anterior para nunca "travar".
-    if (
-      (event as InputEvent).inputType === 'deleteContentBackward' &&
-      raw.length === previous.length - 1 &&
-      caret > 0 &&
-      previous[caret] === '/' &&
-      raw === previous.slice(0, caret) + previous.slice(caret + 1)
-    ) {
-      raw = previous.slice(0, caret - 1) + previous.slice(caret + 1);
-      caret -= 1;
+    if (target.value !== value) {
+      target.value = value;
     }
-
-    // Delete sobre '/': simetrico ao Backspace, remove tambem o digito seguinte (caret fixo).
-    if (
-      (event as InputEvent).inputType === 'deleteContentForward' &&
-      raw.length === previous.length - 1 &&
-      previous[caret] === '/' &&
-      raw === previous.slice(0, caret) + previous.slice(caret + 1)
-    ) {
-      raw = previous.slice(0, caret) + previous.slice(caret + 2);
-    }
-
-    const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;
-    const masked = maskDateBR(raw);
-
-    if (target.value !== masked) {
-      target.value = masked;
-    }
-    control.setValue(masked);
-    const position = caretAfterDigits(masked, digitsBeforeCaret);
-    target.setSelectionRange(position, position);
+    control.setValue(value);
+    target.setSelectionRange(caret, caret);
   }
 
   protected clear(): void {
