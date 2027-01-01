@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
+import { DEFAULT_PAGE_SIZE } from '../../../utils/paginate';
 import { Icon } from '../../atoms/icon/icon';
 
-const DEFAULT_PAGE_SIZE = 10;
 const EN_DASH = '\u2013';
 
 /**

@@ -1,5 +1,5 @@
 import { TRANSACTIONS_MOCK as mock } from '../../shared/mocks/transactions.mock';
-import { paginate } from './transactions.utils';
+import { paginate } from '../../shared/utils/paginate';
 
 const PAGE_1 = [
   ['Supermercado Central', 'Alimentação', '2026-12-30', -248.9, 'approved'],
