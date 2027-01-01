@@ -46,6 +46,24 @@ describe('app routes', () => {
     ]);
   });
 
+  it('renders /transacoes under the main layout', async () => {
+    await harness.navigateByUrl('/transacoes');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(router.url).toBe('/transacoes');
+    expect(el.querySelector('app-main-layout app-transactions')).not.toBeNull();
+    expect(el.querySelector('app-public-layout')).toBeNull();
+  });
+
+  it('titles /transacoes "Transações" with a home breadcrumb', async () => {
+    await harness.navigateByUrl('/transacoes');
+    const route = TestBed.inject(Router).routerState.snapshot.root.firstChild!.firstChild!;
+    expect(route.title).toBe('Transações');
+    expect(route.data['breadcrumb']).toEqual([
+      { label: 'Início', route: '/dashboard', icon: 'home' },
+      { label: 'Transações' },
+    ]);
+  });
+
   it('keeps /auth/login routable', async () => {
     await harness.navigateByUrl('/auth/login');
     expect(router.url).toBe('/auth/login');
