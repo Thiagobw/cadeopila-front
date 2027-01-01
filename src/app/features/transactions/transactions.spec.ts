@@ -160,6 +160,12 @@ describe('Transactions page', () => {
       expect(eye.hasAttribute('aria-pressed')).toBe(false);
     });
 
+    it('botao olho usa a cor ardosia (text-secondary) e nao text-text-muted', () => {
+      const eye = byLabel('Ocultar valores');
+      expect(eye.classList.contains('text-secondary')).toBe(true);
+      expect(eye.classList.contains('text-text-muted')).toBe(false);
+    });
+
     it('cliques em olho, Exportar periodo e Nova transacao nao lancam nem navegam', async () => {
       const router = TestBed.inject(Router);
       const before = router.url;

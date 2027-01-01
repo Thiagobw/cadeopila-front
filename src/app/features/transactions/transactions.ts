@@ -20,7 +20,7 @@ import {
 
 // Classes literais completas (nunca concatenadas) para o scanner do Tailwind.
 const eyeButtonClass =
-  'inline-flex h-[30px] w-[22px] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-text-muted ' +
+  'inline-flex h-[30px] w-[22px] cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-secondary ' +
   focusRing;
 const exportButtonClass =
   'inline-flex cursor-pointer items-center gap-[8px] border-0 bg-transparent p-0 text-[13px] leading-[18px] font-semibold text-secondary ' +
