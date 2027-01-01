@@ -1,0 +1,21 @@
+<div class="flex items-center justify-between">
+  <span class="flex min-w-0 items-center gap-[7px]">
+    <span data-marker aria-hidden="true" [class]="markerClass()"></span>
+    <span data-label class="text-[12px] leading-[16px] text-text-main wrap-anywhere">{{ label() }}</span>
+  </span>
+  <span class="flex shrink-0 items-center gap-[10px]">
+    <span
+      data-value
+      class="text-[12px] leading-[16px] font-semibold text-text-main tabular-nums whitespace-nowrap"
+      >{{ value() }}</span
+    >
+    <span
+      data-percent
+      class="w-[46px] text-right text-[12px] leading-[16px] text-text-muted tabular-nums"
+      >{{ percentText() }}</span
+    >
+  </span>
+</div>
+<div data-track aria-hidden="true" class="mt-[6px] h-[5px] w-full rounded-[3px] bg-neutral-trilho">
+  <div data-fill [class]="fillClass()" [style.width.%]="fillWidth()"></div>
+</div>
