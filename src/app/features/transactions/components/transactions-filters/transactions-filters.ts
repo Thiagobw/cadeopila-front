@@ -33,6 +33,7 @@ import { maskDateBR } from './transactions-filters.mask';
 const INVALID_DATE = 'Data inválida';
 const REVERSED_RANGE = 'Fim antes do início';
 const FULL_DATE_LENGTH = 10;
+const CANONICAL_DATE = /^\d{2}\/\d{2}\/\d{4}$/;
 
 const TYPE_VALUES: readonly TransactionTypeFilter[] = ['all', 'deposit', 'expense'];
 const STATUS_VALUES: readonly TransactionStatusFilter[] = ['all', 'approved', 'rejected'];
@@ -74,6 +75,11 @@ function sameFilters(a: TransactionFilters, b: TransactionFilters): boolean {
   return a.type === b.type && a.status === b.status && a.from === b.from && a.to === b.to;
 }
 
+/** Semente so e aceita se canonica (`dd/mm/aaaa`, sem trim) e data valida; senao ''. */
+function toSeedText(value: string): string {
+  return CANONICAL_DATE.test(value) && parseDateBR(value) !== null ? value : '';
+}
+
 /** Posicao no texto mascarado logo apos o `digitCount`-esimo digito (0 => 0). */
 function caretAfterDigits(masked: string, digitCount: number): number {
   if (digitCount <= 0) return 0;
@@ -97,12 +103,16 @@ function caretAfterDigits(masked: string, digitCount: number): number {
  *
  * `initialFrom`/`initialTo`/`initialType`/`initialStatus` servem apenas para semear o estado
  * inicial: sao lidos uma unica vez na inicializacao; mudancas posteriores nos inputs NAO
- * sobrescrevem as edicoes do usuario. O PR 8 passara '01/12/2026' e '31/12/2026'.
+ * sobrescrevem as edicoes do usuario. `initialFrom`/`initialTo` so sao aceitos se canonicos
+ * (exatamente `dd/mm/aaaa`, sem espacos) e datas validas; texto nao canonico ou invalido e
+ * descartado e o campo comeca vazio. O PR 8 passara '01/12/2026' e '31/12/2026'.
  *
  * Mascara (`maskDateBR`): o `(input)` do `<app-input>` reescreve o texto do campo e preserva
  * o caret contando os digitos antes do cursor. Backspace sobre '/' nunca "trava": se o
  * caractere removido era '/', o digito imediatamente anterior tambem e removido (ex.:
- * '30/12' com caret apos a barra e Backspace => '31/2'). Backspace no fim ('30/1' -> '30/')
+ * '30/12' com caret apos a barra e Backspace => '31/2'). Delete (para a frente) sobre '/' e
+ * simetrico: remove tambem o digito seguinte e o caret permanece (ex.: '30/12' com caret
+ * antes da barra e Delete => '30/2'). Backspace no fim ('30/1' -> '30/')
  * funciona naturalmente porque a mascara nunca deixa '/' pendurada ('30/' -> '30').
  *
  * Erros sao derivados (sem estado extra): texto completo (10 caracteres) invalido =>
@@ -122,7 +132,9 @@ function caretAfterDigits(masked: string, digitCount: number): number {
 export class TransactionsFiltersView implements OnInit {
   private static nextId = 0;
 
+  /** Semente `dd/mm/aaaa`; texto nao canonico ou invalido e descartado (campo vazio). */
   readonly initialFrom = input('');
+  /** Semente `dd/mm/aaaa`; texto nao canonico ou invalido e descartado (campo vazio). */
   readonly initialTo = input('');
   readonly initialType = input<TransactionTypeFilter>('all');
   readonly initialStatus = input<TransactionStatusFilter>('all');
@@ -189,8 +201,8 @@ export class TransactionsFiltersView implements OnInit {
   }
 
   ngOnInit(): void {
-    this.fromControl.setValue(maskDateBR(this.initialFrom()), { emitEvent: false });
-    this.toControl.setValue(maskDateBR(this.initialTo()), { emitEvent: false });
+    this.fromControl.setValue(toSeedText(this.initialFrom()), { emitEvent: false });
+    this.toControl.setValue(toSeedText(this.initialTo()), { emitEvent: false });
     this.typeControl.setValue(this.initialType(), { emitEvent: false });
     this.statusControl.setValue(this.initialStatus(), { emitEvent: false });
     this.snapshot.set(this.readControls());
@@ -220,6 +232,16 @@ export class TransactionsFiltersView implements OnInit {
     ) {
       raw = previous.slice(0, caret - 1) + previous.slice(caret + 1);
       caret -= 1;
+    }
+
+    // Delete sobre '/': simetrico ao Backspace, remove tambem o digito seguinte (caret fixo).
+    if (
+      (event as InputEvent).inputType === 'deleteContentForward' &&
+      raw.length === previous.length - 1 &&
+      previous[caret] === '/' &&
+      raw === previous.slice(0, caret) + previous.slice(caret + 1)
+    ) {
+      raw = previous.slice(0, caret) + previous.slice(caret + 2);
     }
 
     const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, '').length;

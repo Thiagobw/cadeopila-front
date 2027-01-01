@@ -212,6 +212,18 @@ describe('TransactionsFiltersView', () => {
       ]);
     });
 
+    it.each([
+      ['1/2/2026', 'nao canonico'],
+      ['31/02/2026', 'data inexistente'],
+      [' 01/12/2026', 'com espaco'],
+      ['01122026', 'sem barras'],
+    ])('semente "%s" (%s) vira vazio', async (seed) => {
+      await render({ initialFrom: seed, initialTo: seed });
+      expect(fromInput().value).toBe('');
+      expect(toInput().value).toBe('');
+      expect(host.emitted).toEqual([{ type: 'all', status: 'all', from: null, to: null }]);
+    });
+
     it('mudancas posteriores nos inputs de semeadura nao sobrescrevem o usuario', async () => {
       const direct = TestBed.createComponent(TransactionsFiltersView);
       direct.componentRef.setInput('initialFrom', '01/12/2026');
@@ -316,6 +328,50 @@ describe('TransactionsFiltersView', () => {
       expect(fromInput().selectionStart).toBe(4);
     });
 
+    it('Delete sobre "/" remove tambem o digito seguinte', async () => {
+      await render();
+      await typeInto(fromInput(), '3012');
+      expect(fromInput().value).toBe('30/12');
+      // caret em 2 (antes da "/"); Delete remove "/" => "3012" com caret 2.
+      await typeInto(fromInput(), '3012', { caret: 2, inputType: 'deleteContentForward' });
+      expect(fromInput().value).toBe('30/2');
+      expect(fromInput().selectionStart).toBe(2);
+    });
+
+    it('Delete sobre digito no meio preserva o caret', async () => {
+      await render();
+      await typeInto(fromInput(), '3012');
+      // caret em 1; Delete remove "0" => "3/12".
+      await typeInto(fromInput(), '3/12', { caret: 1, inputType: 'deleteContentForward' });
+      expect(fromInput().value).toBe('31/2');
+      expect(fromInput().selectionStart).toBe(1);
+    });
+
+    it('Delete no fim da string nao altera nada', async () => {
+      await render();
+      await typeInto(fromInput(), '3012');
+      await typeInto(fromInput(), '30/12', { caret: 5, inputType: 'deleteContentForward' });
+      expect(fromInput().value).toBe('30/12');
+      expect(fromInput().selectionStart).toBe(5);
+    });
+
+    it('sem beforeinput previo: Backspace sobre "/" nao corrompe o valor', async () => {
+      await render();
+      await typeInto(fromInput(), '3012');
+      const input = fromInput();
+      // Apenas `input` (sem `beforeinput`): "anterior" fica obsoleto/desconhecido.
+      input.value = '3012';
+      input.setSelectionRange(2, 2);
+      expect(() =>
+        input.dispatchEvent(
+          new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }),
+        ),
+      ).not.toThrow();
+      await settle();
+      expect(input.value).toBe('30/12');
+      expect(last().from).toBeNull();
+    });
+
     it('insercao no meio preserva o caret apos os digitos', async () => {
       await render();
       await typeInto(fromInput(), '3012');
@@ -378,6 +434,18 @@ describe('TransactionsFiltersView', () => {
       expect(errorSpan('to').textContent?.trim()).toBe(INVALID);
     });
 
+    it('mensagens de erro usam text-negative e nao text-danger', async () => {
+      await render();
+      await typeInto(fromInput(), '31022026');
+      await typeInto(toInput(), '31022026');
+      for (const suffix of ['from', 'to'] as const) {
+        const span = errorSpan(suffix);
+        expect(span.textContent?.trim()).toBe(INVALID);
+        expect(cls(span)).toContain('text-negative');
+        expect(cls(span)).not.toContain('text-danger');
+      }
+    });
+
     it('erro some ao corrigir', async () => {
       await render({ initialFrom: '31/12/2026', initialTo: '01/12/2026' });
       await typeInto(toInput(), '31122026');
@@ -418,6 +486,24 @@ describe('TransactionsFiltersView', () => {
       await render();
       await pick(selects()[1], 'approved');
       expect(last()).toEqual({ type: 'all', status: 'approved', from: null, to: null });
+    });
+  });
+
+  describe('valores desconhecidos nos selects', () => {
+    it('Tipo desconhecido emite all', async () => {
+      await render();
+      await pick(selects()[0], 'expense');
+      expect(last().type).toBe('expense');
+      await pick(selects()[0], 'xyz');
+      expect(last().type).toBe('all');
+    });
+
+    it('Status desconhecido emite all', async () => {
+      await render();
+      await pick(selects()[1], 'approved');
+      expect(last().status).toBe('approved');
+      await pick(selects()[1], 'xyz');
+      expect(last().status).toBe('all');
     });
   });
 
