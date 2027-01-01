@@ -1,4 +1,4 @@
-import { maskDateBR } from './transactions-filters.mask';
+import { maskDateBR } from './mask-date-br';
 
 describe('maskDateBR', () => {
   it.each([

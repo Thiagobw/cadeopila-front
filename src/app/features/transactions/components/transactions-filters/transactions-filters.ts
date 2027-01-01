@@ -22,13 +22,13 @@ import {
   type SelectOption,
 } from '../../../../shared/components/molecules/select-field/select-field';
 import { focusRing } from '../../../../shared/utils/control-styles';
-import { parseDateBR } from '../../transactions.date';
+import { maskDateBR } from '../../../../shared/utils/mask-date-br';
+import { parseDateBR } from '../../../../shared/utils/parse-date-br';
 import type {
   TransactionFilters,
   TransactionStatusFilter,
   TransactionTypeFilter,
 } from '../../transactions.models';
-import { maskDateBR } from './transactions-filters.mask';
 
 const INVALID_DATE = 'Data inválida';
 const REVERSED_RANGE = 'Fim antes do início';
