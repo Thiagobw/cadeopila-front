@@ -100,6 +100,25 @@ describe('app routes', () => {
     ]);
   });
 
+  it('renders /usuarios under the main layout', async () => {
+    await harness.navigateByUrl('/usuarios');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(router.url).toBe('/usuarios');
+    expect(el.querySelector('app-main-layout app-user-list')).not.toBeNull();
+    expect(el.querySelector('app-public-layout')).toBeNull();
+  });
+
+  it('titles /usuarios "Usuários" with a home breadcrumb', async () => {
+    await harness.navigateByUrl('/usuarios');
+    let route = TestBed.inject(Router).routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    expect(route.title).toBe('Usuários');
+    expect(route.data['breadcrumb']).toEqual([
+      { label: 'Início', route: '/dashboard', icon: 'home' },
+      { label: 'Usuários' },
+    ]);
+  });
+
   it('keeps /auth/login routable', async () => {
     await harness.navigateByUrl('/auth/login');
     expect(router.url).toBe('/auth/login');
