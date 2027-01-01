@@ -1,4 +1,4 @@
-import type { PaginatedResult } from './transactions.models';
+import type { PaginatedResult } from '../models/pagination';
 
 export const DEFAULT_PAGE_SIZE = 10;
 

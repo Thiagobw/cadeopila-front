@@ -1,4 +1,4 @@
-import { paginate } from './transactions.utils';
+import { paginate } from './paginate';
 
 describe('paginate', () => {
   const list = Array.from({ length: 18 }, (_, i) => i + 1);

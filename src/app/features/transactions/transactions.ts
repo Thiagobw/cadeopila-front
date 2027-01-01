@@ -12,7 +12,7 @@ import { focusRing } from '../../shared/utils/control-styles';
 import { filterTransactions, summarizeTransactions } from '../../shared/utils/transaction-query';
 import { TransactionsFiltersView } from './components/transactions-filters/transactions-filters';
 import { TransactionsSummaryView } from './components/transactions-summary/transactions-summary';
-import { DEFAULT_PAGE_SIZE, paginate } from './transactions.utils';
+import { DEFAULT_PAGE_SIZE, paginate } from '../../shared/utils/paginate';
 
 // Classes literais completas (nunca concatenadas) para o scanner do Tailwind.
 const eyeButtonClass =
