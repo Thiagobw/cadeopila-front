@@ -1,0 +1,194 @@
+<div class="flex flex-col gap-[16px]">
+  <app-header appearance="page" eyebrow="GESTÃO FINANCEIRA" title="Análise de despesas">
+    <div header-actions class="flex items-center gap-[12px]">
+      <div class="w-[186px]">
+        <!-- TODO(api): seletor de mês sem efeito até haver backend -->
+        <app-select aria-label="Mês de referência" leadingIcon="calendar" value="2026-12">
+          <option value="2026-12">{{ view.monthLabel }}</option>
+        </app-select>
+      </div>
+      <button type="button" aria-label="Ocultar valores" [class]="eyeButtonClass" (click)="onToggleValues()">
+        <app-icon name="eye" [size]="13.53" aria-hidden="true" />
+      </button>
+    </div>
+  </app-header>
+
+  <div class="grid grid-cols-[278fr_320fr_264fr] gap-[17px]">
+    <section
+      aria-labelledby="expense-analysis-result-title"
+      class="relative flex h-[126px] min-w-0 flex-col gap-[7px] overflow-hidden rounded-[14px] bg-surface-dark px-[20px] pt-[18px]"
+    >
+      <div aria-hidden="true" class="absolute top-0 right-0 h-[125px] w-[166px] overflow-hidden">
+        <svg
+          class="block h-full w-full text-primary"
+          viewBox="0 0 166.04 124.837"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <path
+            opacity="0.47"
+            d="M-4.30475 127.297C67.6458 96.5491 71.9506 21.5237 172.189 8.60949M0.614953 127.297C70.1057 97.779 75.6404 23.9835 172.189 10.8848M5.53465 127.297C72.5655 99.0089 79.3301 26.4434 172.189 13.1602M10.4543 127.297C75.0254 100.239 83.0199 28.9032 172.189 15.4356M15.374 127.297C77.4852 101.469 86.7097 31.3631 172.189 17.7109M20.2937 127.297C79.9451 102.699 90.3994 33.8229 172.189 19.9863M25.2134 127.297C82.4049 103.929 94.0892 36.2828 172.189 22.2616M30.1331 127.297C84.8648 105.159 97.779 38.7426 172.189 24.537M35.0528 127.297C87.3246 106.388 101.469 41.2025 172.189 26.8124M39.9725 127.297C89.7845 107.618 105.159 43.6623 172.189 29.0877M44.8922 127.297C92.2443 108.848 108.848 46.1222 172.189 31.3631M49.8119 127.297C94.7042 110.078 112.538 48.582 172.189 33.6385M54.7316 127.297C97.164 111.308 116.228 51.0419 172.189 35.9138M59.6513 127.297C99.6239 112.538 119.918 53.5017 172.189 38.1892M64.571 127.297C102.084 113.768 123.607 55.9616 172.189 40.4645M69.4907 127.297C104.544 114.998 127.297 58.4214 172.189 42.7399M74.4104 127.297C107.003 116.228 130.987 60.8813 172.189 45.0152M79.3301 127.297C109.463 117.458 134.677 63.3411 172.189 47.2906M84.2498 127.297C111.923 118.688 138.367 65.801 172.189 49.566M89.1695 127.297C114.383 119.918 142.056 68.2608 172.189 51.8413M94.0892 127.297C116.843 121.148 145.746 70.7207 172.189 54.1167M99.0089 127.297C119.303 122.377 149.436 73.1805 172.189 56.3921M103.929 127.297C121.763 123.607 153.126 75.6404 172.189 58.6674"
+            stroke-width="0.64571"
+            stroke="currentColor"
+          />
+        </svg>
+      </div>
+      <div class="relative flex items-center gap-[8px] text-neutral-branco">
+        <app-icon name="wallet" [size]="14.76" aria-hidden="true" />
+        <h2 id="expense-analysis-result-title" class="text-[14px] leading-[18px] font-semibold">Resultado do mês</h2>
+      </div>
+      <p class="relative text-[28px] leading-[35px] font-bold tracking-[-0.8px] text-neutral-branco tabular-nums">
+        {{ brl(view.resultCents) }}
+      </p>
+      <div class="relative">
+        <button type="button" [class]="howCalculatedClass" (click)="onHowCalculated()">
+          Como é calculado
+          <app-icon name="arrow-right" [size]="11.07" aria-hidden="true" />
+        </button>
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="expense-analysis-income-title"
+      class="flex h-[126px] min-w-0 flex-col gap-[11px] rounded-[12px] border border-border bg-surface px-[20px] py-[18px]"
+    >
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-[8px] text-text-main">
+          <app-icon name="pie" [size]="16" aria-hidden="true" />
+          <h2 id="expense-analysis-income-title" class="text-[14px] leading-[19px] font-semibold">Receita utilizada</h2>
+        </div>
+        <span class="text-[16px] leading-[22px] font-semibold text-text-main tabular-nums">{{ incomeUsedText }}</span>
+      </div>
+      <div aria-hidden="true" class="h-[7px] rounded-[4px] bg-neutral-trilho">
+        <div class="h-full rounded-[4px] bg-secondary" [style.width.%]="incomeUsedWidth"></div>
+      </div>
+      <div class="flex items-start justify-between">
+        <div class="flex flex-col gap-[3px]">
+          <span class="text-[11px] leading-[15px] text-text-muted">Saídas</span>
+          <span class="text-[14px] leading-[19px] font-semibold text-text-main tabular-nums">{{ brl(view.expensesCents) }}</span>
+        </div>
+        <div class="flex flex-col gap-[3px] text-right">
+          <span class="text-[11px] leading-[15px] text-text-muted">Depósitos</span>
+          <span class="text-[14px] leading-[19px] font-semibold text-text-main tabular-nums">{{ brl(view.depositsCents) }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="expense-analysis-fixed-title"
+      class="flex h-[126px] min-w-0 flex-col gap-[11px] rounded-[12px] border border-border bg-surface px-[20px] py-[18px]"
+    >
+      <div class="flex items-center gap-[8px] text-text-main">
+        <app-icon name="receipt" [size]="15" aria-hidden="true" />
+        <h2 id="expense-analysis-fixed-title" class="text-[14px] leading-[19px] font-semibold">Despesas fixas</h2>
+      </div>
+      <p class="text-[25px] leading-[34px] font-semibold text-text-main tabular-nums">{{ brl(view.fixedExpensesCents) }}</p>
+      <p class="text-[12px] leading-[16px] text-text-muted">{{ fixedShareText }} das saídas aprovadas</p>
+    </section>
+  </div>
+
+  <div class="grid grid-cols-[476fr_403fr] gap-[17px]">
+    <section
+      aria-labelledby="expense-analysis-xray-title"
+      class="flex h-[270px] min-w-0 flex-col gap-[7px] rounded-[12px] border border-border bg-surface px-[20px] py-[18px]"
+    >
+      <div class="flex h-[29px] items-center justify-between">
+        <h2 id="expense-analysis-xray-title" class="text-[18px] leading-[24px] font-semibold text-text-main">Raio-X dos gastos</h2>
+        <div class="w-[120px]">
+          <!-- TODO(api): demais bases de comparação quando houver backend -->
+          <app-select size="compact" aria-label="Base de comparação" value="percent-of-expenses">
+            <option value="percent-of-expenses">% das saídas</option>
+          </app-select>
+        </div>
+      </div>
+      <p class="text-[12px] leading-[16px] text-text-muted">Participação de cada grupo nas saídas do mês.</p>
+      <div class="flex flex-col gap-[15px] pt-[12px]">
+        @for (g of view.groups; track g.id) {
+          <app-share-row [label]="g.name" [value]="brl(g.amountCents)" [percent]="g.percent" [tone]="g.tone" />
+        }
+      </div>
+    </section>
+
+    <section
+      aria-labelledby="expense-analysis-review-title"
+      class="flex h-[270px] min-w-0 flex-col gap-[7px] rounded-[12px] border border-border bg-surface px-[20px] py-[18px]"
+    >
+      <div class="flex h-[29px] items-center justify-between">
+        <h2 id="expense-analysis-review-title" class="text-[18px] leading-[24px] font-semibold text-text-main">Onde revisar gastos</h2>
+        <button type="button" [class]="simulateClass" (click)="onSimulate()">
+          <app-icon name="sliders" [size]="15" aria-hidden="true" />
+          Simular
+        </button>
+      </div>
+      <p class="text-[12px] leading-[16px] text-text-muted">Maiores gastos em estilo de vida, dívidas e imprevistos.</p>
+      <ol class="pt-[9px]">
+        @for (r of view.ranking; track r.name; let i = $index; let last = $last) {
+          @if (last) {
+            <li class="flex items-center justify-between py-[7px]">
+              <div class="flex items-center gap-[9px]">
+                <span aria-hidden="true" class="inline-flex size-[20px] items-center justify-center rounded-full bg-background text-[10px] leading-[14px] font-semibold text-secondary">{{ i + 1 }}</span>
+                <span class="text-[12px] leading-[16px] text-text-main wrap-anywhere">{{ r.name }}</span>
+              </div>
+              <span class="text-[12px] leading-[16px] font-semibold whitespace-nowrap text-text-main tabular-nums">{{ brl(r.amountCents) }}</span>
+            </li>
+          } @else {
+            <li class="flex items-center justify-between border-b border-neutral-trilho py-[7px]">
+              <div class="flex items-center gap-[9px]">
+                <span aria-hidden="true" class="inline-flex size-[20px] items-center justify-center rounded-full bg-background text-[10px] leading-[14px] font-semibold text-secondary">{{ i + 1 }}</span>
+                <span class="text-[12px] leading-[16px] text-text-main wrap-anywhere">{{ r.name }}</span>
+              </div>
+              <span class="text-[12px] leading-[16px] font-semibold whitespace-nowrap text-text-main tabular-nums">{{ brl(r.amountCents) }}</span>
+            </li>
+          }
+        }
+      </ol>
+    </section>
+  </div>
+
+  <section
+    aria-labelledby="expense-analysis-daily-title"
+    class="flex min-w-0 flex-col gap-[9px] rounded-[12px] border border-border bg-surface px-[20px] py-[18px]"
+  >
+    <div class="flex items-center justify-between">
+      <h2 id="expense-analysis-daily-title" class="text-[18px] leading-[24px] font-semibold text-text-main">Saídas por dia</h2>
+      @if (view.peakDay !== null) {
+        <p class="text-[12px] leading-[16px] text-text-muted">
+          Maior gasto em <span class="font-semibold">{{ peakDayShort }}</span> · {{ brl(peakAmountCents) }}
+        </p>
+      }
+    </div>
+    <app-daily-bar-chart
+      [days]="chartDays"
+      [label]="chartLabel"
+      [highlightDay]="view.peakDay"
+      [selectedDay]="selectedDay()"
+      (selectedDayChange)="selectedDay.set($event)"
+    />
+    <div class="h-px bg-neutral-trilho"></div>
+    <div class="flex items-center justify-between">
+      <div class="flex items-center gap-[8px]">
+        <div class="w-[132px]">
+          <app-select
+            size="compact"
+            leadingIcon="calendar"
+            aria-label="Dia selecionado"
+            [value]="selectValue()"
+            (valueChange)="onDaySelectChange($event)"
+          >
+            <!-- [selected]: a opção projetada é criada depois do effect do app-select; sem ele o valor inicial se perde -->
+            <option value="" [selected]="selectValue() === ''">Selecionar dia</option>
+            @for (o of dayOptions(); track o.value) {
+              <option [value]="o.value" [selected]="o.value === selectValue()">{{ o.text }}</option>
+            }
+          </app-select>
+        </div>
+        <span data-testid="selected-total" class="text-[12px] leading-[16px] font-semibold text-text-main tabular-nums">{{ selectedTotal() }}</span>
+      </div>
+      <button type="button" [class]="approvedOfDayClass" (click)="onViewApprovedOfDay()">
+        Ver aprovadas do dia
+        <app-icon name="arrow-right" [size]="12.3" aria-hidden="true" />
+      </button>
+    </div>
+  </section>
+</div>
