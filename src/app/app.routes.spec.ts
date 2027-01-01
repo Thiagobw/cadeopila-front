@@ -64,6 +64,24 @@ describe('app routes', () => {
     ]);
   });
 
+  it('renders /analise-despesas under the main layout', async () => {
+    await harness.navigateByUrl('/analise-despesas');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(router.url).toBe('/analise-despesas');
+    expect(el.querySelector('app-main-layout app-expense-analysis')).not.toBeNull();
+    expect(el.querySelector('app-public-layout')).toBeNull();
+  });
+
+  it('titles /analise-despesas "Análise de despesas" with a home breadcrumb', async () => {
+    await harness.navigateByUrl('/analise-despesas');
+    const route = TestBed.inject(Router).routerState.snapshot.root.firstChild!.firstChild!;
+    expect(route.title).toBe('Análise de despesas');
+    expect(route.data['breadcrumb']).toEqual([
+      { label: 'Início', route: '/dashboard', icon: 'home' },
+      { label: 'Análise de despesas' },
+    ]);
+  });
+
   it('keeps /auth/login routable', async () => {
     await harness.navigateByUrl('/auth/login');
     expect(router.url).toBe('/auth/login');
