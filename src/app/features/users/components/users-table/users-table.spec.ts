@@ -70,6 +70,30 @@ describe('UsersTable', () => {
       });
     });
 
+    it('nao usa th scope=row no corpo: 1a celula de cada linha e td', () => {
+      const el = render(pageRows(1));
+      expect(el.querySelector('table')!.querySelector('th[scope="row"]')).toBeNull();
+      expect(el.querySelector('tbody th')).toBeNull();
+      const trs = bodyRows(el);
+      expect(trs.length).toBe(10);
+      trs.forEach((tr) => {
+        expect(tr.children.length).toBe(3);
+        expect(tr.children[0].tagName).toBe('TD');
+      });
+      expect(el.querySelectorAll('tbody tr > *').length).toBe(30);
+    });
+
+    it('linha do usuario atual: nome e botao Meu perfil dentro de td, nao de th', () => {
+      const el = render(pageRows(1));
+      const btn = el.querySelector('button')!;
+      expect(btn.closest('td')).not.toBeNull();
+      expect(btn.closest('th')).toBeNull();
+      const firstCell = bodyRows(el)[5].children[0];
+      expect(firstCell.tagName).toBe('TD');
+      expect(firstCell.contains(btn)).toBe(true);
+      expect(firstCell.querySelector('span.text-text-main')?.textContent?.trim()).toBe('Camila Martins');
+    });
+
     it('colgroup tem 3 cols em 40/41/19%', () => {
       const el = render(pageRows(1));
       const cols = Array.from(el.querySelectorAll('table > colgroup > col'));
@@ -107,24 +131,23 @@ describe('UsersTable', () => {
       expect(trs.length).toBe(10);
       trs.forEach((tr, i) => {
         const exp = P1_EXPECTED[i];
-        const th = tr.querySelector('th[scope="row"]')!;
-        expect(th.querySelector('span.text-text-main')?.textContent?.trim()).toBe(exp.name);
-        expect(th.querySelector('app-avatar span')?.textContent?.trim()).toBe(exp.initials);
         const tds = tr.querySelectorAll('td');
-        expect(tds.length).toBe(2);
-        expect(tds[0].textContent?.trim()).toBe(exp.email);
-        expect(tds[1].textContent?.trim()).toBe(exp.date);
+        expect(tds.length).toBe(3);
+        expect(tds[0].querySelector('span.text-text-main')?.textContent?.trim()).toBe(exp.name);
+        expect(tds[0].querySelector('app-avatar span')?.textContent?.trim()).toBe(exp.initials);
+        expect(tds[1].textContent?.trim()).toBe(exp.email);
+        expect(tds[2].textContent?.trim()).toBe(exp.date);
       });
     });
 
     it('Camila (indice 5) mostra e-mail completo', () => {
       const el = render(pageRows(1));
-      expect(bodyRows(el)[5].querySelectorAll('td')[0].textContent?.trim()).toBe('camila@example.com');
+      expect(bodyRows(el)[5].querySelectorAll('td')[1].textContent?.trim()).toBe('camila@example.com');
     });
 
     it('todas as celulas (incluindo a ultima linha) tem divisoria border-b border-neutral-trilho e h-[45px]', () => {
       const el = render(pageRows(1));
-      const cells = el.querySelectorAll('tbody th, tbody td');
+      const cells = el.querySelectorAll('tbody td');
       expect(cells.length).toBe(30);
       cells.forEach((c) => {
         expect(c.classList.contains('border-b')).toBe(true);
@@ -138,9 +161,9 @@ describe('UsersTable', () => {
     it('nome e e-mail tem wrap-anywhere; datas nao usam <time>', () => {
       const el = render(pageRows(1));
       const tr = bodyRows(el)[0];
-      expect(tr.querySelector('th span.text-text-main')!.classList.contains('wrap-anywhere')).toBe(true);
-      expect(tr.querySelectorAll('td')[0].classList.contains('wrap-anywhere')).toBe(true);
-      expect(tr.querySelectorAll('td')[1].classList.contains('text-right')).toBe(true);
+      expect(tr.querySelector('td span.text-text-main')!.classList.contains('wrap-anywhere')).toBe(true);
+      expect(tr.querySelectorAll('td')[1].classList.contains('wrap-anywhere')).toBe(true);
+      expect(tr.querySelectorAll('td')[2].classList.contains('text-right')).toBe(true);
       expect(el.querySelector('time')).toBeNull();
     });
   });
@@ -151,7 +174,7 @@ describe('UsersTable', () => {
       const trs = bodyRows(el);
       expect(trs.length).toBe(3);
       trs.forEach((tr) => {
-        const dateCell = tr.querySelectorAll('td')[1];
+        const dateCell = tr.querySelectorAll('td')[2];
         const dash = dateCell.querySelector('span[aria-hidden="true"]')!;
         expect(dash.textContent).toBe(EM_DASH);
         const sr = dateCell.querySelector('span.sr-only')!;

@@ -24,7 +24,7 @@
     <tbody>
       @for (row of rows(); track row.id) {
         <tr>
-          <th scope="row" [class]="bodyCell + ' text-left font-normal'">
+          <td [class]="bodyCell + ' text-left font-normal'">
             <div class="flex min-w-0 items-center gap-[9px]">
               <app-avatar [initials]="row.initials" [class]="avatarClass(row.avatarTone)" />
               <span class="min-w-0 text-[12px] leading-[17px] font-semibold text-text-main wrap-anywhere">{{
@@ -37,7 +37,7 @@
                 </button>
               }
             </div>
-          </th>
+          </td>
           <td [class]="bodyCell + ' text-[12px] leading-[17px] text-text-muted wrap-anywhere'">
             {{ row.displayEmail }}
           </td>
