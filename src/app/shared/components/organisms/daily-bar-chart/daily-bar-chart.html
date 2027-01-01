@@ -47,10 +47,6 @@
           data-bar
           [class]="b.barClass"
           [attr.d]="b.path"
-          [attr.data-x]="b.x"
-          [attr.data-y]="b.y"
-          [attr.data-width]="b.width"
-          [attr.data-height]="b.height"
         />
         <title>{{ b.text }}</title>
       </g>
@@ -58,6 +54,7 @@
     @for (b of axisLabels(); track b.day) {
       <text
         data-axis-label
+        aria-hidden="true"
         class="fill-text-muted text-[10px]"
         text-anchor="middle"
         y="113"

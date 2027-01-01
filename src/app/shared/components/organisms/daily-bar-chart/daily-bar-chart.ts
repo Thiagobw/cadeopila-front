@@ -79,7 +79,9 @@ export class DailyBarChart {
       const w = round(barWidth);
       const x = round(i * pitch + (pitch - barWidth) / 2);
       const y = round(PLOT_HEIGHT - h);
-      const r = round(Math.min(MAX_RADIUS, h));
+      // Raio limitado a altura e a metade da largura (w/2 truncado em milesimos, para que
+      // x+r <= x+w-r mesmo apos o arredondamento): o segmento horizontal nunca volta para tras.
+      const r = round(Math.min(MAX_RADIUS, h, Math.floor(Math.round(w * 1000) / 2) / 1000));
       const active = d.day === highlight || d.day === selected;
       const numeric = Number.isFinite(d.value) ? String(d.value) : '—';
       const text = `${d.label ?? `Dia ${d.day}`}: ${d.valueLabel ?? numeric}`;
@@ -87,14 +89,10 @@ export class DailyBarChart {
         day: d.day,
         text,
         pressed: d.day === selected ? 'true' : 'false',
-        groupClass: cx(focusRing),
+        groupClass: cx('cursor-pointer', focusRing),
         barClass: cx(active ? BAR_ACTIVE : BAR_BASE, valid === null && BAR_DIM),
         slotX: round(i * pitch),
         slotWidth: round(pitch),
-        x,
-        y,
-        width: w,
-        height: h,
         center: round(x + w / 2),
         path:
           `M ${x},${round(y + h)} V ${round(y + r)} A ${r} ${r} 0 0 1 ${round(x + r)},${y} ` +
@@ -111,8 +109,14 @@ export class DailyBarChart {
     this.selectedDay.set(this.selectedDay() === day ? null : day);
   }
 
+  /**
+   * Enter/Space. Sempre `preventDefault()` (Space nao pode rolar a pagina). Com `event.repeat`
+   * (tecla mantida pressionada) retorna sem alternar, evitando piscar a selecao.
+   */
   protected press(event: Event, day: number): void {
     event.preventDefault();
+    // Angular tipa $event de `keydown.enter`/`keydown.space` como `Event`; na pratica e KeyboardEvent.
+    if ((event as KeyboardEvent).repeat) return;
     this.toggle(day);
   }
 }

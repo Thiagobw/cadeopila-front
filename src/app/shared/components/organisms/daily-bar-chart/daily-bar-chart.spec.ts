@@ -23,9 +23,21 @@ describe('DailyBarChart', () => {
   const cls = (e: Element) => (e.getAttribute('class') ?? '').split(/\s+/);
   const group = (day: number) => q(`[data-day="${day}"]`)!;
   const bar = (day: number) => group(day).querySelector('[data-bar]') as SVGElement;
-  const height = (day: number) => Number(bar(day).getAttribute('data-height'));
-  const x = (day: number) => Number(bar(day).getAttribute('data-x'));
-  const width = (day: number) => Number(bar(day).getAttribute('data-width'));
+  // Path contract: M x,base V y+r A r r 0 0 1 x+r,y H x+w-r A r r 0 0 1 x+w,y+r V base Z (19 numbers).
+  const geo = (day: number) => {
+    const d = bar(day).getAttribute('d')!;
+    expect(d).not.toMatch(/NaN|Infinity/);
+    const n = d.match(/-?\d+(?:\.\d+)?/g)!.map(Number);
+    expect(n.length).toBe(19);
+    return {
+      d,
+      x0: n[0], base: n[1], vTo: n[2], r: n[3], arcX: n[8], top: n[9],
+      hTo: n[10], xEnd: n[16], yEnd: n[17], vBase: n[18],
+    };
+  };
+  const height = (day: number) => geo(day).base - geo(day).top;
+  const x = (day: number) => geo(day).x0;
+  const width = (day: number) => geo(day).xEnd - geo(day).x0;
 
   beforeEach(() => TestBed.configureTestingModule({ imports: [DailyBarChart] }).compileComponents());
 
@@ -77,11 +89,35 @@ describe('DailyBarChart', () => {
   });
 
   describe('scale', () => {
-    it('peak fills the full 98px and touches y=0', async () => {
-      await render({ days: month(31) });
-      expect(height(31)).toBe(98);
-      expect(bar(31).getAttribute('d')).toContain('M');
-      expect(Number(bar(31).getAttribute('data-y'))).toBe(0);
+    it('full bar (h=98) on day 1 of 31 has the exact path geometry', async () => {
+      await render({ days: month(31, (d) => 32 - d) });
+      expect(bar(1).getAttribute('d')).toBe(
+        'M 5.806,98 V 4 A 4 4 0 0 1 9.806,0 H 17.806 A 4 4 0 0 1 21.806,4 V 98 Z',
+      );
+      const g = geo(1);
+      expect(g.top).toBe(0);
+      expect(g.base).toBe(98);
+      expect(g.vTo).toBe(4);
+      expect(g.r).toBe(4);
+      expect(g.xEnd).toBeCloseTo(21.806, 3);
+      expect(g.vBase).toBe(98);
+    });
+
+    it('minimum bar (h=2.32) has top 95.68, r=2.32, base 98 and no NaN', async () => {
+      await render({ days: [{ day: 1, value: 1_000_000 }, { day: 2, value: 1 }] });
+      const g = geo(2);
+      expect(g.top).toBeCloseTo(95.68, 3);
+      expect(g.r).toBeCloseTo(2.32, 3);
+      expect(g.base).toBe(98);
+      expect(g.vTo).toBeCloseTo(98, 3);
+      expect(g.vBase).toBe(98);
+    });
+
+    it('peak touches y=0 and half of the peak tops at y=49', async () => {
+      await render({ days: [{ day: 1, value: 1000 }, { day: 2, value: 500 }, { day: 3, value: 250 }] });
+      expect(geo(1).top).toBe(0);
+      expect(geo(2).top).toBeCloseTo(49, 3);
+      expect(geo(3).top).toBeCloseTo(73.5, 3);
     });
 
     it('scales other values proportionally to the max', async () => {
@@ -98,17 +134,17 @@ describe('DailyBarChart', () => {
 
     it('applies the 2.32 minimum to tiny positive values at full opacity', async () => {
       await render({ days: [{ day: 1, value: 1_000_000 }, { day: 2, value: 1 }] });
-      expect(height(2)).toBe(2.32);
+      expect(height(2)).toBeCloseTo(2.32, 3);
       expect(cls(bar(2))).not.toContain('opacity-[.38]');
     });
 
     it('all zero => every bar minimum, dimmed, no NaN', async () => {
       await render({ days: month(31, () => 0) });
       for (let d = 1; d <= 31; d++) {
-        expect(height(d)).toBe(2.32);
+        expect(height(d)).toBeCloseTo(2.32, 3);
         expect(cls(bar(d))).toContain('opacity-[.38]');
       }
-      expect(el.innerHTML).not.toContain('NaN');
+      for (const b of qa('[data-bar]')) expect(b.getAttribute('d')).not.toMatch(/NaN|Infinity/);
     });
 
     it('negative, NaN and infinite values are treated as minimum without NaN', async () => {
@@ -121,18 +157,28 @@ describe('DailyBarChart', () => {
       ] });
       expect(height(1)).toBe(98);
       for (const d of [2, 3, 4, 5]) {
-        expect(height(d)).toBe(2.32);
+        expect(height(d)).toBeCloseTo(2.32, 3);
         expect(cls(bar(d))).toContain('opacity-[.38]');
       }
-      expect(el.innerHTML).not.toContain('NaN');
-      expect(el.innerHTML).not.toContain('Infinity');
+      for (const b of qa('[data-bar]')) expect(b.getAttribute('d')).not.toMatch(/NaN|Infinity/);
     });
 
     it('draws a flat base with rounded top (r = min(4, h))', async () => {
       await render({ days: [{ day: 1, value: 100 }, { day: 2, value: 1 }] });
-      expect(bar(1).getAttribute('d')).toMatch(/A 4 4 0 0 1/);
-      expect(bar(2).getAttribute('d')).toMatch(/A 2.32 2.32 0 0 1/);
+      expect(bar(1).getAttribute('d')!.match(/A 4 4 0 0 1/g)!.length).toBe(2);
+      expect(bar(2).getAttribute('d')!.match(/A 2.32 2.32 0 0 1/g)!.length).toBe(2);
       expect(bar(1).getAttribute('d')).toMatch(/^M [\d.]+,98 V /);
+      expect(bar(1).getAttribute('d')).toMatch(/ V 98 Z$/);
+    });
+
+    it('many days: radius shrinks to w/2 and the horizontal segment never goes backwards', async () => {
+      await render({ days: month(200, () => 100) });
+      for (const d of [1, 100, 200]) {
+        const g = geo(d);
+        expect(g.r).toBeCloseTo(1.241, 3);
+        expect(g.hTo).toBeGreaterThanOrEqual(g.arcX);
+        expect(g.xEnd - g.x0).toBeCloseTo(2.482, 3);
+      }
     });
   });
 
@@ -171,6 +217,7 @@ describe('DailyBarChart', () => {
       expect(x(1)).toBeGreaterThanOrEqual(0);
       expect(width(1)).toBe(16);
       expect(x(1)).toBeCloseTo((pitch - 16) / 2, 3);
+      expect(geo(1).hTo).toBeGreaterThanOrEqual(geo(1).arcX);
     });
 
     it('31 days: first bar x is 5.806', async () => {
@@ -195,6 +242,7 @@ describe('DailyBarChart', () => {
         expect(l.getAttribute('text-anchor')).toBe('middle');
         expect(l.getAttribute('y')).toBe('113');
         expect(cls(l)).toEqual(expect.arrayContaining(['fill-text-muted', 'text-[10px]']));
+        expect(l.getAttribute('aria-hidden')).toBe('true');
       }
     });
 
@@ -219,7 +267,9 @@ describe('DailyBarChart', () => {
       const g = group(3);
       expect(g.getAttribute('role')).toBe('button');
       expect(g.getAttribute('tabindex')).toBe('0');
-      expect(cls(g)).toEqual(expect.arrayContaining(['focus-visible:outline-2', 'focus-visible:outline-focus']));
+      expect(cls(g)).toEqual(
+        expect.arrayContaining(['cursor-pointer', 'focus-visible:outline-2', 'focus-visible:outline-focus']),
+      );
       const hit = g.querySelector('[data-hit]')!;
       expect(hit.getAttribute('height')).toBe('98');
       expect(hit.getAttribute('y')).toBe('0');
@@ -282,6 +332,29 @@ describe('DailyBarChart', () => {
       group(10).dispatchEvent(new KeyboardEvent('keydown', { key: ' ', cancelable: true, bubbles: true }));
       await fixture.whenStable();
       expect(fixture.componentInstance.selectedDay()).toBeNull();
+    });
+
+    it('ignores auto-repeat of Enter and Space (no toggle)', async () => {
+      await render({});
+      group(9).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: true, cancelable: true, bubbles: true }));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.selectedDay()).toBeNull();
+      group(9).dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat: true, cancelable: true, bubbles: true }));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.selectedDay()).toBeNull();
+      group(9).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', repeat: false, cancelable: true, bubbles: true }));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.selectedDay()).toBe(9);
+      group(9).dispatchEvent(new KeyboardEvent('keydown', { key: ' ', repeat: false, cancelable: true, bubbles: true }));
+      await fixture.whenStable();
+      expect(fixture.componentInstance.selectedDay()).toBeNull();
+    });
+
+    it('Space with repeat still prevents default scroll', async () => {
+      await render({});
+      const ev = new KeyboardEvent('keydown', { key: ' ', repeat: true, cancelable: true, bubbles: true });
+      group(10).dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(true);
     });
 
     it('reflects dynamic selectedDay and days', async () => {
