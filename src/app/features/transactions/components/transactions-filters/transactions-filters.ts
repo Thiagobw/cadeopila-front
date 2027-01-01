@@ -28,7 +28,7 @@ import type {
   TransactionFilters,
   TransactionStatusFilter,
   TransactionTypeFilter,
-} from '../../transactions.models';
+} from '../../../../shared/models/transaction';
 
 const INVALID_DATE = 'Data inválida';
 const REVERSED_RANGE = 'Fim antes do início';

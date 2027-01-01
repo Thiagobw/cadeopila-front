@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 
 import { Icon } from '../../../../shared/components/atoms/icon/icon';
 import { formatCurrencyBRL } from '../../../../shared/utils/format';
-import type { TransactionsSummary } from '../../transactions.models';
+import type { TransactionsSummary } from '../../../../shared/models/transaction';
 
 // Classes literais completas (nunca concatenadas) para o scanner do Tailwind.
 const chevronBase = 'inline-flex';

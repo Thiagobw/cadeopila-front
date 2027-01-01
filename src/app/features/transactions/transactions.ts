@@ -6,17 +6,13 @@ import { Select } from '../../shared/components/atoms/select/select';
 import { Pagination } from '../../shared/components/molecules/pagination/pagination';
 import { Header } from '../../shared/components/organisms/header/header';
 import { TransactionsTable } from '../../shared/components/organisms/transactions-table/transactions-table';
+import { TRANSACTIONS_MOCK } from '../../shared/mocks/transactions.mock';
+import type { TransactionFilters } from '../../shared/models/transaction';
 import { focusRing } from '../../shared/utils/control-styles';
+import { filterTransactions, summarizeTransactions } from '../../shared/utils/transaction-query';
 import { TransactionsFiltersView } from './components/transactions-filters/transactions-filters';
 import { TransactionsSummaryView } from './components/transactions-summary/transactions-summary';
-import { TRANSACTIONS_MOCK } from './transactions.mock';
-import type { TransactionFilters } from './transactions.models';
-import {
-  DEFAULT_PAGE_SIZE,
-  filterTransactions,
-  paginate,
-  summarizeTransactions,
-} from './transactions.utils';
+import { DEFAULT_PAGE_SIZE, paginate } from './transactions.utils';
 
 // Classes literais completas (nunca concatenadas) para o scanner do Tailwind.
 const eyeButtonClass =
