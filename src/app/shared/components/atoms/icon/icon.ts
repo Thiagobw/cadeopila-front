@@ -62,6 +62,10 @@ const iconPaths = {
     'M8.125 2.70833L4.33333 6.5L8.125 10.2917',
   box:
     'M4.375 2.8125L1.25 4.375V10.625L7.5 13.75L13.75 10.625V4.375L7.5 1.25L4.375 2.8125ZM13.75 4.375L10.625 5.9375M7.5 13.75V7.5M1.25 4.375L7.5 7.5M4.375 2.8125L10.625 5.9375M7.5 7.5L10.625 5.9375',
+  receipt:
+    'M5 5H10M5 7.5H10M5 10H8.125M3.125 1.875L4.375 2.5L5.625 1.875L7.5 2.5L8.75 1.875L10.625 2.5L11.875 1.875V13.125L10.625 12.5L8.75 13.125L7.5 12.5L5.625 13.125L4.375 12.5L3.125 13.125V1.875Z',
+  sliders:
+    'M2.5 3.75H7.5M10 3.75H12.5M7.5 2.5V5M2.5 7.5H4.375M6.875 7.5H12.5M5 6.25V8.75M2.5 11.25H9.375M11.25 11.25H12.5M9.375 10V12.5',
 } as const;
 
 export type IconName = keyof typeof iconPaths;
@@ -91,6 +95,8 @@ const iconNative = {
   download: { box: 15, stroke: 1.125 },
   'chevron-left': { box: 13, stroke: 0.975 },
   box: { box: 15, stroke: 1.125 },
+  receipt: { box: 15, stroke: 1 },
+  sliders: { box: 15, stroke: 1 },
 } as const satisfies Partial<Record<IconName, { box: number; stroke: number }>>;
 
 function nativeMeta(name: IconName): { box: number; stroke: number } | undefined {
