@@ -105,6 +105,23 @@ describe('computeGroupShares (maior resto)', () => {
   it('lista vazia => []', () => {
     expect(computeGroupShares([], [])).toEqual([]);
   });
+
+  it('grupo sem categoria com total > 0: percentBps 0, percent 0, soma 10000', () => {
+    const shares = computeGroupShares([G('essential'), G('debts')], [C('a', 'essential', 100)]);
+    expect(shares.map((s) => s.percentBps)).toEqual([10000, 0]);
+    expect(shares.map((s) => s.percent)).toEqual([100, 0]);
+    expect(shares.reduce((s, x) => s + (x.percentBps ?? 0), 0)).toBe(10000);
+  });
+
+  it('categoria com groupId orfao: fora dos grupos, soma dos bps continua 10000', () => {
+    const groups = [G('essential'), G('debts')];
+    const cats = [C('a', 'essential', 100), C('b', 'debts', 100), C('orfa', 'lifestyle', 50)];
+    const shares = computeGroupShares(groups, cats);
+    expect(shares.map((s) => s.amountCents)).toEqual([100, 100]);
+    expect(shares.map((s) => s.percentBps)).toEqual([5000, 5000]);
+    expect(shares.reduce((s, x) => s + (x.percentBps ?? 0), 0)).toBe(10000);
+    expect(totalExpensesCents(cats)).toBe(250);
+  });
 });
 
 describe('taxas', () => {
@@ -132,6 +149,24 @@ describe('taxas', () => {
     expect(incomeUsedPercent(100, -1)).toBeNull();
     expect(incomeUsedPercent(100, Number.NaN)).toBeNull();
     expect(fixedSharePercent(100, Number.POSITIVE_INFINITY)).toBeNull();
+  });
+
+  it('numerador negativo/NaN/Infinity conta como 0 positivo (nunca -0)', () => {
+    expect(Object.is(incomeUsedPercent(-1, 1000000), 0)).toBe(true);
+    expect(Object.is(fixedSharePercent(-5, 100000), 0)).toBe(true);
+    expect(Object.is(incomeUsedPercent(Number.NaN, 1000), 0)).toBe(true);
+    expect(Object.is(incomeUsedPercent(Number.NEGATIVE_INFINITY, 1000), 0)).toBe(true);
+    expect(Object.is(incomeUsedPercent(0, 1000), 0)).toBe(true);
+  });
+
+  it('sem clamp acima de 100', () => {
+    expect(fixedSharePercent(150, 100)).toBe(150);
+    expect(incomeUsedPercent(2000, 1000)).toBe(200);
+  });
+
+  it('meio-ponto arredonda para cima (half-up)', () => {
+    // 1*10000/20000 = 0.5 bps => Math.round => 1 bps => 0.01
+    expect(incomeUsedPercent(1, 20000)).toBe(0.01);
   });
 
   it('resultCents = depositos - despesas', () => {
@@ -162,6 +197,13 @@ describe('rankReviewable', () => {
     expect(rankReviewable(mock.categories, -3)).toHaveLength(5);
     expect(rankReviewable(mock.categories, Number.NaN)).toHaveLength(5);
     expect(rankReviewable(mock.categories, 1.5)).toHaveLength(5);
+  });
+
+  it('limit Infinity/-Infinity => mesmo resultado do default', () => {
+    const expected = rankReviewable(mock.categories);
+    expect(expected).toHaveLength(5);
+    expect(rankReviewable(mock.categories, Number.POSITIVE_INFINITY)).toEqual(expected);
+    expect(rankReviewable(mock.categories, Number.NEGATIVE_INFINITY)).toEqual(expected);
   });
 
   it('menos de 5 itens e lista vazia', () => {
@@ -238,6 +280,22 @@ describe('buildExpenseAnalysisView', () => {
     expect(v.peakDay).toBe(6);
     expect(v.daysWithExpenses).toHaveLength(13);
     expect(v.monthLabel).toBe('Dezembro de 2026');
+  });
+
+  it('categoria orfa entra em expensesCents mas nao nos grupos', () => {
+    const v = buildExpenseAnalysisView({
+      year: 2026,
+      month: 1,
+      monthLabel: 'Janeiro de 2026',
+      depositsCents: 1000,
+      fixedExpensesCents: 0,
+      groups: [G('essential')],
+      categories: [C('a', 'essential', 100), C('orfa', 'lifestyle', 50)],
+      daily: [],
+    });
+    expect(v.expensesCents).toBe(150);
+    expect(v.groups.map((g) => g.amountCents)).toEqual([100]);
+    expect(v.groups[0].percentBps).toBe(10000);
   });
 
   it('dados vazios/zerados sem NaN', () => {
