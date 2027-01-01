@@ -1,0 +1,55 @@
+@if (rows().length === 0) {
+  <p
+    role="region"
+    [attr.aria-label]="caption()"
+    class="m-0 text-[12px] leading-[16px] text-text-muted"
+  >
+    {{ emptyMessage() }}
+  </p>
+} @else {
+  <table class="w-full table-fixed border-collapse">
+    <caption class="sr-only">{{ caption() }}</caption>
+    <colgroup>
+      <col class="w-[40%]" />
+      <col class="w-[41%]" />
+      <col class="w-[19%]" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col" [class]="headerCell + ' text-left'">NOME</th>
+        <th scope="col" [class]="headerCell + ' text-left'">E-MAIL</th>
+        <th scope="col" [class]="headerCell + ' text-right'">CADASTRO</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.id) {
+        <tr>
+          <th scope="row" [class]="bodyCell + ' text-left font-normal'">
+            <div class="flex min-w-0 items-center gap-[9px]">
+              <app-avatar [initials]="row.initials" [class]="avatarClass(row.avatarTone)" />
+              <span class="min-w-0 text-[12px] leading-[17px] font-semibold text-text-main wrap-anywhere">{{
+                row.displayName
+              }}</span>
+              @if (row.isCurrentUser) {
+                <button type="button" [class]="profileButton" (click)="profileClick.emit(row)">
+                  Meu perfil
+                  <app-icon name="arrow-right-thin" [size]="12.3" aria-hidden="true" />
+                </button>
+              }
+            </div>
+          </th>
+          <td [class]="bodyCell + ' text-[12px] leading-[17px] text-text-muted wrap-anywhere'">
+            {{ row.displayEmail }}
+          </td>
+          <td [class]="bodyCell + ' text-right text-[12px] leading-[17px] text-text-muted'">
+            @if (row.formattedDate) {
+              {{ row.formattedDate }}
+            } @else {
+              <span aria-hidden="true">—</span><span class="sr-only">Não informado</span>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
