@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { formatCurrencyBRL } from '../../../../shared/utils/format';
-import type { TransactionsSummary } from '../../transactions.models';
+import type { TransactionsSummary } from '../../../../shared/models/transaction';
 import { TransactionsSummaryView } from './transactions-summary';
 
 const calibrated: TransactionsSummary = {

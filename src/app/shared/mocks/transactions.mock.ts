@@ -1,5 +1,5 @@
-import type { Transaction, TransactionStatus } from '../../shared/models/transaction';
-import { resolveCategoryIcon } from '../../shared/utils/transaction-category';
+import type { Transaction, TransactionStatus } from '../models/transaction';
+import { resolveCategoryIcon } from '../utils/transaction-category';
 
 function row(
   n: number,

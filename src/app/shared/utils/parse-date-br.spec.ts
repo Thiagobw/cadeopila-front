@@ -1,4 +1,4 @@
-import { parseDateBR } from './transactions.date';
+import { parseDateBR } from './parse-date-br';
 
 describe('parseDateBR', () => {
   it.each([

@@ -5,7 +5,7 @@ import type {
   TransactionFilters,
   TransactionStatusFilter,
   TransactionTypeFilter,
-} from '../../transactions.models';
+} from '../../../../shared/models/transaction';
 import { TransactionsFiltersView } from './transactions-filters';
 
 @Component({
