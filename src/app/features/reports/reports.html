@@ -1,0 +1,116 @@
+<div class="flex flex-col gap-[12px]">
+  <app-header appearance="page" eyebrow="GESTÃO FINANCEIRA" title="Relatórios">
+    <div header-actions class="w-[186px]">
+      <!-- TODO(api): meses disponíveis virão do backend -->
+      <app-select
+        aria-label="Mês de referência"
+        leadingIcon="calendar"
+        [value]="period()"
+        (change)="onPeriodChange($event)"
+      >
+        <!-- [selected]: a opção projetada é criada depois do effect do app-select; sem ele o valor inicial se perde -->
+        @for (o of periodOptions; track o.value) {
+          <option [value]="o.value" [selected]="o.value === period()">{{ o.text }}</option>
+        }
+      </app-select>
+    </div>
+  </app-header>
+
+  <div class="grid grid-cols-[655fr_223fr] items-start gap-[18px]">
+    <section
+      aria-labelledby="reports-export-title"
+      class="flex flex-col gap-[13px] rounded-[14px] border border-border bg-surface p-[20px]"
+    >
+      <div class="flex flex-col gap-[5px]">
+        <h2 id="reports-export-title" class="m-0 text-[20px] leading-[25px] font-semibold text-text-main">Exportar transações</h2>
+        <p class="m-0 text-[13px] leading-[18px] text-text-muted">O arquivo inclui todos os tipos e status do período, em ordem cronológica.</p>
+      </div>
+
+      <div aria-hidden="true" class="h-px bg-surface-dark"></div>
+
+      <div class="grid grid-cols-2 gap-[14px]">
+        <div>
+          <div class="flex flex-col gap-[5px]">
+            <app-label for="reports-from">De</app-label>
+            <div class="relative">
+              <app-input
+                id="reports-from"
+                [formControl]="fromControl"
+                inputmode="numeric"
+                [maxlength]="10"
+                placeholder="dd/mm/aaaa"
+                autocomplete="off"
+                [invalid]="fromMessage() !== null"
+                [aria-describedby]="fromMessage() ? 'reports-from-error' : null"
+                class="pr-[35px]"
+                (beforeinput)="onBeforeInput($event)"
+                (input)="onMaskedInput($event, fromControl)"
+                (focusout)="touch('from')"
+              />
+              <span
+                class="pointer-events-none absolute right-[12.7px] top-1/2 inline-flex -translate-y-1/2 text-secondary"
+                aria-hidden="true"
+              >
+                <app-icon name="calendar" [size]="12.3" />
+              </span>
+            </div>
+          </div>
+          <div aria-live="polite">
+            @if (fromMessage(); as msg) {
+              <p id="reports-from-error" class="mt-[5px] text-[11px] leading-[15px] wrap-anywhere text-negative">{{ msg }}</p>
+            }
+          </div>
+        </div>
+
+        <div>
+          <div class="flex flex-col gap-[5px]">
+            <app-label for="reports-to">Até</app-label>
+            <div class="relative">
+              <app-input
+                id="reports-to"
+                [formControl]="toControl"
+                inputmode="numeric"
+                [maxlength]="10"
+                placeholder="dd/mm/aaaa"
+                autocomplete="off"
+                [invalid]="toMessage() !== null"
+                [aria-describedby]="toMessage() ? 'reports-to-error' : null"
+                class="pr-[35px]"
+                (beforeinput)="onBeforeInput($event)"
+                (input)="onMaskedInput($event, toControl)"
+                (focusout)="touch('to')"
+              />
+              <span
+                class="pointer-events-none absolute right-[12.7px] top-1/2 inline-flex -translate-y-1/2 text-secondary"
+                aria-hidden="true"
+              >
+                <app-icon name="calendar" [size]="12.3" />
+              </span>
+            </div>
+          </div>
+          <div aria-live="polite">
+            @if (toMessage(); as msg) {
+              <p id="reports-to-error" class="mt-[5px] text-[11px] leading-[15px] wrap-anywhere text-negative">{{ msg }}</p>
+            }
+          </div>
+        </div>
+      </div>
+
+      <app-report-format-selector [(format)]="format" />
+
+      <div aria-hidden="true" class="h-px bg-surface-dark"></div>
+
+      <div class="flex justify-end">
+        <app-button class="pl-[12px] pr-[10px] gap-[7px]" [disabled]="!canDownload()" (click)="onDownload()">
+          <app-icon name="download" [size]="15" aria-hidden="true" />
+          Baixar relatório
+        </app-button>
+      </div>
+    </section>
+
+    <div class="flex min-w-0 flex-col gap-[14px]">
+      <app-report-content-summary [counts]="counts()" />
+      <app-report-privacy-notice />
+    </div>
+  </div>
+</div>
