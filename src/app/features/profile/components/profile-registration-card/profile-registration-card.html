@@ -1,0 +1,53 @@
+<section
+  aria-labelledby="profile-registration-title"
+  class="flex flex-col gap-[13px] rounded-[12px] border border-border bg-surface p-[20px]"
+>
+  <div class="flex items-center gap-[8px]">
+    <app-icon name="id-card" [size]="15" aria-hidden="true" class="text-secondary" />
+    <h2
+      id="profile-registration-title"
+      class="m-0 text-[10px] leading-[14px] font-semibold tracking-[0.13em] text-secondary"
+    >
+      MEU CADASTRO
+    </h2>
+  </div>
+
+  <div class="flex items-center gap-[10px]">
+    <app-avatar [name]="profile().fullName" class="size-[34px] bg-text-main text-surface" />
+    <p class="m-0 text-[17px] leading-[24px] font-semibold text-text-main wrap-anywhere">
+      {{ profile().fullName }}
+    </p>
+  </div>
+
+  <div class="flex flex-col gap-[5px] rounded-[8px] bg-background px-[8px] py-[10px]">
+    <div class="flex items-center justify-between">
+      <span class="text-[12px] leading-[17px] font-semibold text-text-main">ID do cadastro</span>
+      <div class="flex items-center gap-[8px]">
+        <span aria-live="polite" class="text-[12px] leading-[17px] text-text-muted">{{
+          copied() ? 'Copiado' : ''
+        }}</span>
+        <button
+          type="button"
+          [class]="
+            'inline-flex min-h-[24px] min-w-[24px] cursor-pointer items-center gap-[5px] rounded-lg text-[12px] leading-[17px] font-semibold text-secondary ' +
+            focusRing
+          "
+          (click)="copyId()"
+        >
+          <app-icon name="copy" [size]="15" aria-hidden="true" />
+          Copiar
+        </button>
+      </div>
+    </div>
+    <p class="m-0 text-[10.5px] leading-[15px] text-text-muted wrap-anywhere">{{ profile().id }}</p>
+  </div>
+
+  <div class="flex items-center justify-between text-[12px] leading-[17px]">
+    <span class="text-text-muted">Cadastro</span>
+    <span class="font-semibold text-text-main">{{ createdAt() }}</span>
+  </div>
+  <div class="flex items-center justify-between text-[12px] leading-[17px]">
+    <span class="text-text-muted">Atualização</span>
+    <span class="font-semibold text-text-main">{{ updatedAt() }}</span>
+  </div>
+</section>
