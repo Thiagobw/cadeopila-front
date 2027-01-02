@@ -3,17 +3,35 @@
     {{ label() }}
   </app-label>
 
-  <app-input
-    [id]="inputId()"
-    [type]="type()"
-    [formControl]="control()"
-    [name]="name() ?? undefined"
-    [placeholder]="placeholder() ?? ''"
-    [autocomplete]="autocomplete() ?? undefined"
-    [aria-describedby]="describedBy()"
-    [invalid]="!!errorText()"
-    [class]="inputClass()"
-  />
+  <div class="relative">
+    <app-input
+      [id]="inputId()"
+      [type]="effectiveType()"
+      [formControl]="control()"
+      [name]="name() ?? undefined"
+      [placeholder]="placeholder() ?? ''"
+      [autocomplete]="autocomplete() ?? undefined"
+      [aria-describedby]="describedBy()"
+      [invalid]="!!errorText()"
+      [class]="inputClass()"
+    />
+
+    @if (showToggle()) {
+      <button
+        type="button"
+        [class]="toggleClass()"
+        aria-label="Mostrar senha"
+        [attr.aria-pressed]="passwordVisible()"
+        [attr.aria-controls]="inputId()"
+        [disabled]="controlDisabled()"
+        (click)="toggleVisibility()"
+      >
+        <span aria-hidden="true">
+          <app-icon [name]="passwordVisible() ? 'eye-off' : 'eye'" [size]="13.53" />
+        </span>
+      </button>
+    }
+  </div>
 
   @if (hintText(); as message) {
     <p [id]="hintId()" [class]="messageClass()">
