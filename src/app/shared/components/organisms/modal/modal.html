@@ -1,0 +1,32 @@
+<dialog
+  #dialog
+  [class]="dialogClass()"
+  [attr.aria-labelledby]="titleId"
+  (cancel)="onCancel($event)"
+  (close)="onNativeClose()"
+  (mousedown)="onPointerDown($event)"
+  (click)="onClick($event)"
+>
+  <div [class]="wrapperClass()">
+    <div class="flex items-center justify-between gap-3 px-[22px] pt-[20px] pb-[14px]">
+      <h2 [id]="titleId" class="min-w-0 text-[18px] leading-[26px] font-semibold text-text-main wrap-anywhere">{{ heading() }}</h2>
+      @if (showCloseButton()) {
+        <button
+          data-close
+          type="button"
+          class="flex min-h-[28px] min-w-[28px] shrink-0 cursor-pointer items-center justify-center text-secondary {{ focusRing }}"
+          [attr.aria-label]="closeLabel()"
+          (click)="onCloseButton()"
+        >
+          <app-icon name="x" [size]="12" aria-hidden="true" />
+        </button>
+      }
+    </div>
+    <div data-body [class]="bodyClass()"><ng-content /></div>
+    @if (footer()) {
+      <footer class="border-t border-text-main px-[22px] pt-[14px] pb-[22px]">
+        <ng-content select="[appModalFooter]" />
+      </footer>
+    }
+  </div>
+</dialog>
