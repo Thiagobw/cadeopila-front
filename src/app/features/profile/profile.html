@@ -1,0 +1,13 @@
+<div class="flex flex-col gap-[22px]">
+  <app-header appearance="page" eyebrow="MINHA CONTA" title="Meu perfil" />
+
+  <div class="grid grid-cols-[minmax(0,1fr)_276px] items-start gap-[18px]">
+    <div class="min-w-0">
+      <app-profile-personal-card [profile]="profile" />
+    </div>
+    <div class="flex flex-col gap-[16px]">
+      <app-profile-registration-card [profile]="profile" />
+      <app-profile-delete-card />
+    </div>
+  </div>
+</div>
