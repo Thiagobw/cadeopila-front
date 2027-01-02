@@ -119,6 +119,25 @@ describe('app routes', () => {
     ]);
   });
 
+  it('renders /perfil under the main layout', async () => {
+    await harness.navigateByUrl('/perfil');
+    const el = harness.routeNativeElement as HTMLElement;
+    expect(router.url).toBe('/perfil');
+    expect(el.querySelector('app-main-layout app-profile')).not.toBeNull();
+    expect(el.querySelector('app-public-layout')).toBeNull();
+  });
+
+  it('titles /perfil "Meu perfil" with a home breadcrumb', async () => {
+    await harness.navigateByUrl('/perfil');
+    let route = TestBed.inject(Router).routerState.snapshot.root;
+    while (route.firstChild) route = route.firstChild;
+    expect(route.title).toBe('Meu perfil');
+    expect(route.data['breadcrumb']).toEqual([
+      { label: 'Início', route: '/dashboard', icon: 'home' },
+      { label: 'Meu perfil' },
+    ]);
+  });
+
   it('keeps /auth/login routable', async () => {
     await harness.navigateByUrl('/auth/login');
     expect(router.url).toBe('/auth/login');
