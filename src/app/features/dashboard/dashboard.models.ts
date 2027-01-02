@@ -43,6 +43,15 @@ export interface ExpenseBreakdownItem {
   readonly tone: 'primary' | 'secondary' | 'accent' | 'dark';
 }
 
+export interface AccountLimits {
+  /** Limite por saida, em reais. */
+  readonly perOutgoing: number;
+  /** Limite diario de saidas, em reais. */
+  readonly daily: number;
+  /** Valor ja utilizado hoje em saidas, em reais. */
+  readonly usedToday: number;
+}
+
 export interface DashboardOverview {
   readonly monthOptions: readonly SelectOption[];
   readonly periodOptions: readonly SelectOption[];
@@ -50,4 +59,5 @@ export interface DashboardOverview {
   readonly cashFlow: CashFlow;
   readonly expenses: readonly ExpenseBreakdownItem[];
   readonly transactions: readonly Transaction[];
+  readonly limits: AccountLimits;
 }

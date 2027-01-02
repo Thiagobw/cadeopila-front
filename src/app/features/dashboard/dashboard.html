@@ -32,6 +32,7 @@
       />
       <app-icon stat-card-title-end name="eye" [size]="13.53" aria-hidden="true" />
       <button
+        #limitsTrigger
         stat-card-footer
         type="button"
         class="inline-flex cursor-pointer items-center gap-[4.92px] text-[13px] leading-[18px] font-semibold text-primary"
@@ -142,3 +143,11 @@
     </div>
   </section>
 </div>
+
+@if (limitsModalOpen()) {
+  <app-balance-limits-modal
+    [balance]="overview.summary.balance.amount"
+    [limits]="overview.limits"
+    (dismissed)="closeLimits()"
+  />
+}

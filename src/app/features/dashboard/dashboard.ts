@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { Button } from '../../shared/components/atoms/button/button';
 import { Icon } from '../../shared/components/atoms/icon/icon';
@@ -11,12 +20,14 @@ import { DonutChart } from '../../shared/components/organisms/donut-chart/donut-
 import { GroupedBarChart } from '../../shared/components/organisms/grouped-bar-chart/grouped-bar-chart';
 import { Header } from '../../shared/components/organisms/header/header';
 import { formatCurrencyBRL, formatPercent } from '../../shared/utils/format';
+import { BalanceLimitsModal } from './components/balance-limits-modal/balance-limits-modal';
 import { RecentTransactions } from './components/recent-transactions/recent-transactions';
 import { DASHBOARD_OVERVIEW_MOCK } from './dashboard.mock';
 
 @Component({
   selector: 'app-dashboard',
   imports: [
+    BalanceLimitsModal,
     Button,
     CardHeader,
     DonutChart,
@@ -47,8 +58,19 @@ export class Dashboard {
     // TODO(api): ainda sem destino/rota
   }
 
+  protected readonly limitsModalOpen = signal(false);
+
+  private readonly injector = inject(Injector);
+  private readonly limitsTrigger = viewChild<ElementRef<HTMLButtonElement>>('limitsTrigger');
+
   onViewLimits(): void {
-    // TODO(api): ainda sem destino/rota
+    this.limitsModalOpen.set(true);
+  }
+
+  protected closeLimits(): void {
+    this.limitsModalOpen.set(false);
+    // O <dialog> sai do DOM junto com o @if, entao o foco volta ao gatilho de forma explicita.
+    afterNextRender(() => this.limitsTrigger()?.nativeElement.focus(), { injector: this.injector });
   }
 
   onViewAllTransactions(): void {

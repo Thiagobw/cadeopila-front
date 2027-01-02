@@ -43,4 +43,6 @@ export const DASHBOARD_OVERVIEW_MOCK: DashboardOverview = {
     { id: 'tx-4', description: 'Restaurante Sabor', category: 'Lazer', date: '2026-12-29', amount: -146.7, status: 'approved', icon: 'cinema' },
     { id: 'tx-5', description: 'Cinema', category: 'Lazer', date: '2026-12-28', amount: -58, status: 'approved', icon: 'cinema' },
   ],
+  // TODO(api): limites reais da conta virao do backend.
+  limits: { perOutgoing: 5000, daily: 8000, usedToday: 248.9 },
 };
