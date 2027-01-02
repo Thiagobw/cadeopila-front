@@ -1,0 +1,24 @@
+<section
+  aria-labelledby="profile-delete-title"
+  class="flex flex-col gap-[12px] rounded-[14px] border border-border bg-surface p-[20px]"
+>
+  <div class="flex flex-col gap-[5px]">
+    <h2 id="profile-delete-title" class="m-0 text-[19px] leading-[24px] font-semibold text-text-main">
+      Excluir cadastro
+    </h2>
+    <p class="m-0 text-[13px] leading-[19px] text-text-muted">
+      Esta ação é permanente e encerra o acesso ao perfil.
+    </p>
+  </div>
+  <button
+    type="button"
+    [class]="
+      'inline-flex h-[39px] w-[192px] cursor-pointer items-center gap-[6px] rounded-lg border border-danger bg-surface pl-[10px] pr-[6px] text-[13px] leading-[18px] font-semibold text-negative ' +
+      focusRing
+    "
+    (click)="onDelete()"
+  >
+    <app-icon name="trash" [size]="16" aria-hidden="true" />
+    Excluir meu cadastro
+  </button>
+</section>

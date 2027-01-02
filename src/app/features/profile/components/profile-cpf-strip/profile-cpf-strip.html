@@ -1,0 +1,8 @@
+<div class="flex items-center justify-between rounded-[8px] bg-background p-[10px]">
+  <div class="flex items-center gap-[9px]">
+    <app-icon name="lock" [size]="15" aria-hidden="true" class="text-secondary" />
+    <span class="text-[12px] leading-[17px] text-text-muted">CPF</span>
+    <span class="text-[13px] leading-[19px] font-semibold text-text-main">{{ maskedCpf() }}</span>
+  </div>
+  <span class="text-[11px] leading-[16px] text-text-muted">Não editável</span>
+</div>
