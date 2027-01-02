@@ -130,8 +130,10 @@ describe('Dashboard', () => {
       expect(text(btn)).toBe('Ver limites');
       expect(btn.type).toBe('button');
       expect(btn.className).toContain('text-primary');
-      expect(() => btn.click()).not.toThrow();
+      btn.click();
       expect(spy).toHaveBeenCalledTimes(1);
+      fixture.detectChanges();
+      expect(one('app-balance-limits-modal')).toBeTruthy();
     });
 
     it('depositos e saidas: trend-delta e sparkline', () => {
@@ -245,6 +247,83 @@ describe('Dashboard', () => {
       expect(btn.querySelector('svg')).not.toBeNull();
       expect(() => btn.click()).not.toThrow();
       expect(spy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('modal de saldo e limites', () => {
+    const limitsButton = () => button('Ver limites');
+    const dialog = () => root.querySelector('dialog');
+    const modal = () => root.querySelector('app-balance-limits-modal');
+
+    async function settle(): Promise<void> {
+      fixture.detectChanges();
+      await fixture.whenStable();
+    }
+    async function openModal(): Promise<void> {
+      limitsButton().click();
+      await settle();
+    }
+
+    const closers: Record<string, () => void> = {
+      X: () => one<HTMLButtonElement>('dialog button[data-close]').click(),
+      Escape: () => {
+        dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      },
+      backdrop: () => {
+        dialog()!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        dialog()!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      },
+    };
+
+    // foco so e observavel em document.activeElement com o host anexado ao documento
+    beforeEach(() => {
+      document.body.appendChild(root);
+    });
+    afterEach(() => {
+      document.body.removeChild(root);
+    });
+
+    it('inicia fechado, sem modal nem dialog', () => {
+      expect(modal()).toBeNull();
+      expect(dialog()).toBeNull();
+    });
+
+    it('"Ver limites" monta o modal com dialog aberto', async () => {
+      await openModal();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
+      expect(text(one('dialog h2'))).toBe('Saldo e limites');
+    });
+
+    it('recebe saldo e limites do mock', async () => {
+      await openModal();
+      expect(all('dialog dd').map(text)).toEqual([
+        `R$${NBSP}12.450,90`,
+        `R$${NBSP}5.000,00`,
+        `R$${NBSP}8.000,00`,
+        `R$${NBSP}7.751,10`,
+      ]);
+    });
+
+    for (const [name, close] of Object.entries(closers)) {
+      it(`fechar via ${name} desmonta o modal e devolve o foco ao "Ver limites"`, async () => {
+        await openModal();
+        close();
+        await settle();
+        expect(modal()).toBeNull();
+        expect(dialog()).toBeNull();
+        expect(document.activeElement).toBe(limitsButton());
+      });
+    }
+
+    it('reabre depois de fechar', async () => {
+      await openModal();
+      closers['X']();
+      await settle();
+      expect(modal()).toBeNull();
+      await openModal();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
     });
   });
 

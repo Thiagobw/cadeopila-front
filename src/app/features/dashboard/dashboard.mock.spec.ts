@@ -39,4 +39,8 @@ describe('DASHBOARD_OVERVIEW_MOCK', () => {
       date: '2026-12-30', amount: -248.9, status: 'approved', icon: 'cart',
     });
   });
+
+  it('limites da conta em reais', () => {
+    expect(mock.limits).toEqual({ perOutgoing: 5000, daily: 8000, usedToday: 248.9 });
+  });
 });

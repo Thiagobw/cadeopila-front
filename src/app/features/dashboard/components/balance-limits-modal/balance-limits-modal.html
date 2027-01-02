@@ -1,0 +1,16 @@
+<app-modal
+  heading="Saldo e limites"
+  size="small"
+  [open]="true"
+  [closeOnBackdrop]="true"
+  [closeOnEscape]="true"
+  (closed)="dismissed.emit()"
+>
+  <div class="flex flex-col gap-[14px]">
+    <p class="text-[13px] leading-[19px] text-text-muted">Posição atual da conta</p>
+    <p class="text-[13px] leading-[19px] text-text-muted">
+      Inclui transferências recebidas. O resultado do mês considera apenas depósitos e saídas aprovadas.
+    </p>
+    <app-statement-list [rows]="rows()" />
+  </div>
+</app-modal>
