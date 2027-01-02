@@ -6,18 +6,19 @@ import { merge } from 'rxjs';
 import { Button } from '../../../../shared/components/atoms/button/button';
 import { Icon } from '../../../../shared/components/atoms/icon/icon';
 import { TextField } from '../../../../shared/components/molecules/text-field/text-field';
-import type { UserProfile } from '../../profile.models';
 import {
-  PROFILE_PASSWORD_MAX_LENGTH,
-  PROFILE_PASSWORD_MIN_LENGTH,
-  newPasswordsMatch,
-  profileNameValidator,
-  profilePasswordLengthValidator,
-} from '../../profile.utils';
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  passwordLengthValidator,
+  passwordsMatchValidator,
+} from '../../../../shared/utils/password-validators';
+import type { UserProfile } from '../../profile.models';
+import { profileNameValidator } from '../../profile.utils';
 import { ChangePassword } from '../change-password/change-password';
 import { ProfileCpfStrip } from '../profile-cpf-strip/profile-cpf-strip';
 
-const PASSWORD_LENGTH_MESSAGE = `A senha deve ter de ${PROFILE_PASSWORD_MIN_LENGTH} a ${PROFILE_PASSWORD_MAX_LENGTH} caracteres.`;
+const PASSWORD_LENGTH_MESSAGE = `A senha deve ter de ${PASSWORD_MIN_LENGTH} a ${PASSWORD_MAX_LENGTH} caracteres.`;
+const newPasswordsMatch = passwordsMatchValidator('newPassword', 'confirmNewPassword');
 const EMPTY_PASSWORDS = { newPassword: '', confirmNewPassword: '' } as const;
 
 /** Cartão "Dados pessoais": nome, e-mail, CPF (somente leitura) e troca opcional de senha. */
@@ -52,7 +53,7 @@ export class ProfilePersonalCard implements OnInit {
       {
         newPassword: new FormControl('', {
           nonNullable: true,
-          validators: [Validators.required, profilePasswordLengthValidator],
+          validators: [Validators.required, passwordLengthValidator],
         }),
         confirmNewPassword: new FormControl('', {
           nonNullable: true,

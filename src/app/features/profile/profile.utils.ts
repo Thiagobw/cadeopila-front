@@ -9,9 +9,6 @@ import { formatDateBR } from '../../shared/utils/format';
  * direto, como `signup-form.ts` e `login-form.ts`.
  */
 
-export const PROFILE_PASSWORD_MIN_LENGTH = 8;
-export const PROFILE_PASSWORD_MAX_LENGTH = 72;
-
 const EM_DASH = '—';
 
 /**
@@ -25,42 +22,6 @@ export const profileNameValidator: ValidatorFn = (
   const value = control.value;
   if (typeof value !== 'string' || value === '') return null;
   return value.trim() === '' ? { nameBlank: true } : null;
-};
-
-/**
- * Valida o tamanho da senha (8 a 72). Vazio/null retorna `null` (campo opcional; o form decide
- * exigir ou nao quando a secao esta expandida).
- * Usa `value.length` (UTF-16), a mesma semantica de `Validators.minLength/maxLength`.
- * Sem `trim`: espacos contam como caracteres da senha.
- */
-export const profilePasswordLengthValidator: ValidatorFn = (
-  control: AbstractControl,
-): ValidationErrors | null => {
-  const value = control.value;
-  if (typeof value !== 'string' || value === '') return null;
-  const actualLength = value.length;
-  if (actualLength < PROFILE_PASSWORD_MIN_LENGTH || actualLength > PROFILE_PASSWORD_MAX_LENGTH) {
-    return {
-      passwordLength: {
-        min: PROFILE_PASSWORD_MIN_LENGTH,
-        max: PROFILE_PASSWORD_MAX_LENGTH,
-        actualLength,
-      },
-    };
-  }
-  return null;
-};
-
-/**
- * Validador de grupo: nova senha e confirmacao devem coincidir.
- * O FormGroup deve ter os controles `newPassword` e `confirmNewPassword`.
- * Retorna `null` se algum estiver vazio ou ausente (os validadores de cada campo ja tratam vazios).
- */
-export const newPasswordsMatch: ValidatorFn = (group: AbstractControl): ValidationErrors | null => {
-  const newPassword = group.get('newPassword')?.value;
-  const confirm = group.get('confirmNewPassword')?.value;
-  if (!newPassword || !confirm) return null;
-  return newPassword === confirm ? null : { passwordMismatch: true };
 };
 
 /**
