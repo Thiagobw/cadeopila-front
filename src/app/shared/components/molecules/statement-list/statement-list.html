@@ -1,0 +1,9 @@
+<dl>
+  <!-- Labels are unique by contract within a statement, so `label` is a stable track key. -->
+  @for (row of rows(); track row.label) {
+    <div class="flex items-center justify-between gap-4 border-b border-border py-[10px] text-[13px] leading-[19px]">
+      <dt class="min-w-0 text-text-muted wrap-anywhere">{{ row.label }}</dt>
+      <dd class="min-w-0 text-right font-semibold text-text-main tabular-nums wrap-anywhere">{{ row.value }}</dd>
+    </div>
+  }
+</dl>

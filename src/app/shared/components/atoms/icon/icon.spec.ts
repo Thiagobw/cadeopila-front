@@ -334,4 +334,49 @@ describe('Icon', () => {
     const d = (await render('docs'))!.querySelector('path')!.getAttribute('d');
     expect(d).toBe('M14 6V5.333L10.667 2H6V13.333H14V6ZM10.667 2V6H14M4 4.667H2V14.667H11.333');
   });
+
+  // Modal foundation: "x" close icon on a 12px native grid.
+  describe('x icon', () => {
+    it('renders "x" with the exact path, 12px viewBox, stroke 1.05, currentColor and round caps', async () => {
+      const svg = await render('x' as IconName);
+      expect(svg).toBeTruthy();
+      expect(svg!.getAttribute('viewBox')).toBe('0 0 12 12');
+      expect(svg!.getAttribute('fill')).toBe('none');
+      expect(svg!.getAttribute('aria-hidden')).toBe('true');
+      const path = svg!.querySelector('path')!;
+      expect(path.getAttribute('d')).toBe('M2.25 2.25L9.75 9.75M9.75 2.25L2.25 9.75');
+      expect(path.getAttribute('stroke-width')).toBe('1.05');
+      expect(path.getAttribute('stroke')).toBe('currentColor');
+      expect(path.getAttribute('stroke-linecap')).toBe('round');
+      expect(path.getAttribute('stroke-linejoin')).toBe('round');
+      expect(svg!.outerHTML).not.toMatch(/#[0-9a-fA-F]{3,8}/);
+    });
+
+    it('exposes role=img for "x" when a label is provided', async () => {
+      const svg = await render('x' as IconName, 'Fechar');
+      expect(svg!.getAttribute('role')).toBe('img');
+      expect(svg!.getAttribute('aria-label')).toBe('Fechar');
+      expect(svg!.getAttribute('aria-hidden')).toBeNull();
+    });
+  });
+
+  // Non-regression guard: the 44 icons that existed before "x" are all still rendered.
+  it('still renders all 44 pre-existing icons with a non-empty path', async () => {
+    const all44: IconName[] = [
+      'arrow-right', 'chevron-down', 'chevron-right', 'check', 'info', 'folder', 'users', 'plus', 'minus',
+      'chart', 'wallet', 'target', 'home', 'calendar', 'eye', 'swap', 'pie', 'docs', 'user', 'exit',
+      'arrow-in', 'arrow-out', 'trend-up', 'trend-down', 'arrow-up-right', 'cart', 'car', 'cinema',
+      'briefcase', 'download', 'chevron-left', 'box', 'receipt', 'sliders', 'upload', 'user-plus',
+      'shield-check', 'arrow-right-thin', 'lock', 'key', 'id-card', 'copy', 'trash', 'eye-off',
+    ];
+    expect(all44.length).toBe(44);
+    expect(new Set(all44).size).toBe(44);
+    for (const name of all44) {
+      const d = (await render(name))!.querySelector('path')?.getAttribute('d');
+      expect(d && d.length > 0, name).toBe(true);
+    }
+    const download = (await render('download'))!;
+    expect(download.getAttribute('viewBox')).toBe('0 0 15 15');
+    expect(download.querySelector('path')!.getAttribute('stroke-width')).toBe('1.125');
+  });
 });
