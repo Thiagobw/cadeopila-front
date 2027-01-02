@@ -4,7 +4,10 @@
   [attr.aria-labelledby]="titleId"
   (cancel)="onCancel($event)"
   (close)="onNativeClose()"
+  (keydown.escape)="onEscapeKey($event)"
+  (focusin)="onFocusIn($event)"
   (mousedown)="onPointerDown($event)"
+  (mouseup)="onPointerUp($event)"
   (click)="onClick($event)"
 >
   <div [class]="wrapperClass()">
