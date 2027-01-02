@@ -88,6 +88,7 @@ const iconPaths = {
   // eye-off: DERIVADO do eye (fora do Figma) = path do eye + diagonal de corte.
   'eye-off':
     'M1.127 6.765C3.382 2.255 10.147 2.255 12.402 6.765C10.147 11.274 3.382 11.274 1.127 6.765ZM6.765 8.456C7.213 8.456 7.643 8.278 7.96 7.96C8.278 7.643 8.456 7.213 8.456 6.765C8.456 6.316 8.278 5.886 7.96 5.569C7.643 5.252 7.213 5.073 6.765 5.073C6.316 5.073 5.886 5.252 5.569 5.569C5.252 5.886 5.073 6.316 5.073 6.765C5.073 7.213 5.252 7.643 5.569 7.96C5.886 8.278 6.316 8.456 6.765 8.456ZM2.25 2.25L11.28 11.28',
+  x: 'M2.25 2.25L9.75 9.75M9.75 2.25L2.25 9.75',
 } as const;
 
 export type IconName = keyof typeof iconPaths;
@@ -130,6 +131,7 @@ const iconNative = {
   copy: { box: 15, stroke: 1.0625 },
   trash: { box: 16, stroke: 1.2 },
   'eye-off': { box: 13.5292, stroke: 1.0147 },
+  x: { box: 12, stroke: 1.05 },
 } as const satisfies Partial<Record<IconName, { box: number; stroke: number }>>;
 
 function nativeMeta(name: IconName): { box: number; stroke: number } | undefined {
