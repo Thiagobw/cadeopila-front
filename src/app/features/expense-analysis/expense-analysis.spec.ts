@@ -225,4 +225,82 @@ describe('ExpenseAnalysis page', () => {
       expect(new Set(ids).size).toBe(ids.length);
     });
   });
+
+  describe('modal "Resultado do mês"', () => {
+    const trigger = () => button('Como é calculado');
+    const dialog = () => q<HTMLDialogElement>('dialog');
+    const modal = () => q('app-month-result-modal');
+
+    async function openModal() {
+      trigger().click();
+      await settle();
+    }
+
+    const closers: Record<string, () => void> = {
+      X: () => q<HTMLButtonElement>('dialog button[data-close]')!.click(),
+      Escape: () => {
+        dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      },
+      backdrop: () => {
+        dialog()!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        dialog()!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      },
+    };
+
+    // foco so e observavel em document.activeElement com o host anexado ao documento
+    beforeEach(() => {
+      document.body.appendChild(el);
+    });
+    afterEach(() => {
+      document.body.removeChild(el);
+    });
+
+    it('inicia fechado, sem modal nem dialog', () => {
+      expect(modal()).toBeNull();
+      expect(dialog()).toBeNull();
+    });
+
+    it('"Como é calculado" monta o modal com dialog aberto e os numeros da pagina', async () => {
+      await openModal();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
+      expect(norm(q('dialog h2')!.textContent)).toBe('Resultado do mês');
+      expect(qa('dialog dd').map((d) => norm(d.textContent))).toEqual([
+        'R$ 9.980,00',
+        'R$ 5.280,00',
+        'R$ 4.700,00',
+      ]);
+    });
+
+    it('o modal fica fora do container raiz e nao adiciona sections', async () => {
+      await openModal();
+      expect(qa('section[aria-labelledby]').length).toBe(6);
+      expect(modal()!.parentElement).toBe(el);
+    });
+
+    for (const [name, close] of Object.entries(closers)) {
+      it(`fechar via ${name} desmonta o modal e devolve o foco ao "Como é calculado"`, async () => {
+        await openModal();
+        close();
+        await settle();
+        expect(modal()).toBeNull();
+        expect(dialog()).toBeNull();
+        expect(document.activeElement).toBe(trigger());
+      });
+    }
+
+    it('reabre depois de fechar', async () => {
+      await openModal();
+      closers['X']();
+      await settle();
+      expect(modal()).toBeNull();
+      await openModal();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
+    });
+
+    it('"Simular" continua presente', () => {
+      expect(button('Simular')).toBeTruthy();
+    });
+  });
 });

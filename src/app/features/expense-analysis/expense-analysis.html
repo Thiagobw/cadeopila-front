@@ -42,7 +42,12 @@
         {{ brl(view.resultCents) }}
       </p>
       <div class="relative">
-        <button type="button" [class]="howCalculatedClass" (click)="onHowCalculated()">
+        <button
+          #howCalculatedTrigger
+          type="button"
+          [class]="howCalculatedClass"
+          (click)="onHowCalculated()"
+        >
           Como é calculado
           <app-icon name="arrow-right" [size]="11.07" aria-hidden="true" />
         </button>
@@ -192,3 +197,12 @@
     </div>
   </section>
 </div>
+
+@if (monthResultModalOpen()) {
+  <app-month-result-modal
+    [depositsCents]="view.depositsCents"
+    [expensesCents]="view.expensesCents"
+    [resultCents]="view.resultCents"
+    (dismissed)="closeMonthResult()"
+  />
+}
