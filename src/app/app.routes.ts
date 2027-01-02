@@ -81,6 +81,17 @@ export const routes: Routes = [
         path: 'usuarios',
         loadChildren: () => import('./features/users/users.routes').then(m => m.USERS_ROUTES),
       },
+      {
+        path: 'perfil',
+        title: 'Meu perfil',
+        data: {
+          breadcrumb: [
+            { label: 'Início', route: '/dashboard', icon: 'home' },
+            { label: 'Meu perfil' },
+          ],
+        },
+        loadComponent: () => import('./features/profile/profile').then(m => m.Profile),
+      },
     ],
   },
 
