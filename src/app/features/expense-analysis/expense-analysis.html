@@ -121,7 +121,7 @@
     >
       <div class="flex h-[29px] items-center justify-between">
         <h2 id="expense-analysis-review-title" class="text-[18px] leading-[24px] font-semibold text-text-main">Onde revisar gastos</h2>
-        <button type="button" [class]="simulateClass" (click)="onSimulate()">
+        <button #simulateTrigger type="button" [class]="simulateClass" (click)="onSimulate()">
           <app-icon name="sliders" [size]="15" aria-hidden="true" />
           Simular
         </button>
@@ -204,5 +204,13 @@
     [expensesCents]="view.expensesCents"
     [resultCents]="view.resultCents"
     (dismissed)="closeMonthResult()"
+  />
+}
+
+@if (simulateModalOpen()) {
+  <app-simulate-reduction-modal
+    [currentResultCents]="view.resultCents"
+    [items]="view.ranking"
+    (dismissed)="closeSimulate()"
   />
 }

@@ -18,6 +18,7 @@ import { Header } from '../../shared/components/organisms/header/header';
 import { focusRing } from '../../shared/utils/control-styles';
 import { formatCurrencyBRL, formatPercent } from '../../shared/utils/format';
 import { MonthResultModal } from './components/month-result-modal/month-result-modal';
+import { SimulateReductionModal } from './components/simulate-reduction-modal/simulate-reduction-modal';
 import { EXPENSE_ANALYSIS_MOCK } from './expense-analysis.mock';
 import { buildExpenseAnalysisView } from './expense-analysis.utils';
 
@@ -41,7 +42,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
 @Component({
   selector: 'app-expense-analysis',
-  imports: [DailyBarChart, Header, Icon, MonthResultModal, Select, ShareRow],
+  imports: [DailyBarChart, Header, Icon, MonthResultModal, Select, ShareRow, SimulateReductionModal],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expense-analysis.html',
   styleUrl: './expense-analysis.css',
@@ -60,10 +61,12 @@ export class ExpenseAnalysis {
   protected readonly view = buildExpenseAnalysisView(this.data);
   protected readonly selectedDay = signal<number | null>(this.view.peakDay);
   protected readonly monthResultModalOpen = signal(false);
+  protected readonly simulateModalOpen = signal(false);
 
   private readonly injector = inject(Injector);
   private readonly howCalculatedTrigger =
     viewChild<ElementRef<HTMLButtonElement>>('howCalculatedTrigger');
+  private readonly simulateTrigger = viewChild<ElementRef<HTMLButtonElement>>('simulateTrigger');
 
   protected readonly chartLabel = 'Saídas por dia em dezembro de 2026';
 
@@ -139,7 +142,15 @@ export class ExpenseAnalysis {
   }
 
   protected onSimulate(): void {
-    // TODO(api): simulador de cortes
+    this.simulateModalOpen.set(true);
+  }
+
+  protected closeSimulate(): void {
+    this.simulateModalOpen.set(false);
+    // Mesmo motivo do modal anterior: o <dialog> sai do DOM com o @if, entao o foco volta ao gatilho.
+    afterNextRender(() => this.simulateTrigger()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected onViewApprovedOfDay(): void {
