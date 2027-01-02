@@ -1,0 +1,65 @@
+<section
+  aria-labelledby="profile-personal-title"
+  class="flex min-w-0 flex-col gap-[15px] rounded-[14px] border border-border bg-surface p-[20px]"
+>
+  <!--
+    Cabeçalho local (sem app-card-header): o app-card-header não expõe `id` no título, o que
+    impede o aria-labelledby, e usa espaçamento/entrelinha diferentes do Figma (gap 5, 13/19).
+  -->
+  <div class="flex flex-col gap-[5px]">
+    <h2 id="profile-personal-title" class="m-0 text-[20px] leading-[25px] font-semibold text-text-main">
+      Dados pessoais
+    </h2>
+    <p class="m-0 text-[13px] leading-[19px] text-text-muted wrap-anywhere">
+      Ao mudar seu e-mail ou senha, você precisará entrar novamente.
+    </p>
+  </div>
+
+  <div aria-hidden="true" class="h-px w-full bg-text-main"></div>
+
+  <form novalidate [formGroup]="form" (ngSubmit)="submit()" class="flex flex-col gap-[15px]">
+    <div class="flex flex-col gap-[15px]">
+      <app-text-field
+        fieldId="profile-name"
+        label="Nome completo"
+        name="fullName"
+        autocomplete="name"
+        [control]="fields.fullName"
+        [error]="errors().fullName"
+      />
+      <app-text-field
+        fieldId="profile-email"
+        label="E-mail"
+        type="email"
+        name="email"
+        autocomplete="email"
+        [control]="fields.email"
+        [error]="errors().email"
+      />
+    </div>
+
+    <app-profile-cpf-strip [maskedCpf]="profile().maskedCpf" />
+
+    <app-change-password
+      fieldId="profile-password"
+      [newPassword]="passwordFields.newPassword"
+      [confirmNewPassword]="passwordFields.confirmNewPassword"
+      [newPasswordError]="errors().newPassword"
+      [confirmNewPasswordError]="errors().confirmNewPassword"
+      [expanded]="passwordExpanded()"
+      (expandedChange)="onPasswordExpandedChange($event)"
+    />
+
+    <div aria-hidden="true" class="h-px w-full bg-text-main"></div>
+
+    <div class="flex justify-end gap-[10px]">
+      <app-button variant="secondary" type="button" class="h-[41px] min-h-[41px]" (click)="cancel()">
+        Cancelar
+      </app-button>
+      <app-button variant="primary" type="submit" class="h-[41px]">
+        Salvar alterações
+        <app-icon endIcon name="arrow-right" [size]="16" aria-hidden="true" />
+      </app-button>
+    </div>
+  </form>
+</section>
