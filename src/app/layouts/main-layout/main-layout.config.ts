@@ -20,7 +20,7 @@ export const SIDEBAR_GROUPS: readonly SidebarGroup[] = [
 ];
 
 export const SIDEBAR_FOOTER_ITEMS: readonly SidebarNavItem[] = [
-  { label: 'Meu perfil', icon: 'user', disabled: true },
+  { label: 'Meu perfil', icon: 'user', route: '/perfil' },
   { label: 'Sair', icon: 'exit', action: 'logout' },
 ];
 

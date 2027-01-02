@@ -18,6 +18,7 @@ const routes: Routes = [
       { path: 'plain', component: Dummy },
       { path: 'analise-despesas', component: Dummy },
       { path: 'relatorios', component: Dummy },
+      { path: 'perfil', component: Dummy },
       {
         path: 'crumbs',
         component: Dummy,
@@ -71,6 +72,7 @@ describe('MainLayout', () => {
       '/analise-despesas',
       '/relatorios',
       '/usuarios',
+      '/perfil',
     ]);
     expect(allItems.map(routeOf).filter(Boolean)).toEqual([
       '/dashboard',
@@ -78,6 +80,7 @@ describe('MainLayout', () => {
       '/analise-despesas',
       '/relatorios',
       '/usuarios',
+      '/perfil',
     ]);
   });
 
@@ -88,11 +91,9 @@ describe('MainLayout', () => {
     }
   });
 
-  it('declares disabled items and the logout action without hrefs', async () => {
+  it('has no disabled items and declares the logout action without href', async () => {
     const el = await root('/plain');
-    const disabled = Array.from(el.querySelectorAll('app-sidebar [aria-disabled="true"]'));
-    expect(disabled.map((d) => d.textContent!.trim())).toEqual(['Meu perfil']);
-    expect(disabled.every((d) => !d.hasAttribute('href'))).toBe(true);
+    expect(el.querySelectorAll('app-sidebar [aria-disabled="true"]').length).toBe(0);
     const logout = el.querySelector('app-sidebar .sidebar__footer button')!;
     expect(logout.textContent!.trim()).toBe('Sair');
     expect(logout.hasAttribute('href')).toBe(false);
@@ -119,6 +120,27 @@ describe('MainLayout', () => {
     expect(link.getAttribute('aria-disabled')).toBeNull();
     expect(link.getAttribute('aria-current')).toBe('page');
     expect(el.textContent).not.toContain('DEMONSTRAÇÃO');
+  });
+
+  it('habilita Meu perfil como link ativo em /perfil', async () => {
+    const el = await root('/perfil');
+    const link = Array.from(el.querySelectorAll<HTMLAnchorElement>('app-sidebar a')).find(
+      (a) => a.textContent!.trim() === 'Meu perfil',
+    )!;
+    expect(link.getAttribute('href')).toBe('/perfil');
+    expect(link.getAttribute('aria-disabled')).toBeNull();
+    expect(link.getAttribute('aria-current')).toBe('page');
+    expect(el.textContent).not.toContain('DEMONSTRAÇÃO');
+  });
+
+  it('keeps Meu perfil as an enabled link that is not current outside /perfil', async () => {
+    const el = await root('/plain');
+    const link = Array.from(el.querySelectorAll<HTMLAnchorElement>('app-sidebar a')).find(
+      (a) => a.textContent!.trim() === 'Meu perfil',
+    )!;
+    expect(link.getAttribute('href')).toBe('/perfil');
+    expect(link.getAttribute('aria-disabled')).toBeNull();
+    expect(link.getAttribute('aria-current')).toBeNull();
   });
 
   it('clicking Sair is a no-op (does not navigate)', async () => {
