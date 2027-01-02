@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 
 import { UserList } from './user-list';
 
@@ -21,6 +22,7 @@ const P1_NAMES = [
 describe('UserList', () => {
   let fixture: ComponentFixture<UserList>;
   let el: HTMLElement;
+  let navigate: ReturnType<typeof vi.spyOn>;
 
   async function settle(): Promise<void> {
     fixture.detectChanges();
@@ -58,7 +60,11 @@ describe('UserList', () => {
   }
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [UserList] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [UserList],
+      providers: [provideRouter([])],
+    }).compileComponents();
+    navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(UserList);
     el = fixture.nativeElement as HTMLElement;
     await settle();
@@ -207,6 +213,21 @@ describe('UserList', () => {
 
     it('has no aria-pressed anywhere', () => {
       expect(el.querySelector('[aria-pressed]')).toBeNull();
+    });
+
+    it('navigates to /perfil exactly once when clicking Meu perfil on the current user row', () => {
+      const profileButtons = el.querySelectorAll<HTMLButtonElement>('app-users-table tbody button');
+      expect(profileButtons.length).toBe(1);
+      expect(profileButtons[0].closest('tr')).toBe(rows()[5]);
+      profileButtons[0].click();
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledWith(['/perfil']);
+    });
+
+    it('does not navigate when clicking import or new user', () => {
+      buttonByText('Importar CSV').click();
+      buttonByText('Novo usuário').click();
+      expect(navigate).not.toHaveBeenCalled();
     });
 
     it('does not throw when clicking import, new user or profile', () => {

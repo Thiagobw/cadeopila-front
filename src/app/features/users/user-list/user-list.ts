@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { Button } from '../../../shared/components/atoms/button/button';
 import { Icon } from '../../../shared/components/atoms/icon/icon';
@@ -22,6 +23,8 @@ const PAGE_SIZE_OPTIONS: readonly number[] = [10, 20, 50];
   host: { class: 'block' },
 })
 export class UserList {
+  private readonly router = inject(Router);
+
   protected readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
 
   // TODO(api): os usuários virão do backend.
@@ -57,6 +60,7 @@ export class UserList {
   }
 
   protected onProfile(_row: UserRow): void {
-    // TODO(api): navegar para o perfil do usuário quando houver backend.
+    // O botão só aparece na linha do usuário atual; perfis de terceiros dependem do backend.
+    void this.router.navigate(['/perfil']);
   }
 }
