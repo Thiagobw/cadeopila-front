@@ -1,0 +1,82 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate class="contents">
+  <app-modal
+    heading="Criar cadastro"
+    size="small"
+    [open]="true"
+    [closeOnBackdrop]="!hasChanges()"
+    [closeOnEscape]="!hasChanges()"
+    (closed)="dismissed.emit()"
+  >
+    <div class="flex flex-col gap-[16px]">
+      <p class="text-[13px] leading-[19px] text-text-muted">Use somente dados fictícios nesta demonstração.</p>
+      <div class="h-px w-full bg-text-main" aria-hidden="true"></div>
+      <div class="flex flex-col gap-[12px]">
+        <app-text-field
+          [fieldId]="fieldIdPrefix + '-name'"
+          label="Nome completo"
+          name="name"
+          autocomplete="name"
+          placeholder="Nome e sobrenome"
+          [control]="fields.name"
+          [error]="errors().name"
+        />
+        <app-text-field
+          [fieldId]="fieldIdPrefix + '-email'"
+          label="E-mail"
+          name="email"
+          type="email"
+          autocomplete="email"
+          placeholder="nome@exemplo.com"
+          [control]="fields.email"
+          [error]="errors().email"
+        />
+        <app-text-field
+          [fieldId]="fieldIdPrefix + '-cpf'"
+          label="CPF"
+          name="cpf"
+          autocomplete="off"
+          placeholder="11 dígitos, sem pontuação"
+          [control]="fields.cpf"
+          [error]="errors().cpf"
+        />
+        <app-text-field
+          [fieldId]="fieldIdPrefix + '-password'"
+          label="Senha"
+          name="password"
+          type="password"
+          passwordToggle
+          autocomplete="new-password"
+          [placeholder]="passwordHint"
+          [control]="fields.password"
+          [error]="errors().password"
+        />
+        <app-text-field
+          [fieldId]="fieldIdPrefix + '-confirm-password'"
+          label="Confirmar senha"
+          name="confirmPassword"
+          type="password"
+          passwordToggle
+          autocomplete="new-password"
+          [placeholder]="passwordHint"
+          [control]="fields.confirmPassword"
+          [error]="errors().confirmPassword"
+        />
+      </div>
+    </div>
+
+    <div appModalFooter class="flex items-center justify-end gap-[10px]">
+      <app-button
+        type="button"
+        variant="secondary"
+        class="h-[38px] min-h-[38px] w-[84px] py-0 whitespace-nowrap"
+        (click)="dismissed.emit()"
+      >
+        Cancelar
+      </app-button>
+      <app-button type="submit" variant="primary" class="h-[38px] min-h-[38px] w-[139px] py-0 whitespace-nowrap">
+        Criar cadastro
+        <app-icon name="arrow-right" [size]="16" aria-hidden="true" endIcon />
+      </app-button>
+    </div>
+  </app-modal>
+</form>

@@ -224,9 +224,13 @@ describe('UserList', () => {
       expect(navigate).toHaveBeenCalledWith(['/perfil']);
     });
 
-    it('does not navigate when clicking import or new user', () => {
+    it('does not navigate when clicking import or new user', async () => {
       buttonByText('Importar CSV').click();
+      expect(el.querySelector('dialog')).toBeNull();
       buttonByText('Novo usuário').click();
+      await settle();
+      // "Novo usuário" only opens the create modal: no navigation happens.
+      expect(el.querySelector('dialog')).not.toBeNull();
       expect(navigate).not.toHaveBeenCalled();
     });
 
@@ -272,6 +276,142 @@ describe('UserList', () => {
 
     it('labels the page-size select', () => {
       expect(select().getAttribute('aria-label')).toBe('Usuários por página');
+    });
+  });
+
+  describe('create user modal', () => {
+    const trigger = () => buttonByText('Novo usuário');
+    const dialog = () => el.querySelector<HTMLDialogElement>('dialog');
+    const modal = () => el.querySelector('app-create-user-modal');
+    const modalInputs = () => Array.from(el.querySelectorAll<HTMLInputElement>('dialog input'));
+    const cancelButton = () =>
+      Array.from(el.querySelectorAll<HTMLButtonElement>('dialog footer button')).find(
+        (b) => b.textContent?.trim() === 'Cancelar',
+      )!;
+    const submitButton = () => el.querySelector<HTMLButtonElement>('dialog footer button[type="submit"]')!;
+
+    async function openModal(): Promise<void> {
+      trigger().click();
+      await settle();
+    }
+    async function typeInto(index: number, value: string): Promise<void> {
+      const input = modalInputs()[index];
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await settle();
+    }
+
+    const escape = () => dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    const backdrop = () => {
+      dialog()!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+      dialog()!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    };
+    const closers: Record<string, () => void> = {
+      X: () => el.querySelector<HTMLButtonElement>('dialog button[data-close]')!.click(),
+      Cancelar: () => cancelButton().click(),
+      Escape: escape,
+      backdrop,
+    };
+
+    // focus is only observable through document.activeElement with the host attached to the document
+    beforeEach(() => {
+      document.body.appendChild(el);
+    });
+    afterEach(() => {
+      document.body.removeChild(el);
+    });
+
+    it('starts closed, with no modal and no dialog', () => {
+      expect(modal()).toBeNull();
+      expect(dialog()).toBeNull();
+    });
+
+    it('"Novo usuário" mounts the modal with an open dialog titled "Criar cadastro"', async () => {
+      await openModal();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
+      expect(dialog()!.querySelector('h2')!.textContent?.trim()).toBe('Criar cadastro');
+      expect(modalInputs().length).toBe(5);
+    });
+
+    it('renders the modal outside the root container and adds no section', async () => {
+      await openModal();
+      expect(el.querySelectorAll('section[aria-labelledby]').length).toBe(1);
+      expect(modal()!.parentElement).toBe(el);
+    });
+
+    for (const [name, close] of Object.entries(closers)) {
+      it(`closing via ${name} unmounts the modal and returns focus to "Novo usuário"`, async () => {
+        await openModal();
+        close();
+        await settle();
+        expect(modal()).toBeNull();
+        expect(dialog()).toBeNull();
+        expect(document.activeElement).toBe(trigger());
+      });
+    }
+
+    it('a dirty modal survives Escape and backdrop', async () => {
+      await openModal();
+      await typeInto(0, 'Maria');
+      escape();
+      await settle();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
+      backdrop();
+      await settle();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
+    });
+
+    it('a dirty modal still closes via X and Cancelar, restoring focus', async () => {
+      for (const name of ['X', 'Cancelar']) {
+        await openModal();
+        await typeInto(0, 'Maria');
+        closers[name]();
+        await settle();
+        expect(modal(), name).toBeNull();
+        expect(document.activeElement, name).toBe(trigger());
+      }
+    });
+
+    it('resets its state on reopen', async () => {
+      await openModal();
+      await typeInto(0, 'Maria');
+      await typeInto(1, 'maria@');
+      closers['X']();
+      await settle();
+      await openModal();
+      expect(modalInputs().map((i) => i.value)).toEqual(['', '', '', '', '']);
+      expect(el.querySelector('dialog p[id$="--error"]')).toBeNull();
+    });
+
+    it('an invalid submit keeps the modal open and shows errors', async () => {
+      await openModal();
+      submitButton().click();
+      await settle();
+      expect(modal()).not.toBeNull();
+      expect(el.querySelectorAll('dialog p[id$="--error"]').length).toBe(5);
+    });
+
+    it('a valid submit closes the modal, restores focus and leaves the list untouched', async () => {
+      const namesBefore = rows().map(rowName);
+      await openModal();
+      const values = ['Maria Souza', 'maria@example.com', '12345678909', 'senha-segura', 'senha-segura'];
+      for (const [i, v] of values.entries()) await typeInto(i, v);
+      submitButton().click();
+      await settle();
+      expect(modal()).toBeNull();
+      expect(document.activeElement).toBe(trigger());
+      expect(rows().map(rowName)).toEqual(namesBefore);
+      expect(range()).toBe(`1${EN_DASH}10 de 13`);
+    });
+
+    it('"Importar CSV" stays inert and does not open the modal', async () => {
+      buttonByText('Importar CSV').click();
+      await settle();
+      expect(modal()).toBeNull();
+      expect(dialog()).toBeNull();
     });
   });
 });
