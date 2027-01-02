@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  viewChild,
+} from '@angular/core';
 
 import { Icon } from '../../shared/components/atoms/icon/icon';
 import { Select } from '../../shared/components/atoms/select/select';
@@ -7,6 +17,7 @@ import { DailyBarChart } from '../../shared/components/organisms/daily-bar-chart
 import { Header } from '../../shared/components/organisms/header/header';
 import { focusRing } from '../../shared/utils/control-styles';
 import { formatCurrencyBRL, formatPercent } from '../../shared/utils/format';
+import { MonthResultModal } from './components/month-result-modal/month-result-modal';
 import { EXPENSE_ANALYSIS_MOCK } from './expense-analysis.mock';
 import { buildExpenseAnalysisView } from './expense-analysis.utils';
 
@@ -30,7 +41,7 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 
 @Component({
   selector: 'app-expense-analysis',
-  imports: [DailyBarChart, Header, Icon, Select, ShareRow],
+  imports: [DailyBarChart, Header, Icon, MonthResultModal, Select, ShareRow],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './expense-analysis.html',
   styleUrl: './expense-analysis.css',
@@ -48,6 +59,11 @@ export class ExpenseAnalysis {
 
   protected readonly view = buildExpenseAnalysisView(this.data);
   protected readonly selectedDay = signal<number | null>(this.view.peakDay);
+  protected readonly monthResultModalOpen = signal(false);
+
+  private readonly injector = inject(Injector);
+  private readonly howCalculatedTrigger =
+    viewChild<ElementRef<HTMLButtonElement>>('howCalculatedTrigger');
 
   protected readonly chartLabel = 'Saídas por dia em dezembro de 2026';
 
@@ -111,7 +127,15 @@ export class ExpenseAnalysis {
   }
 
   protected onHowCalculated(): void {
-    // TODO(api): explicar o calculo do resultado
+    this.monthResultModalOpen.set(true);
+  }
+
+  protected closeMonthResult(): void {
+    this.monthResultModalOpen.set(false);
+    // O <dialog> sai do DOM junto com o @if, entao o foco volta ao gatilho de forma explicita.
+    afterNextRender(() => this.howCalculatedTrigger()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected onSimulate(): void {

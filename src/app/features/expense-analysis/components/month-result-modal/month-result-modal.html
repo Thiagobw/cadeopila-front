@@ -1,0 +1,19 @@
+<app-modal
+  heading="Resultado do mês"
+  size="small"
+  [open]="true"
+  [closeOnBackdrop]="true"
+  [closeOnEscape]="true"
+  (closed)="dismissed.emit()"
+>
+  <div class="flex flex-col gap-[14px]">
+    <p class="text-[13px] leading-[19px] text-text-muted">
+      A análise considera apenas transações aprovadas. As saídas incluem saques, compras e transferências enviadas.
+    </p>
+    <app-statement-list [rows]="rows()" />
+    <app-note-callout
+      heading="Saldo disponível"
+      description="O saldo da conta inclui o dinheiro que já estava lá e as transferências recebidas. Esses valores ficam fora da receita do mês."
+    />
+  </div>
+</app-modal>
