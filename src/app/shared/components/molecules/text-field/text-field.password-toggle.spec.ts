@@ -55,6 +55,16 @@ describe('TextField password toggle', () => {
       expect(button()).toBeNull();
     });
 
+    it('input wrapper is relative flex without toggle (no baseline gap)', async () => {
+      const wrapper = el.querySelector('app-input')!.parentElement!;
+      expect(wrapper.classList).toContain('relative');
+      expect(wrapper.classList).toContain('flex');
+      await set('type', 'password');
+      const passwordWrapper = el.querySelector('app-input')!.parentElement!;
+      expect(passwordWrapper.classList).toContain('relative');
+      expect(passwordWrapper.classList).toContain('flex');
+    });
+
     for (const t of ['text', 'email']) {
       it(`toggle true with type ${t}: no button, no pr`, async () => {
         await set('type', t);
@@ -106,6 +116,12 @@ describe('TextField password toggle', () => {
       expect(b.parentElement!.classList).toContain('relative');
       expect(b.parentElement!.classList).not.toContain('overflow-hidden');
       expect(b.querySelector('span')!.getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('input wrapper is relative flex with toggle (no baseline gap)', () => {
+      const wrapper = el.querySelector('app-input')!.parentElement!;
+      expect(wrapper.classList).toContain('relative');
+      expect(wrapper.classList).toContain('flex');
     });
 
     it('has no hex colors in rendered html', () => {
