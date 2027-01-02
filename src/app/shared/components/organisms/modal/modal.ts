@@ -54,14 +54,18 @@ export class Modal {
   protected readonly focusRing = focusRing;
 
   private pressedOnBackdrop = false;
+  private releasedInsideCard = false;
+  private lastFocused: HTMLElement | null = null;
 
   constructor() {
     afterRenderEffect(() => {
       const el = this.dialogRef().nativeElement;
       const shouldBeOpen = this.open();
       if (shouldBeOpen && !el.open) {
+        this.resetInteractionState();
         el.showModal();
       } else if (!shouldBeOpen && el.open) {
+        this.resetInteractionState();
         el.close();
       }
     });
@@ -88,7 +92,7 @@ export class Modal {
   );
   protected readonly bodyClass = computed(() =>
     cx(
-      'min-h-0 min-w-0 flex-1 overflow-y-auto px-[22px] wrap-anywhere',
+      'min-h-0 min-w-0 flex-1 overflow-y-auto scroll-py-[8px] px-[22px] wrap-anywhere',
       this.footer() ? 'py-[4px]' : 'pt-[4px] pb-[22px]',
     ),
   );
@@ -100,26 +104,54 @@ export class Modal {
     this.closed.emit('escape');
   }
 
+  protected onEscapeKey(event: Event): void {
+    // Chrome may close the dialog on a repeated Escape even after `cancel` was
+    // prevented; intercepting keydown avoids that when closeOnEscape is false.
+    if (!this.closeOnEscape()) event.preventDefault();
+  }
+
+  protected onFocusIn(event: FocusEvent): void {
+    const target = event.target;
+    if (target instanceof HTMLElement && this.dialogRef().nativeElement.contains(target)) {
+      this.lastFocused = target;
+    }
+  }
+
   protected onNativeClose(): void {
-    if (!this.open()) return;
+    const dialog = this.dialogRef().nativeElement;
+    // A real native close always leaves dialog.open false; ignore stale events.
+    if (!this.open() || dialog.open) return;
     if (!this.closeOnEscape()) {
-      // HYPOTHESIS (verify in a real browser): Chrome may close the dialog on a
-      // second Escape even when `cancel` was prevented. Re-show it to honor
-      // closeOnEscape=false.
-      this.dialogRef().nativeElement.showModal();
+      // Fallback for a native close that keydown interception did not prevent:
+      // re-show the dialog and put focus back where it was inside it. Capture
+      // the field first: showModal() focuses the first focusable (fires focusin).
+      const previous = this.lastFocused;
+      dialog.showModal();
+      if (previous?.isConnected && dialog.contains(previous)) previous.focus();
       return;
     }
+    // Native close without a preceding `cancel` (e.g. dialog.close()).
     this.open.set(false);
+    this.closed.emit('escape');
   }
 
   protected onPointerDown(event: Event): void {
     this.pressedOnBackdrop = event.target === this.dialogRef().nativeElement;
+    this.releasedInsideCard = false;
+  }
+
+  protected onPointerUp(event: Event): void {
+    // Tracked as "released off the backdrop" so the press must also end on it
+    // (a mouseup is always fired by browsers; absent in synthetic mousedown+click).
+    this.releasedInsideCard = event.target !== this.dialogRef().nativeElement;
   }
 
   protected onClick(event: Event): void {
-    const pressed = this.pressedOnBackdrop;
+    const onBackdrop =
+      event.target === this.dialogRef().nativeElement && this.pressedOnBackdrop && !this.releasedInsideCard;
     this.pressedOnBackdrop = false;
-    if (event.target !== this.dialogRef().nativeElement || !pressed || !this.closeOnBackdrop()) return;
+    this.releasedInsideCard = false;
+    if (!onBackdrop || !this.closeOnBackdrop()) return;
     this.open.set(false);
     this.closed.emit('backdrop');
   }
@@ -127,5 +159,11 @@ export class Modal {
   protected onCloseButton(): void {
     this.open.set(false);
     this.closed.emit('close-button');
+  }
+
+  private resetInteractionState(): void {
+    this.pressedOnBackdrop = false;
+    this.releasedInsideCard = false;
+    this.lastFocused = null;
   }
 }

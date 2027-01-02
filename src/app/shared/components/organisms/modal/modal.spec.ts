@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 
 import { Modal, type ModalCloseReason, type ModalSize } from './modal';
 import { ModalFooter } from './modal-footer';
@@ -18,6 +19,7 @@ import { ModalFooter } from './modal-footer';
       (closed)="emitted.push($event)"
     >
       <p data-content>Conteudo</p>
+      <input data-input type="text" />
       @if (withFooter()) {
         <button appModalFooter type="button" data-footer>Confirmar</button>
       }
@@ -81,6 +83,7 @@ describe('Modal', () => {
 
   function backdropClick(): void {
     dialog().dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    dialog().dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
     dialog().dispatchEvent(new MouseEvent('click', { bubbles: true }));
   }
 
@@ -324,13 +327,182 @@ describe('Modal', () => {
       expect(host.emitted).toEqual([]);
     });
 
-    it('syncs state silently when closeOnEscape is true', async () => {
+    it('syncs state and emits escape once when closeOnEscape is true and no cancel preceded', async () => {
       await openModal();
       dialog().close();
       await settle();
       expect(host.open()).toBe(false);
       expect(dialog().open).toBe(false);
+      expect(host.emitted).toEqual(['escape']);
+    });
+
+    it('does not double-count the close that follows a cancel', async () => {
+      await openModal();
+      dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
+      await settle();
+      expect(host.emitted).toEqual(['escape']);
+    });
+
+    it('emits nothing for the close triggered by backdrop, X or programmatic closing', async () => {
+      await openModal();
+      backdropClick();
+      await settle();
+      expect(host.emitted).toEqual(['backdrop']);
+      await openModal();
+      closeButton()?.click();
+      await settle();
+      expect(host.emitted).toEqual(['backdrop', 'close-button']);
+      await openModal();
+      host.open.set(false);
+      await settle();
+      expect(host.emitted).toEqual(['backdrop', 'close-button']);
+    });
+
+    it('emits no closed when an open modal is destroyed', async () => {
+      const f = TestBed.createComponent(DestroyHost);
+      f.detectChanges();
+      await f.whenStable();
+      const closed: ModalCloseReason[] = [];
+      f.debugElement.query(By.directive(Modal)).componentInstance.closed.subscribe((r: ModalCloseReason) =>
+        closed.push(r),
+      );
+      f.componentInstance.show.set(false);
+      f.detectChanges();
+      await f.whenStable();
+      expect(closed).toEqual([]);
+    });
+  });
+
+  describe('escape keydown', () => {
+    function keydown(): KeyboardEvent {
+      const ev = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true, bubbles: true });
+      dialog().dispatchEvent(ev);
+      return ev;
+    }
+
+    it('prevents the default when closeOnEscape is false', async () => {
+      host.closeOnEscape.set(false);
+      await openModal();
+      expect(keydown().defaultPrevented).toBe(true);
+      expect(host.open()).toBe(true);
       expect(host.emitted).toEqual([]);
+    });
+
+    it('leaves the keydown alone when closeOnEscape is true', async () => {
+      await openModal();
+      expect(keydown().defaultPrevented).toBe(false);
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(host.emitted).toEqual([]);
+      dialog().dispatchEvent(new Event('cancel', { cancelable: true }));
+      await settle();
+      expect(host.emitted).toEqual(['escape']);
+    });
+
+    it('ignores other keys', async () => {
+      host.closeOnEscape.set(false);
+      await openModal();
+      const ev = new KeyboardEvent('keydown', { key: 'a', cancelable: true, bubbles: true });
+      dialog().dispatchEvent(ev);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+  });
+
+  describe('re-show fallback focus', () => {
+    const input = () => el.querySelector('[data-input]') as HTMLInputElement;
+
+    beforeEach(() => {
+      document.body.appendChild(el);
+    });
+
+    afterEach(() => {
+      el.remove();
+    });
+
+    it('restores focus to the element focused inside the dialog', async () => {
+      host.closeOnEscape.set(false);
+      await openModal();
+      input().focus();
+      expect(document.activeElement).toBe(input());
+      // Native close moves focus out of the dialog (to the trigger).
+      input().blur();
+      expect(document.activeElement).not.toBe(input());
+      dialog().close();
+      await settle();
+      expect(dialog().hasAttribute('open')).toBe(true);
+      expect(document.activeElement).toBe(input());
+    });
+
+    it('restores focus to the original field even when showModal moves focus to the first focusable', async () => {
+      host.closeOnEscape.set(false);
+      await openModal();
+      const nativeShowModal = dialog().showModal.bind(dialog());
+      dialog().showModal = () => {
+        nativeShowModal();
+        // Real browsers run the dialog focusing steps synchronously (fires focusin).
+        closeButton()?.focus();
+      };
+      input().focus();
+      input().blur();
+      input().focus();
+      dialog().close();
+      await settle();
+      expect(dialog().hasAttribute('open')).toBe(true);
+      expect(document.activeElement).toBe(input());
+    });
+
+    it('ignores a stale close event while the dialog is open (closeOnEscape true)', async () => {
+      await openModal();
+      dialog().dispatchEvent(new Event('close'));
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(dialog().open).toBe(true);
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('does not call showModal again on a stale close event while open (closeOnEscape false)', async () => {
+      host.closeOnEscape.set(false);
+      await openModal();
+      let calls = 0;
+      dialog().showModal = () => {
+        calls++;
+      };
+      dialog().dispatchEvent(new Event('close'));
+      await settle();
+      expect(calls).toBe(0);
+      expect(host.open()).toBe(true);
+    });
+
+    it('does not throw when nothing was focused inside', async () => {
+      host.closeOnEscape.set(false);
+      await openModal();
+      expect(() => dialog().close()).not.toThrow();
+      await settle();
+      expect(dialog().hasAttribute('open')).toBe(true);
+    });
+
+    it('does not restore focus to an element that left the dialog', async () => {
+      host.closeOnEscape.set(false);
+      await openModal();
+      input().focus();
+      const detached = input();
+      detached.remove();
+      expect(() => dialog().close()).not.toThrow();
+      await settle();
+      expect(document.activeElement).not.toBe(detached);
+    });
+
+    it('forgets the tracked element once the modal is closed and reopened', async () => {
+      await openModal();
+      input().focus();
+      host.open.set(false);
+      await settle();
+      host.closeOnEscape.set(false);
+      await openModal();
+      (document.activeElement as HTMLElement | null)?.blur();
+      dialog().close();
+      await settle();
+      expect(document.activeElement).not.toBe(input());
     });
   });
 
@@ -361,6 +533,96 @@ describe('Modal', () => {
         new MouseEvent('mousedown', { bubbles: true }),
       );
       (el.querySelector('[data-content]') as HTMLElement).click();
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(host.emitted).toEqual([]);
+    });
+
+    function fire(target: Element, type: 'mousedown' | 'mouseup' | 'click'): void {
+      target.dispatchEvent(new MouseEvent(type, { bubbles: true }));
+    }
+    const content = () => el.querySelector('[data-content]') as HTMLElement;
+
+    it('closes once on a full press, release and click on the backdrop', async () => {
+      await openModal();
+      fire(dialog(), 'mousedown');
+      fire(dialog(), 'mouseup');
+      fire(dialog(), 'click');
+      await settle();
+      expect(host.open()).toBe(false);
+      expect(host.emitted).toEqual(['backdrop']);
+    });
+
+    it('does not close when released inside the card (press on backdrop)', async () => {
+      await openModal();
+      fire(dialog(), 'mousedown');
+      fire(content(), 'mouseup');
+      fire(dialog(), 'click');
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('does not close when pressed inside the card and released on the backdrop', async () => {
+      await openModal();
+      fire(content(), 'mousedown');
+      fire(dialog(), 'mouseup');
+      fire(dialog(), 'click');
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('resets the flags so a later clean backdrop click closes', async () => {
+      await openModal();
+      fire(dialog(), 'mousedown');
+      fire(content(), 'mouseup');
+      fire(dialog(), 'click');
+      expect(host.open()).toBe(true);
+      fire(dialog(), 'mousedown');
+      fire(dialog(), 'mouseup');
+      fire(dialog(), 'click');
+      await settle();
+      expect(host.emitted).toEqual(['backdrop']);
+    });
+
+    it('does not let a stray click reuse flags from a previous interaction', async () => {
+      await openModal();
+      fire(dialog(), 'mousedown');
+      fire(dialog(), 'mouseup');
+      fire(content(), 'click');
+      fire(dialog(), 'click');
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('does not close on a click with no preceding press', async () => {
+      await openModal();
+      fire(dialog(), 'click');
+      await settle();
+      expect(host.open()).toBe(true);
+    });
+
+    it('never closes with closeOnBackdrop false even on a full backdrop interaction', async () => {
+      host.closeOnBackdrop.set(false);
+      await openModal();
+      fire(dialog(), 'mousedown');
+      fire(dialog(), 'mouseup');
+      fire(dialog(), 'click');
+      await settle();
+      expect(host.open()).toBe(true);
+      expect(host.emitted).toEqual([]);
+    });
+
+    it('starts a reopened modal with clean flags', async () => {
+      await openModal();
+      fire(dialog(), 'mousedown');
+      fire(dialog(), 'mouseup');
+      host.open.set(false);
+      await settle();
+      await openModal();
+      fire(dialog(), 'click');
       await settle();
       expect(host.open()).toBe(true);
       expect(host.emitted).toEqual([]);
@@ -403,6 +665,16 @@ describe('Modal', () => {
       expect(cl.contains('min-h-0')).toBe(true);
       expect(cl.contains('flex-1')).toBe(true);
       expect(cl.contains('overflow-y-auto')).toBe(true);
+    });
+
+    it('adds scroll padding to the body and keeps paddings', async () => {
+      expect(body().classList.contains('scroll-py-[8px]')).toBe(true);
+      expect(body().classList.contains('pt-[4px]')).toBe(true);
+      host.withFooter.set(true);
+      await settle();
+      expect(body().classList.contains('scroll-py-[8px]')).toBe(true);
+      expect(body().classList.contains('py-[4px]')).toBe(true);
+      expect(body().classList.contains('pt-[4px]')).toBe(false);
     });
 
     it('never uses overflow-hidden and contains no hex colors', async () => {
