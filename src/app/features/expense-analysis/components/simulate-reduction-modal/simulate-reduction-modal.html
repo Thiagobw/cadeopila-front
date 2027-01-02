@@ -1,0 +1,31 @@
+<app-modal
+  heading="Simular redução de gastos"
+  size="small"
+  [open]="true"
+  [closeOnBackdrop]="true"
+  [closeOnEscape]="true"
+  (closed)="dismissed.emit()"
+>
+  <div class="flex flex-col gap-[14px]">
+    <p class="text-[13px] leading-[19px] text-text-muted">
+      Veja como uma redução hipotética mudaria o resultado deste mês.
+    </p>
+    <div class="h-px w-full bg-text-main" aria-hidden="true"></div>
+    <div class="flex flex-col gap-[5px]">
+      <app-label [for]="selectId">Gastos selecionados</app-label>
+      <app-select [id]="selectId" [value]="selected()" (valueChange)="onSelect($event)">
+        <!-- [selected]: a opção projetada é criada depois do effect do app-select; sem ele o valor inicial se perde -->
+        <option [value]="all" [selected]="selected() === all">Todos os itens da lista</option>
+        @for (item of items(); track item.name) {
+          <option [value]="item.name" [selected]="selected() === item.name">{{ item.name }}</option>
+        }
+      </app-select>
+    </div>
+    <app-reduction-slider [(value)]="percent" />
+    <app-statement-list [rows]="rows()" />
+    <app-note-callout
+      heading="Apenas uma simulação"
+      description="Os lançamentos ficam intactos. Confira quais despesas podem ser reduzidas antes de planejar mudanças."
+    />
+  </div>
+</app-modal>

@@ -303,4 +303,97 @@ describe('ExpenseAnalysis page', () => {
       expect(button('Simular')).toBeTruthy();
     });
   });
+  describe('modal "Simular redução de gastos"', () => {
+    const trigger = () => button('Simular');
+    const dialog = () => q<HTMLDialogElement>('dialog');
+    const modal = () => q('app-simulate-reduction-modal');
+    const dds = () => qa('dialog dd').map((d) => norm(d.textContent));
+    const range = () => q<HTMLInputElement>('dialog input[type="range"]')!;
+    const select = () => q<HTMLSelectElement>('dialog select')!;
+
+    async function openSimulate() {
+      trigger().click();
+      await settle();
+    }
+
+    const closers: Record<string, () => void> = {
+      X: () => q<HTMLButtonElement>('dialog button[data-close]')!.click(),
+      Escape: () => {
+        dialog()!.dispatchEvent(new Event('cancel', { cancelable: true }));
+      },
+      backdrop: () => {
+        dialog()!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+        dialog()!.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+      },
+    };
+
+    // foco so e observavel em document.activeElement com o host anexado ao documento
+    beforeEach(() => {
+      document.body.appendChild(el);
+    });
+    afterEach(() => {
+      document.body.removeChild(el);
+    });
+
+    it('inicia fechado, sem modal nem dialog', () => {
+      expect(modal()).toBeNull();
+      expect(dialog()).toBeNull();
+    });
+
+    it('"Simular" monta o modal com os numeros da pagina nos valores padrao', async () => {
+      await openSimulate();
+      expect(modal()).not.toBeNull();
+      expect(dialog()!.open).toBe(true);
+      expect(norm(q('dialog h2')!.textContent)).toBe('Simular redução de gastos');
+      expect(dds()).toEqual(['R$ 4.700,00', 'R$ 128,07', 'R$ 4.828,07']);
+    });
+
+    it('o modal fica fora do container raiz e nao adiciona sections', async () => {
+      await openSimulate();
+      expect(qa('section[aria-labelledby]').length).toBe(6);
+      expect(modal()!.parentElement).toBe(el);
+    });
+
+    for (const [name, close] of Object.entries(closers)) {
+      it(`fechar via ${name} desmonta o modal e devolve o foco ao "Simular"`, async () => {
+        await openSimulate();
+        close();
+        await settle();
+        expect(modal()).toBeNull();
+        expect(dialog()).toBeNull();
+        expect(document.activeElement).toBe(trigger());
+      });
+    }
+
+    it('reabrir depois de alterar select e slider restaura "Todos os itens da lista" e 10%', async () => {
+      await openSimulate();
+      await pick(select(), 'Empréstimo');
+      range().value = '50';
+      range().dispatchEvent(new Event('input', { bubbles: true }));
+      await settle();
+      expect(dds()).toEqual(['R$ 4.700,00', 'R$ 210,00', 'R$ 4.910,00']);
+      closers['X']();
+      await settle();
+      await openSimulate();
+      expect(select().value).toBe('all');
+      expect(range().value).toBe('10');
+      expect(dds()).toEqual(['R$ 4.700,00', 'R$ 128,07', 'R$ 4.828,07']);
+    });
+
+    it('"Como é calculado" continua funcionando e os modais nao coexistem', async () => {
+      await openSimulate();
+      closers['X']();
+      await settle();
+      button('Como é calculado').click();
+      await settle();
+      expect(q('app-month-result-modal')).not.toBeNull();
+      expect(modal()).toBeNull();
+      expect(qa('dialog').length).toBe(1);
+      q<HTMLButtonElement>('dialog button[data-close]')!.click();
+      await settle();
+      await openSimulate();
+      expect(q('app-month-result-modal')).toBeNull();
+      expect(qa('dialog').length).toBe(1);
+    });
+  });
 });

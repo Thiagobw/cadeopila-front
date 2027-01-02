@@ -1,0 +1,16 @@
+<div class="flex flex-col gap-[3px]">
+  <label [for]="inputId" class="text-[12px] leading-[17px] font-semibold text-text-main tabular-nums">Redução de {{ value() }}%</label>
+  <!-- min-h-[24px]: area de toque >= 24px (WCAG 2.5.8); a trilha visivel tem 6px e o polegar 12px (ver .css) -->
+  <input
+    type="range"
+    min="0"
+    max="100"
+    step="1"
+    [id]="inputId"
+    [value]="value()"
+    [attr.aria-valuetext]="value() + '%'"
+    [style.--slider-value]="value()"
+    [class]="'m-0 min-h-[24px] w-full min-w-0 cursor-pointer appearance-none bg-transparent p-0 ' + focusRing"
+    (input)="onInput($event)"
+  />
+</div>

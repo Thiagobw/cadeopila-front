@@ -1,0 +1,61 @@
+/*
+ * Estilo do <input type="range"> nativo. Os pseudo-elementos de trilha/polegar nao
+ * aceitam utilitarios Tailwind, por isso ficam aqui. Somente custom properties
+ * primitivas (--color-brand-*, --color-neutral-*); os tokens semanticos nao sao emitidos.
+ * Geometria (Figma 224:2313): trilha 6px com borda de 1px, polegar 12px; o input tem
+ * >= 24px de altura so para a area de toque.
+ * --slider-value (0..100) vem do template e define onde o preenchimento termina.
+ */
+input {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Trilha: preenchimento ate o centro do polegar (o polegar percorre 6px..100%-6px). */
+input::-webkit-slider-runnable-track {
+  box-sizing: border-box;
+  height: 6px;
+  border: 1px solid var(--color-neutral-borda);
+  border-radius: 3px;
+  background-origin: border-box;
+  background-image: linear-gradient(
+    to right,
+    var(--color-brand-ardosia) 0 calc(6px + (100% - 12px) * var(--slider-value, 0) / 100),
+    var(--color-neutral-trilho) 0
+  );
+}
+
+input::-moz-range-track {
+  box-sizing: border-box;
+  height: 6px;
+  border: 1px solid var(--color-neutral-borda);
+  border-radius: 3px;
+  background-origin: border-box;
+  background-image: linear-gradient(
+    to right,
+    var(--color-brand-ardosia) 0 calc(6px + (100% - 12px) * var(--slider-value, 0) / 100),
+    var(--color-neutral-trilho) 0
+  );
+}
+
+/* Polegar: 12px, centralizado na trilha de 6px (webkit precisa de margin-top). */
+input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-top: -3px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand-ardosia);
+}
+
+input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-brand-ardosia);
+}
